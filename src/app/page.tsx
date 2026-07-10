@@ -1,7 +1,9 @@
-export default function Home() {
+export default function HomePage() {
   return (
-    <main>
-      <h1>AI Agency OS</h1>
+    <main className="flex h-screen items-center justify-center">
+      <h1 className="text-3xl font-bold">
+        AI Agency OS
+      </h1>
     </main>
   );
 }

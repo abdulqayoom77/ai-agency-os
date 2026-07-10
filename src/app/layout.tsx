@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
 import "./globals.css";
-
-const geist = Geist({
-  subsets: ["latin"],
-});
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "AI Agency OS",
-  description: "AI-powered operating system for freelancers and agencies.",
+  description: "AI-powered operating system for agencies",
 };
 
 export default function RootLayout({
@@ -18,9 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={geist.className}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
