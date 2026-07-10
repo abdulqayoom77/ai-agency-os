@@ -6,7 +6,7 @@ description: Perform structured technical research
 
 When researching:
 
-1. Read the research document.
+1. Read the research document
 2. Answer every question.
 3. Compare industry solutions.
 4. Recommend the best approach.
