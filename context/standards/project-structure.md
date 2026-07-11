@@ -267,8 +267,8 @@ Authentication utilities.
 Examples:
 
 - auth.ts
-- session.ts
-- permissions.ts
+- auth.config.ts
+- actions.ts
 
 ---
 

@@ -9,3 +9,5 @@ No active feature.
 - Dashboard Shell (foundation) — Complete
 - Design System (foundation) — Complete
 - Foundation Cleanup (fix) — Complete
+- Documentation Cleanup (fix) — Complete
+- Authentication (Phase 2) — Complete
