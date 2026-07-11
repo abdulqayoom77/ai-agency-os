@@ -17,6 +17,7 @@ model User {
   role          String    @default("user")
   accounts      Account[]
   sessions      Session[]
+  clients       Client[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
@@ -53,4 +54,32 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  LEAD
+}
+
+model Client {
+  id        String       @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  company   String?
+  status    ClientStatus @default(ACTIVE)
+  notes     String?
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedAt DateTime?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, email])
+  @@index([userId])
+  @@index([name])
+  @@index([email])
+  @@index([company])
+  @@index([status])
 }
