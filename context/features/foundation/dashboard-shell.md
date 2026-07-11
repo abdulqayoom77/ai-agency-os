@@ -240,13 +240,13 @@ Playwright
 
 # Acceptance Criteria
 
-- [ ] Responsive sidebar
-- [ ] Responsive top navigation
-- [ ] Mobile drawer works
-- [ ] Active navigation highlighting
-- [ ] Layout reusable
-- [ ] No TypeScript errors
-- [ ] No ESLint errors
+- [x] Responsive sidebar
+- [x] Responsive top navigation
+- [x] Mobile drawer works
+- [x] Active navigation highlighting
+- [x] Layout reusable
+- [x] No TypeScript errors
+- [x] No ESLint errors
 
 ---
 
