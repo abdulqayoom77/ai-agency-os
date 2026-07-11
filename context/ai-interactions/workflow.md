@@ -1,105 +1,213 @@
 # AI Agency OS Development Workflow
 
-Every feature follows this workflow.
+## Purpose
+
+This document defines the standard development workflow for AI Agency OS.
+
+Every feature, bug fix, refactor, and cleanup should follow this process to maintain consistency, quality, and long-term maintainability.
 
 ---
 
-## 1. Research (Optional)
+# Development Lifecycle
 
-Use when the feature is large or requires investigation.
+Every task follows the same lifecycle:
 
-Output:
-
-docs/research/
-
----
-
-## 2. Feature Specification
-
-Create a feature specification.
-
-Review it before implementation.
+```
+Idea → Specification → Planning → Review → Implementation → Verification → Cleanup → Completion → Git
+```
 
 ---
 
-## 3. Architecture Review
+# Feature Workflow
 
-Verify:
+## 1. Create Feature Specification
 
+Create a specification inside:
+
+```
+context/features/
+```
+
+Example:
+
+```
+context/features/authentication/authentication.md
+```
+
+The specification should define:
+
+- Objective
+- User Stories
+- Functional Requirements
+- Technical Requirements
+- UI Requirements
+- Database Changes
+- Authorization
+- Validation
+- Testing Plan
+- Acceptance Criteria
+
+---
+
+## 2. Load Feature
+
+```
+/feature load feature-name.md
+```
+
+Always use **Plan Mode**.
+
+Never build immediately.
+
+---
+
+## 3. Review the Plan
+
+Before implementation verify:
+
+- Architecture
 - Folder structure
-- Existing components
-- Existing actions
-- Existing database models
+- Reusability
+- Component boundaries
+- Server vs Client Components
+- Database design
+- Security implications
 
-Reuse before creating.
-
----
-
-## 4. Implementation
-
-Implement one logical feature at a time.
-
-Keep commits focused.
+Only proceed after the implementation plan is approved.
 
 ---
 
-## 5. Manual Testing
+## 4. Build
 
-Verify functionality manually.
+Implement only the approved plan.
 
----
-
-## 6. Unit Testing
-
-Create Vitest tests for:
-
-- Server Actions
-- Utilities
+Avoid changing unrelated code.
 
 ---
 
-## 7. Playwright
+## 5. Verify
 
-Test important user flows.
+Every completed feature must pass:
 
----
+- `npm run lint`
+- `npm run build`
 
-## 8. Review
-
-Review:
-
-- Code quality
-- Security
-- Performance
-- Accessibility
+Fix all issues before continuing.
 
 ---
 
-## 9. Cleanup
+## 6. Cleanup
 
-Remove:
+Run:
 
-- console.log
-- dead code
-- unused imports
+```
+/cleanup
+```
 
----
+Review the generated audit.
 
-## 10. Documentation
+Only approve meaningful improvements.
 
-Update:
+Create a cleanup specification from the approved items.
 
-- ADRs (if architecture changed)
-- Docs (if needed)
-
----
-
-## 11. Commit
-
-Use Conventional Commits.
+Implement cleanup using the same workflow as any other feature.
 
 ---
 
-## 12. Merge
+## 7. Complete
 
-Merge only after all quality gates pass.
+Run:
+
+```
+/feature complete
+```
+
+Confirm:
+
+- Requirements complete
+- UI reviewed
+- Tests passing
+- Documentation updated
+- Ready for production
+
+---
+
+## 8. Git
+
+Use feature branches.
+
+Workflow:
+
+```
+develop → feature/* → develop → main
+```
+
+Every merge should be reviewed.
+
+Delete merged feature branches.
+
+---
+
+# AI Collaboration Rules
+
+AI is an engineering assistant.
+
+AI should:
+
+- Explain decisions.
+- Plan before coding.
+- Prefer reusable code.
+- Respect project architecture.
+- Avoid unnecessary abstractions.
+- Avoid generating prototype code.
+
+AI should never:
+
+- Skip planning.
+- Ignore architecture.
+- Duplicate components.
+- Introduce unnecessary dependencies.
+- Modify unrelated files.
+
+---
+
+# Definition of Done
+
+A feature is complete only when:
+
+- Requirements implemented
+- Lint passes
+- Build passes
+- Cleanup completed
+- Documentation updated
+- Ready for production
+
+---
+
+# Sprint Retrospective
+
+After every sprint ask:
+
+- Did AI generate unnecessary code?
+- Can anything be reused?
+- Are files too large?
+- Is architecture still clean?
+- Is the feature production ready?
+- Would we ship this?
+
+---
+
+# Documentation
+
+Every architectural decision should be documented in:
+
+```
+docs/adr/
+```
+
+Every completed feature should have:
+
+- Feature Specification
+- Cleanup Specification (if needed)
+
+Documentation is treated as part of the product.
