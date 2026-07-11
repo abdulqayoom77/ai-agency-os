@@ -10,7 +10,7 @@ import type { NavigationItem } from "@/types/navigation"
 
 function NavItem({ item }: { item: NavigationItem }) {
   const pathname = usePathname()
-  const isActive = pathname === item.href
+  const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
 
   if (item.comingSoon) {
     return (

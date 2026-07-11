@@ -11,3 +11,4 @@ No active feature.
 - Foundation Cleanup (fix) — Complete
 - Documentation Cleanup (fix) — Complete
 - Authentication (Phase 2) — Complete
+- Clients (v0.3.0) — Complete
