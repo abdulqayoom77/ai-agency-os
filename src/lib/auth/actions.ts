@@ -1,33 +1,12 @@
 "use server";
 
 import { signIn } from "@/lib/auth/auth";
-import { AuthError } from "next-auth";
 import { registerSchema } from "@/lib/validations/auth";
 
 export type AuthState = {
   error: string | null;
   success: boolean;
 };
-
-export async function authenticate(
-  _prevState: AuthState,
-  formData: FormData,
-): Promise<AuthState> {
-  try {
-    await signIn("credentials", formData, { redirectTo: "/dashboard" });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return { error: "Invalid email or password.", success: false };
-        default:
-          return { error: "Something went wrong.", success: false };
-      }
-    }
-    throw error;
-  }
-  return { error: null, success: false };
-}
 
 export async function register(
   _prevState: AuthState,
@@ -57,15 +36,6 @@ export async function register(
   await prisma.user.create({
     data: { name, email, password: hashed },
   });
-
-  try {
-    await signIn("credentials", { email, password, redirectTo: "/dashboard" });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: "Account created but sign-in failed. Please log in.", success: false };
-    }
-    throw error;
-  }
 
   return { error: null, success: true };
 }
