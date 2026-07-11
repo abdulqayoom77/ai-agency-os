@@ -58,6 +58,15 @@ export async function register(
     data: { name, email, password: hashed },
   });
 
+  try {
+    await signIn("credentials", { email, password, redirectTo: "/dashboard" });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return { error: "Account created but sign-in failed. Please log in.", success: false };
+    }
+    throw error;
+  }
+
   return { error: null, success: true };
 }
 
