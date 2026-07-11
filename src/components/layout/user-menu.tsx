@@ -1,6 +1,7 @@
 "use client"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { useSession, signOut } from "next-auth/react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,27 @@ import {
 import { ChevronUpIcon, UserIcon, SettingsIcon, LogOutIcon } from "lucide-react"
 
 function UserMenu() {
+  const { data: session, status } = useSession()
+
+  if (status === "loading") {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton size="lg" disabled>
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">
+              ...
+            </AvatarFallback>
+          </Avatar>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    )
+  }
+
+  const user = session?.user
+  const initials = user?.name
+    ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
+    : "??"
+
   return (
     <SidebarMenuItem>
       <DropdownMenu>
@@ -27,14 +49,15 @@ function UserMenu() {
           }
         >
           <Avatar className="size-8">
+            <AvatarImage src={user?.image ?? undefined} alt={user?.name ?? ""} />
             <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">
-              AQ
+              {initials}
             </AvatarFallback>
           </Avatar>
           <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate font-medium">Abdul Qayoom</span>
+            <span className="truncate font-medium">{user?.name ?? "User"}</span>
             <span className="truncate text-xs text-muted-foreground">
-              qayoom@example.com
+              {user?.email ?? ""}
             </span>
           </div>
           <ChevronUpIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
@@ -54,7 +77,10 @@ function UserMenu() {
             <span>Settings</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive">
+          <DropdownMenuItem
+            className="cursor-pointer text-destructive focus:text-destructive"
+            onClick={() => signOut({ callbackUrl: "/login" })}
+          >
             <LogOutIcon />
             <span>Sign Out</span>
           </DropdownMenuItem>
