@@ -18,17 +18,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.name = user.name;
-        token.email = user.email;
-        token.image = user.image;
+        token.name = user.name ?? token.name;
+        token.email = user.email ?? token.email;
+        token.image = user.image ?? token.image;
       }
       return token;
     },
     async session({ session, token }) {
-      session.user.id = token.id as string;
-      session.user.name = token.name as string;
-      session.user.email = token.email as string;
-      session.user.image = token.image as string;
+      session.user.id = String(token.id ?? "");
+      session.user.name = String(token.name ?? "");
+      session.user.email = String(token.email ?? "");
+      session.user.image = token.image ? String(token.image) : null;
       return session;
     },
   },
