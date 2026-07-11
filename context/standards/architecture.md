@@ -1,6 +1,6 @@
 # AI Agency OS Architecture
 
-Version: 1.0
+Version: 1.1
 Last Updated: 2026-07-11
 Status: Active
 
@@ -10,7 +10,7 @@ Status: Active
 
 AI Agency OS is a production-ready, multi-tenant SaaS application built with modern web technologies and AI-assisted development.
 
-The application must prioritize:
+The application prioritizes:
 
 - Scalability
 - Maintainability
@@ -93,35 +93,28 @@ Every feature must follow these principles:
 ```
 src/
 │
-├── app/                    # Routes & layouts
-│
-├── actions/                # Server Actions
+├── app/                    # App Router routes & layouts
 │
 ├── components/
-│   ├── ui/                 # shadcn components
-│   ├── layout/             # Navbar, Sidebar, Footer
-│   ├── shared/             # Shared reusable components
-│   ├── forms/              # Form components
-│   └── features/           # Feature-specific components
+│   ├── ui/                 # shadcn/ui primitives
+│   ├── layout/             # Sidebar, navigation, layout components
+│   ├── shared/             # Reusable application components
+│   └── dashboard/          # Dashboard-specific components
 │
-├── hooks/
+├── config/                 # Application configuration
+│
+├── hooks/                  # Reusable React hooks
 │
 ├── lib/
 │   ├── auth/
 │   ├── db/
 │   ├── validations/
-│   ├── utils/
-│   └── services/
+│   ├── services/
+│   └── utils/
 │
-├── providers/
+├── providers/              # Global providers
 │
-├── config/
-│
-├── constants/
-│
-├── types/
-│
-├── styles/
+├── types/                  # Shared TypeScript types
 │
 └── middleware.ts
 ```
@@ -151,8 +144,8 @@ Never:
 Responsible for:
 
 - CRUD
-- Authorization
 - Validation
+- Authorization
 - Calling database layer
 
 Never:
@@ -191,12 +184,130 @@ Location
 lib/validations/
 ```
 
-All schemas should use Zod.
+All schemas use Zod.
 
-Validation happens on:
+Validation occurs on:
 
 - Client
 - Server
+
+---
+
+# Component Organization
+
+Components are divided into three categories.
+
+## ui/
+
+Contains shadcn/ui primitives.
+
+Responsibilities:
+
+- Generic UI building blocks
+- No business logic
+- No application-specific behavior
+
+Examples:
+
+- Button
+- Card
+- Dialog
+- Sidebar
+
+---
+
+## shared/
+
+Reusable application components.
+
+These may be used by multiple features.
+
+Examples:
+
+- PageContainer
+- SectionHeader
+- StatCard
+- EmptyState
+
+---
+
+## Feature Components
+
+Feature-specific components belong inside dedicated folders.
+
+Example:
+
+```
+components/
+
+dashboard/
+authentication/
+organizations/
+projects/
+```
+
+A component should begin inside its feature.
+
+Move it into `shared/` only after genuine reuse is established.
+
+Avoid premature abstractions.
+
+---
+
+# Route Groups
+
+Use App Router Route Groups to organize layouts.
+
+Example
+
+```
+app/
+
+(auth)/
+(dashboard)/
+(marketing)/
+```
+
+Route Groups organize layouts without affecting public URLs.
+
+---
+
+# Providers
+
+Global providers belong inside:
+
+```
+src/providers/
+```
+
+Examples:
+
+- ThemeProvider
+- AuthProvider
+- QueryProvider
+
+Root layout should remain lightweight.
+
+Compose providers rather than nesting application logic inside `layout.tsx`.
+
+---
+
+# Configuration
+
+Application configuration belongs inside:
+
+```
+src/config/
+```
+
+Examples:
+
+- navigation.ts
+- site.ts
+- permissions.ts
+- feature-flags.ts
+
+Avoid hardcoding configuration inside components.
 
 ---
 
@@ -214,7 +325,7 @@ Allowed reasons:
 - Browser APIs
 - Third-party client libraries
 
-Never convert a component to Client unless necessary.
+Never convert a component into a Client Component unless necessary.
 
 ---
 
@@ -286,7 +397,7 @@ Never expose:
 
 # Loading States
 
-Every async feature should provide:
+Every asynchronous feature should provide:
 
 - Loading state
 - Empty state
@@ -308,7 +419,7 @@ Avoid unnecessary:
 
 - Client Components
 - Re-renders
-- Duplicate API calls
+- Duplicate requests
 
 ---
 
@@ -318,7 +429,7 @@ One file should have one responsibility.
 
 Target:
 
-200–300 lines maximum.
+- 200–300 lines maximum
 
 Split large files into:
 
@@ -335,7 +446,7 @@ Before creating:
 - Component
 - Hook
 - Utility
-- Action
+- Server Action
 
 Always check whether one already exists.
 
@@ -345,33 +456,67 @@ Prefer extension over duplication.
 
 # Naming Conventions
 
-## Components
+## Directories
 
-PascalCase
+Use:
+
+- kebab-case
 
 Example
 
 ```
-ClientCard.tsx
+dashboard-layout/
+```
+
+---
+
+## Files
+
+Use:
+
+- kebab-case
+
+Example
+
+```
+page-container.tsx
+```
+
+---
+
+## Components
+
+Use:
+
+- PascalCase
+
+Example
+
+```
+PageContainer
 ```
 
 ---
 
 ## Hooks
 
-camelCase beginning with use
+Use:
+
+- camelCase beginning with `use`
 
 Example
 
 ```
-useClients.ts
+useOrganizations()
 ```
 
 ---
 
 ## Server Actions
 
-verbNoun
+Use:
+
+- verbNoun
 
 Examples
 
@@ -379,34 +524,44 @@ Examples
 createClient
 updateProject
 deleteTask
-archiveCollection
 ```
 
 ---
 
 ## Types
 
-PascalCase
+Use:
+
+- PascalCase
 
 Examples
 
 ```
 Client
-Project
-Task
+Organization
 ```
 
 ---
 
 ## Constants
 
-UPPER_SNAKE_CASE
+Use:
+
+- UPPER_SNAKE_CASE
 
 Example
 
 ```
-MAX_FILE_SIZE
+MAX_UPLOAD_SIZE
 ```
+
+---
+
+## Routes
+
+Use:
+
+- lowercase
 
 ---
 
@@ -445,7 +600,7 @@ Always include:
 - Labels
 - Keyboard navigation
 - Focus states
-- ARIA attributes when needed
+- ARIA attributes when required
 
 ---
 
@@ -455,7 +610,7 @@ Never:
 
 - Trust client input
 - Expose secrets
-- Store secrets in frontend
+- Store secrets on the frontend
 - Skip validation
 - Skip authorization
 
@@ -468,58 +623,60 @@ Always validate on the server.
 Never hardcode:
 
 - API Keys
-- Database URLs
 - Secrets
+- Database URLs
 
 Use environment variables only.
 
 ---
 
+# Dependency Policy
+
+Before adding any dependency, ask:
+
+- Can native browser APIs solve this?
+- Can Next.js already solve this?
+- Can shadcn/ui solve this?
+- Is the package actively maintained?
+- Is it worth the additional maintenance cost?
+
+Avoid duplicate libraries.
+
+Prefer lightweight dependencies.
+
+Document major dependency decisions with an ADR.
+
+---
+
+# Architecture Decision Records (ADR)
+
+Significant architectural decisions require an ADR.
+
+Store ADRs in:
+
+```
+docs/adr/
+```
+
+Examples:
+
+- Authentication strategy
+- Multi-tenancy design
+- Storage provider
+- Major refactors
+- Database architecture
+
+Minor implementation details do not require ADRs.
+
+---
+
 # AI Development Workflow
 
-Every feature follows this workflow:
+For the full development workflow, see:
 
-Research
-
-↓
-
-Specification
-
-↓
-
-Review Specification
-
-↓
-
-Implementation
-
-↓
-
-Manual Testing
-
-↓
-
-Unit Testing
-
-↓
-
-Playwright Testing
-
-↓
-
-Code Review
-
-↓
-
-Cleanup
-
-↓
-
-Feature Complete
-
-↓
-
-Git Commit
+```
+context/ai-interactions/workflow.md
+```
 
 ---
 
@@ -531,7 +688,7 @@ Before generating code:
 2. Reuse components whenever possible.
 3. Follow established project patterns.
 4. Keep architecture consistent.
-5. Explain architectural decisions if introducing a new pattern.
+5. Explain architectural decisions when introducing new patterns.
 6. Never duplicate functionality.
 7. Never generate prototype code.
 
@@ -549,7 +706,7 @@ Never:
 - Hardcode secrets
 - Skip validation
 - Skip authorization
-- Skip tests
+- Skip testing
 - Mix UI and business logic
 
 ---
@@ -564,7 +721,7 @@ Always:
 - Follow project conventions
 - Write reusable components
 - Validate all inputs
-- Test new business logic
+- Test business logic
 - Review generated code before completion
 
 ---
@@ -573,12 +730,14 @@ Always:
 
 A feature is complete only when:
 
-- Requirements are satisfied
+- Requirements satisfied
 - TypeScript has zero errors
 - Lint passes
-- Unit tests pass
+- Build passes
 - Manual testing completed
-- Playwright verification completed (when applicable)
+- Unit tests completed (where applicable)
+- Playwright verification completed (where applicable)
+- Cleanup completed
 - Code review completed
 - Documentation updated
 - Feature marked complete

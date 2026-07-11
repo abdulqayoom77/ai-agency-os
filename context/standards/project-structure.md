@@ -1,6 +1,6 @@
 # AI Agency OS Project Structure
 
-Version: 1.0
+Version: 1.1
 Last Updated: 2026-07-11
 Status: Active
 
@@ -37,10 +37,11 @@ Never place application code here.
 
 ```
 context/
-├── ai-interaction/
+├── ai-interactions/
 ├── commands/
 ├── features/
 ├── fixes/
+├── prompts/
 ├── research/
 ├── standards/
 └── templates/
@@ -108,6 +109,14 @@ All application code belongs inside src.
 
 ```
 src/
+├── app/
+├── components/
+├── config/
+├── hooks/
+├── lib/
+├── providers/
+├── types/
+└── middleware.ts
 ```
 
 ---
@@ -126,25 +135,6 @@ Never place reusable business logic here.
 
 ---
 
-# actions/
-
-Contains Server Actions.
-
-Examples:
-
-- createClient
-- updateProject
-- deleteTask
-
-Rules:
-
-- One responsibility
-- Validate input
-- Check authorization
-- Call database layer
-
----
-
 # components/
 
 Contains reusable UI components.
@@ -153,11 +143,10 @@ Structure:
 
 ```
 components/
-├── ui/
-├── layout/
-├── shared/
-├── forms/
-└── features/
+├── ui/           # shadcn/ui primitives — do not modify unless necessary
+├── layout/       # Sidebar, navigation, layout components
+├── shared/       # Reusable application components
+└── dashboard/    # Dashboard-specific components
 ```
 
 ## ui/
@@ -191,30 +180,37 @@ Examples:
 - SearchBar
 - ConfirmDialog
 - LoadingSpinner
+- PageContainer
+- SectionHeader
+- StatCard
+- DashboardGrid
 
 ---
 
-## forms/
+## dashboard/
 
-Reusable form components.
+Dashboard-specific components.
 
 Examples:
 
-- TextInput
-- SelectField
-- DatePicker
+- DashboardHero
+- KpiCards
+- QuickActions
+- ActivityCard
+- AiInsightsCard
 
 ---
 
-## features/
+# config/
 
-Feature-specific components.
+Configuration files.
 
-Example:
+Examples:
 
-```
-components/features/projects/
-```
+- Navigation
+- Sidebar
+- Roles
+- Feature flags
 
 ---
 
@@ -243,11 +239,9 @@ Structure:
 lib/
 ├── auth/
 ├── db/
-├── email/
-├── rate-limit/
-├── storage/
-├── utils/
-└── validations/
+├── validations/
+├── services/
+└── utils/
 ```
 
 ---
@@ -278,33 +272,16 @@ Examples:
 
 ---
 
-## lib/email/
+## lib/services/
 
-Email functionality.
-
-Examples:
-
-- Resend
-- Email templates
-- Verification emails
-
----
-
-## lib/storage/
-
-Cloudflare R2 integration.
+External integrations.
 
 Examples:
 
-- Upload
-- Delete
-- Signed URLs
-
----
-
-## lib/rate-limit/
-
-Upstash rate limiting.
+- OpenAI
+- Anthropic
+- GitHub API
+- Stripe
 
 ---
 
@@ -345,65 +322,11 @@ Examples:
 
 ---
 
-# services/
-
-External integrations.
-
-Examples:
-
-- OpenAI
-- Anthropic
-- GitHub API
-- Stripe
-
----
-
-# config/
-
-Configuration files.
-
-Examples:
-
-- Navigation
-- Sidebar
-- Roles
-- Feature flags
-
----
-
-# constants/
-
-Application constants.
-
-Examples:
-
-- Roles
-- Statuses
-- Limits
-
-Use UPPER_SNAKE_CASE.
-
----
-
 # types/
 
 Shared TypeScript types.
 
 Never duplicate interfaces.
-
----
-
-# styles/
-
-Global styling only.
-
-Examples:
-
-- globals.css
-
-Avoid custom CSS whenever possible.
-
-Use Tailwind.
 
 ---
 
