@@ -23,6 +23,7 @@ These rules apply to every feature.
 - Skip validation
 - Skip authorization
 - Ignore failing tests
+- Return soft-deleted records (deletedAt !== null) unless explicitly requested
 
 ---
 
@@ -49,3 +50,15 @@ A feature is complete only when:
 - Lint passes
 - Manual testing complete
 - Documentation updated
+
+---
+
+## Soft Delete Convention
+
+Models with `deletedAt` field follow these rules:
+
+- **Queries**: Always filter `WHERE deletedAt IS NULL` unless explicitly including deleted records
+- **Deletes**: Set `deletedAt = new Date()` instead of removing the row
+- **Updates**: Only update non-deleted records (`WHERE deletedAt IS NULL`)
+- **URL access**: Return 404 for soft-deleted records
+- **Future modules**: Projects, Tasks, Notes, etc. must follow the same pattern
