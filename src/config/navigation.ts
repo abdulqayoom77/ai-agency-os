@@ -12,14 +12,13 @@ import {
 export const mainNavigation: NavigationItem[] = [
   {
     label: "Dashboard",
-    href: "/",
+    href: "/dashboard",
     icon: LayoutDashboardIcon,
   },
   {
     label: "Clients",
     href: "/clients",
     icon: UsersIcon,
-    comingSoon: true,
   },
   {
     label: "Projects",

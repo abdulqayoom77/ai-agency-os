@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.3.0 - Clients
+
+### Added
+- Prisma schema: ClientStatus enum, Client model with soft delete
+- Server actions: getClients, getClient, createClient, updateClient, deleteClient
+- Client list page at /clients with search, status filter, empty state
+- Client detail page at /clients/[clientId] with profile, edit, delete
+- Client form component supporting create and edit modes
+- Status badge component with color-coded variants
+- Confirm dialog component with keyboard dismissal and ARIA attributes
+- Sidebar navigation "Clients" link with active state for nested routes
+- Dashboard quick action "New Client" linked to /clients
+
+### Changed
+- Consolidated ClientData type into lib/validations/client.ts
+
 ## v0.2.0 - Authentication
 
 ### Added

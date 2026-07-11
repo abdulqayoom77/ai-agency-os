@@ -1,3 +1,4 @@
+import Link from "next/link"
 import {
   UsersIcon,
   FolderKanbanIcon,
@@ -13,10 +14,10 @@ import {
 import { Button } from "@/components/ui/button"
 
 const actions = [
-  { label: "New Client", icon: UsersIcon },
-  { label: "New Project", icon: FolderKanbanIcon },
-  { label: "New Task", icon: CheckSquareIcon },
-  { label: "AI Chat", icon: SparklesIcon },
+  { label: "New Client", icon: UsersIcon, href: "/clients", disabled: false },
+  { label: "New Project", icon: FolderKanbanIcon, href: "/projects", disabled: true },
+  { label: "New Task", icon: CheckSquareIcon, href: "/tasks", disabled: true },
+  { label: "AI Chat", icon: SparklesIcon, href: "/ai", disabled: true },
 ]
 
 function QuickActions() {
@@ -32,7 +33,9 @@ function QuickActions() {
               key={action.label}
               variant="outline"
               className="justify-start gap-2"
-              disabled
+              disabled={action.disabled}
+              nativeButton={false}
+              render={action.disabled ? undefined : <Link href={action.href} />}
             >
               <action.icon className="size-4" />
               {action.label}
