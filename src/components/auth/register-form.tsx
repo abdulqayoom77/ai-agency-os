@@ -1,15 +1,46 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { register, type AuthState } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const initialState: AuthState = { error: null, success: false };
-
 export function RegisterForm() {
-  const [state, formAction, isPending] = useActionState(register, initialState);
+  const [state, setState] = useState<AuthState>({ error: null, success: false });
+  const [isPending, setIsPending] = useState(false);
+  const router = useRouter();
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setIsPending(true);
+
+    const formData = new FormData(e.currentTarget);
+    const result = await register({ error: null, success: false }, formData);
+
+    if (result.error) {
+      setState(result);
+      setIsPending(false);
+      return;
+    }
+
+    const signInResult = await signIn("credentials", {
+      email: formData.get("email") as string,
+      password: formData.get("password") as string,
+      redirect: false,
+    });
+
+    setIsPending(false);
+
+    if (signInResult?.error) {
+      setState({ error: "Account created but sign-in failed. Please log in.", success: false });
+      return;
+    }
+
+    router.push("/dashboard");
+  }
 
   if (state.success) {
     return (
@@ -22,7 +53,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {state.error && (
         <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           {state.error}
