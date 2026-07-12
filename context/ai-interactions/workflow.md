@@ -1,423 +1,220 @@
 # AI Agency OS Development Workflow
 
-## Purpose
-
-This document defines the standard development workflow for AI Agency OS.
-
-Every feature, bug fix, refactor, and cleanup should follow this process to maintain consistency, quality, and long-term maintainability.
+Version: 2.1
+Last Updated: 2026-07-12
+Status: Active
 
 ---
 
-# Development Lifecycle
+# Purpose
 
-Every task follows the same lifecycle:
+This document is the single source of truth for all development activity.
 
-```
-Idea → Specification → Planning → Review → Implementation → Verification → Cleanup → Completion → Git
-```
+Every feature follows this workflow. Standards and design documents are reference material — this document defines how work progresses.
 
 ---
 
-# Feature Workflow
+# Command Sequence
 
-## 1. Create Feature Specification
-
-Create a specification inside:
+Every feature follows this order. Each command has exactly one responsibility.
 
 ```
-context/features/
-```
-
-Example:
-
-```
-context/features/authentication/authentication.md
-```
-
-The specification should define:
-
-- Objective
-- User Stories
-- Functional Requirements
-- Technical Requirements
-- UI Requirements
-- Database Changes
-- Authorization
-- Validation
-- Testing Plan
-- Acceptance Criteria
-
----
-
-## 2. Load Feature
-
-```
-/feature load feature-name.md
-```
-
-Always use **Plan Mode**.
-
-Never build immediately.
-
----
-
-## 3. Review the Plan
-
-Before implementation verify:
-
-- Architecture
-- Folder structure
-- Reusability
-- Component boundaries
-- Server vs Client Components
-- Database design
-- Security implications
-
-Only proceed after the implementation plan is approved.
-
----
-
-## 4. Build
-
-Implement only the approved plan.
-
-Avoid changing unrelated code.
-
----
-
-## 5. Verify
-
-Every completed feature must pass:
-
-- `npm run lint`
-- `npm run build`
-
-Fix all issues before continuing.
-
----
-
-## 6. Cleanup
-
-Run:
-
-```
-/repo-cleanup
-```
-
-Review the generated audit.
-
-Only approve meaningful improvements.
-
-Create a cleanup specification from the approved items.
-
-Implement cleanup using the same workflow as any other feature.
-
----
-
-## 7. Complete
-
-Run:
-
-```
-/feature complete
-```
-
-The completion process must follow this sequence.
-
-### Step 1 — Verification
-
-Confirm:
-
-- Requirements implemented
-- UI reviewed
-- Documentation updated
-
-Run:
-
-- npm run lint
-- npm run build
-
-If either fails:
-
-Stop.
-
-Fix the issues before continuing.
-
----
-
-### Step 2 — Repository Review
-
-Run:
-
-```
-/repo-review
-```
-
-The review must check:
-
-- Architecture
-- Project structure
-- Dead code
-- Duplicate code
-- TODOs
-- File sizes
-- Lint
-- Build
-
----
-
-### Step 3 — Review Findings
-
-If Critical Issues exist:
-
-- Stop.
-- Present the report.
-- Wait for user approval before making changes.
-
-If only Recommended Improvements exist:
-
-- Present them.
-- Ask whether they should be implemented.
-- Never assume.
-
----
-
-### Step 4 — Reverification
-
-If any fixes were applied:
-
-Run again:
-
-- npm run lint
-- npm run build
-- /repo-review
-
-Continue only when no Critical Issues remain.
-
----
-
-### Step 5 — Documentation
-
-Update:
-
-- CHANGELOG.md
-- current-feature.md
-- Feature status
-
-Confirm the feature satisfies the Definition of Done.
-
----
-
-### Step 6 — Prepare Git
-
-Generate:
-
-- Conventional Commit message
-- git status verification
-- git add .
-- git commit
-- git push
-
-Do not commit automatically.
-
-Wait for user approval.
-
----
-
-### Step 7 — Pull Request
-
-Prepare:
-
-- PR title
-- PR description
-- Verification checklist
-
-Wait for the user to create or approve the PR.
-
----
-
-### Step 8 — Merge
-
-After merge:
-
-- Delete the feature branch
-- Switch to main
-- Pull latest changes
-- Confirm repository is clean
-
----
-
-### Step 9 — Next Feature
-
-Only after the current feature is fully merged may AI begin planning the next roadmap feature.
-
-AI must never skip any step.
-
----
-
-# Git Workflow
-
-Every completed feature follows this process:
-
-1. Run:
-
-```
-/repo-review
-```
-
-Review the repository and fix all critical issues.
-
----
-
-2. Run:
-
-```
-/repo-cleanup
-```
-
-Approve only meaningful improvements.
-
-If cleanup is required:
-
-- Copy approved items into:
-
-```
-context/templates/cleanup-template.md
-```
-
-- Then execute:
-
-```
-/feature load cleanup-template.md
-```
-
-Implement cleanup before continuing.
-
----
-
-3. Run:
-
-```
-/feature complete
-```
-
-Verify:
-
-- Requirements complete
-- Lint passes
-- Build passes
-- Documentation updated
-- Ready for production
-
----
-
-4. Create a feature branch
-
-Example:
-
-```
-feature/authentication
+/project load          Initialize AI session with full context
+       ↓
+/feature plan          Create the feature specification
+       ↓
+/feature review        Review spec, validate architecture, generate task list
+       ↓
+/feature start         Execute the implementation plan
+       ↓
+/feature continue      Resume interrupted work (optional)
+       ↓
+/feature verify        Run feature-level quality gates only
+       ↓
+/repo review           Review the full repository for issues
+       ↓
+/repo cleanup          Only if issues found — implement approved items
+       ↓
+/feature complete      Mark feature done, update status
+       ↓
+/feature git           Branch, commit, PR, merge, post-merge
 ```
 
 ---
 
-5. Commit using Conventional Commits
+# Command Responsibilities
 
-Example:
-
-```
-feat(auth): implement authentication
-```
-
----
-
-6. Push branch
-
----
-
-7. Open Pull Request
-
-AI should generate:
-
-- PR title
-- PR description
-- Verification summary
+| Command | Does | Does NOT |
+|---------|------|----------|
+| `/feature plan` | Create or update the feature specification | Modify source code |
+| `/feature review` | Validate spec against architecture and design, generate task list | Modify source code |
+| `/feature start` | Execute the approved implementation plan | Run quality gates, update docs, git operations |
+| `/feature continue` | Resume interrupted implementation | Start a different feature |
+| `/feature verify` | TypeScript, lint, build, tests, QA checklist, design check | Repo review, cleanup, documentation, git |
+| `/repo review` | Review entire repo for architecture, quality, dead code, duplicates | Modify code |
+| `/repo cleanup` | Implement only approved cleanup items from repo review (conditional — only if issues found) | Change behavior, add features, modify code when repo is clean |
+| `/feature complete` | Mark feature done, update `current-feature.md` | Quality gates, git operations |
+| `/feature git` | Branch, commit, PR, merge preparation, post-merge | Quality gates, code changes |
 
 ---
 
-8. Review PR
+# Phase 1 — Specification
 
-Ensure:
+### `/feature plan`
 
-- No unresolved comments
-- Checks pass
-- Ready to merge
+1. Read `docs/roadmap.md` to identify the target feature.
+2. Read `context/templates/feature-template.md` for spec structure.
+3. Generate the specification inside `context/features/<feature-name>/`.
+4. The spec must define:
+   - Objective, Business Value, Scope, Dependencies
+   - Technical Plan (database, server actions, components)
+   - UI / Design References (specific `design/` docs to follow)
+   - Validation, Authorization, Testing Plan
+   - Acceptance Criteria, Definition of Done, Changelog Entry
+5. Update `context/current-feature.md`.
+6. Present the spec. Wait for approval.
 
----
+### `/feature review`
 
-9. Merge
-
-Merge into `develop`.
-
-When a release is complete:
-
-```
-develop → main
-```
-
----
-
-10. Delete merged branch
-
-Both:
-
-- Local
-- Remote
-
----
-
-11. Update documentation
-
-Update:
-
-- CHANGELOG.md
-- current-feature.md
-- roadmap progress (if applicable)
+1. Read the feature specification.
+2. Load architecture and design context.
+3. Validate against:
+   - `context/standards/architecture.md`
+   - `context/standards/project-structure.md`
+   - `context/standards/coding-standards.md`
+   - Relevant `design/` documents (based on feature type)
+4. Check: reusability, security, dependencies, design compliance.
+5. Generate the implementation task list.
+6. Present findings. Wait for approval.
 
 ---
 
-12. Start next feature
+# Phase 2 — Implementation
 
-Return to:
+### `/feature start`
 
-```
-/feature load
-```
+1. Read the approved task list from `context/current-feature.md`.
+2. Implement one task at a time.
+3. Follow architecture, coding standards, and design system.
+4. Reuse existing components. Keep files focused (200–300 lines).
 
-for the next roadmap item.
+### `/feature continue`
+
+Resume interrupted implementation from the first incomplete task.
 
 ---
 
-# AI Collaboration Rules
+# Phase 3 — Verification
 
-AI is an engineering assistant.
+### `/feature verify`
 
-AI should:
+Run every gate. All must pass.
 
-- Explain decisions.
-- Plan before coding.
-- Prefer reusable code.
-- Respect project architecture.
-- Avoid unnecessary abstractions.
-- Avoid generating prototype code.
+| Gate | Command | Pass Criteria |
+|------|---------|---------------|
+| TypeScript | `npx tsc --noEmit` | Zero type errors |
+| Lint | `npm run lint` | Zero errors |
+| Build | `npm run build` | Successful build |
+| Tests | `npm test` | All tests pass (if applicable) |
+| Requirements | Compare to spec | All acceptance criteria satisfied |
+| QA Checklist | `design/06_QA_CHECKLIST.md` | All applicable items pass (if UI) |
+| Design Consistency | Check against `design/` tokens | Matches design system (if UI) |
+| Accessibility | WCAG AA via QA checklist | Keyboard, focus, ARIA (if UI) |
 
-AI should never:
+If any gate fails → stop, fix, re-run from the failed gate.
 
-- Skip planning.
-- Ignore architecture.
-- Duplicate components.
-- Introduce unnecessary dependencies.
-- Modify unrelated files.
+This command verifies the feature only. It does not review the repository, clean up code, or update documentation.
+
+---
+
+# Phase 4 — Repository Review
+
+### `/repo review`
+
+Review the entire repository:
+
+- Architecture compliance
+- Project structure compliance
+- Dead code, duplicate code
+- TODO/FIXME/HACK/console.log
+- File sizes (target < 300 lines)
+- Design system compliance (if UI changed)
+- Lint and build status
+
+Output:
+
+- **Critical Issues** — Must be fixed before completion.
+- **Recommended Improvements** — Non-blocking, ask user.
+- **Passed Checks** — Everything that meets standards.
+
+Do not modify code during review.
+
+---
+
+# Phase 5 — Cleanup (Conditional)
+
+### `/repo cleanup`
+
+This command is **conditional**. Its behavior depends on the `/repo review` results.
+
+**Case 1 — No Issues Found:**
+
+If `/repo review` reports no critical issues and no recommended improvements, `/repo cleanup` reports:
+
+> Repository is clean. No cleanup required.
+
+No files are modified. Proceed to `/feature complete`.
+
+**Case 2 — Recommended Improvements Only:**
+
+- Present the list of recommended improvements.
+- Explain why each improvement is beneficial.
+- Wait for user approval before implementing anything.
+- Never assume approval.
+- Implement only approved items.
+- Re-run lint and build after cleanup.
+
+**Case 3 — Critical Issues Found:**
+
+- Present the critical issues report.
+- Explain why each issue is critical.
+- Require those issues to be fixed before allowing `/feature complete`.
+- After fixes are applied, re-run:
+  - `/feature verify`
+  - `/repo review`
+- Continue only when no critical issues remain.
+
+In all cases:
+
+- Follow coding standards.
+- Do not change behavior.
+- Do not modify unrelated files.
+
+---
+
+# Phase 6 — Documentation & Completion
+
+### `/feature complete`
+
+- Verify documentation is updated (CHANGELOG, feature spec, current-feature.md).
+- Mark the feature complete in `context/current-feature.md`.
+- Add to history.
+
+---
+
+# Phase 7 — Git
+
+### `/feature git`
+
+1. `git status` — summarize changes.
+2. Generate Conventional Commit message. Wait for approval.
+3. `git add .` / `git commit` — wait for confirmation.
+4. `git push` — wait for confirmation.
+5. Generate PR title and description. Wait for user to create PR.
+6. After merge: delete branch, switch to `develop`, pull latest.
+7. Update `context/current-feature.md` — mark complete, suggest next feature.
+
+Never commit, push, merge, or delete branches automatically.
 
 ---
 
@@ -425,18 +222,50 @@ AI should never:
 
 A feature is complete only when:
 
-- Requirements implemented
+- All requirements implemented
+- All acceptance criteria satisfied
+- TypeScript has zero errors
 - Lint passes
 - Build passes
-- Cleanup completed
+- All tests pass
+- QA checklist passes (if UI)
+- Repository review completed (no critical issues)
+- Cleanup completed (if required)
 - Documentation updated
-- Ready for production
+- Feature marked complete in `context/current-feature.md`
+- Git committed, pushed, and PR created
+
+---
+
+# Rules
+
+## Always
+
+- Follow architecture.md, coding-standards.md, ui-guidelines.md, testing-standards.md
+- Follow this workflow
+- Search for existing components before creating
+- Reuse before creating new files
+- Stop for user approval before irreversible actions
+
+## Never
+
+- Skip planning or specification
+- Skip quality gates
+- Skip review
+- Skip documentation
+- Commit, push, merge, or delete branches automatically
+- Invent architecture
+- Duplicate components or utilities
+- Modify unrelated files
+- Use `any`
+- Skip validation or authorization
+- Ignore failing tests
 
 ---
 
 # Sprint Retrospective
 
-After every sprint ask:
+After every sprint, ask:
 
 - Did AI generate unnecessary code?
 - Can anything be reused?
@@ -444,20 +273,3 @@ After every sprint ask:
 - Is architecture still clean?
 - Is the feature production ready?
 - Would we ship this?
-
----
-
-# Documentation
-
-Every architectural decision should be documented in:
-
-```
-docs/adr/
-```
-
-Every completed feature should have:
-
-- Feature Specification
-- Cleanup Specification (if needed)
-
-Documentation is treated as part of the product.

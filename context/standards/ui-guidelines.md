@@ -1,7 +1,7 @@
 # AI Agency OS UI Guidelines
 
-Version: 1.0
-Last Updated: 2026-07-11
+Version: 2.0
+Last Updated: 2026-07-12
 Status: Active
 
 ---
@@ -40,73 +40,89 @@ Inspiration:
 
 # Color System
 
-Primary
+All colors use CSS variables or Tailwind semantic classes. Never hardcode hex values.
 
-Blue
+| Role | Token | Light | Dark | Tailwind |
+|------|-------|-------|------|----------|
+| Primary | `--primary` | `#5046e5` | `#7c6cf0` | `bg-primary`, `text-primary` |
+| Primary Foreground | `--primary-foreground` | `#ffffff` | `#0a0a0b` | `text-primary-foreground` |
+| Secondary | `--secondary` | `#f1f3f5` | `#1e1e22` | `bg-secondary` |
+| Muted | `--muted` | `#f1f3f5` | `#1e1e22` | `bg-muted` |
+| Muted Foreground | `--muted-foreground` | `#6b7280` | `#8b8b93` | `text-muted-foreground` |
+| Destructive | `--destructive` | `#e53e3e` | `#f87171` | `bg-destructive` |
+| Success | — | — | — | `text-emerald-500` (light), `text-emerald-400` (dark) |
+| Warning | — | — | — | `text-amber-500` (light), `text-amber-400` (dark) |
+| Info | — | — | — | `text-blue-500` (light), `text-blue-400` (dark) |
 
-Success
+### Status / Accent Colors (Hardcoded Tailwind)
 
-Green
+| Color | Tailwind Class | Usage |
+|-------|---------------|-------|
+| Blue | `text-blue-500`, `bg-blue-500`, `bg-blue-500/10` | Info, in-progress, link |
+| Violet | `text-violet-500`, `bg-violet-500/10` | AI features, brand |
+| Emerald | `text-emerald-500`, `bg-emerald-500`, `bg-emerald-500/10` | Success, completed, online |
+| Amber | `text-amber-500`, `bg-amber-500`, `bg-amber-500/10` | Warning, review, attention |
+| Rose | `text-rose-500`, `bg-rose-500`, `bg-rose-500/10` | Destructive, urgent, overdue |
+| Zinc | `text-zinc-400`, `bg-zinc-400` | Neutral, planning, low priority |
 
-Warning
+### Brand Gradients
 
-Amber
-
-Danger
-
-Red
-
-Information
-
-Sky
-
-Neutral
-
-Gray
-
-Never introduce random colors.
+| Name | Tailwind | Usage |
+|------|----------|-------|
+| Brand Primary | `from-[#5046e5] via-[#6366f1] to-[#7c3aed]` | Revenue card, auth brand panel |
+| Brand Logo | `from-[#6366f1] to-[#8b5cf6]` | Sidebar logo icon |
+| Brand Avatar | `from-violet-500 to-indigo-600` | User profile avatar |
+| AI Panel Dark | `from-[#141416] to-[#1a1a1e]` | AI Insights card |
 
 ---
 
 # Border Radius
 
-Use shadcn defaults.
-
-Prefer:
-
-rounded-lg
-
-Avoid:
-
-Fully rounded unless appropriate.
+| Element | Radius | Tailwind |
+|---------|--------|----------|
+| Default | 8px | `rounded` |
+| Medium elements | 10px | `rounded-md` |
+| Large elements | 14px | `rounded-lg` |
+| Buttons, inputs | 6px | `rounded-[6px]` |
+| Badges | 4px | `rounded-[4px]` |
+| Cards, table rows | 8px | `rounded-lg` |
+| Auth inputs, side panel | 12px | `rounded-xl` |
+| Avatars, dots | 50% | `rounded-full` |
 
 ---
 
 # Shadows
 
-Prefer subtle shadows.
+| Level | Tailwind | Usage |
+|-------|----------|-------|
+| Flat | `border-0` | Dashboard cards (rely on bg contrast) |
+| Low | `shadow-sm` | Default card state |
+| Medium | `shadow-md` | Card hover state |
+| High | `shadow-lg` | Modals, dropdowns |
+| Hero | `shadow-2xl shadow-primary/25` | Revenue hero card, brand panels |
+| Panel | `shadow-2xl` | Client side panel |
 
-Avoid heavy elevation.
-
-Cards should feel flat and modern.
+Prefer subtle shadows. Avoid heavy elevation.
 
 ---
 
 # Spacing
 
-Use Tailwind spacing scale.
+Use Tailwind spacing scale. Follow the spacing tokens from `design/09_DESIGN_TOKENS.md`.
 
 Preferred spacing:
 
 ```
-4
-6
-8
-12
-16
-20
-24
-32
+0.5 (2px)   — Tight inline gaps
+1 (4px)     — Compact gaps, avatar stacks
+1.5 (6px)   — Filter button gaps
+2 (8px)     — Standard inline gaps
+2.5 (10px)  — Between related elements
+3 (12px)    — Card internal spacing, nav items
+4 (16px)    — Card padding, modal body, form fields
+5 (20px)    — Section gaps within cards
+6 (24px)    — Primary section spacing, card padding
+8 (32px)    — Page-level padding
 ```
 
 Avoid arbitrary values.
@@ -115,25 +131,21 @@ Avoid arbitrary values.
 
 # Typography
 
-Use clear hierarchy.
+Use clear hierarchy. System font stack only (no custom fonts).
 
-Page Title
+| Level | Size | Tailwind | Weight |
+|-------|------|----------|--------|
+| Display | 48px | `text-5xl` | 600 |
+| Hero | 40px | `text-4xl` | 600 |
+| Page Title | 24px | `text-2xl` | 600 |
+| Section Title | 20px | `text-xl` | 600 |
+| Card Title | 18px | `text-lg` | 600 |
+| Body Medium | 14px | `text-sm` | 500 |
+| Body | 14px | `text-sm` | 400 |
+| Label | 12px | `text-xs` | 500 |
+| Caption | 12px | `text-xs` | 400 |
 
-Largest
-
-Section Title
-
-Medium
-
-Body
-
-Default
-
-Helper Text
-
-Small
-
-Muted
+Headings: `font-semibold`, `tracking-tight`, `text-pretty`.
 
 ---
 
@@ -149,25 +161,13 @@ Never mix icon libraries.
 
 # Buttons
 
-Primary
-
-Main actions.
-
-Secondary
-
-Alternative actions.
-
-Destructive
-
-Delete actions.
-
-Ghost
-
-Toolbar actions.
-
-Icon Button
-
-Compact actions only.
+| Variant | Use Case |
+|---------|----------|
+| Primary | Main actions |
+| Secondary | Alternative actions |
+| Destructive | Delete actions |
+| Ghost | Toolbar actions |
+| Icon Button | Compact actions only |
 
 ---
 
@@ -179,7 +179,7 @@ Every form should include:
 
 - Labels
 - Placeholder
-- Validation
+- Validation (Zod)
 - Error message
 - Success feedback
 
@@ -209,7 +209,7 @@ Cards should include:
 - Actions
 - Status
 
-Maintain consistent padding.
+Maintain consistent padding (`p-6`).
 
 ---
 
@@ -267,7 +267,7 @@ Every page should provide:
 
 Always provide:
 
-- Skeletons
+- Skeletons (preferred)
 - Spinner only when necessary
 
 Avoid blank pages.
@@ -350,13 +350,25 @@ Use semantic Tailwind classes.
 
 Keep animations subtle.
 
-Use:
+Use animation tokens from `lib/animations.ts`.
 
-- Fade
-- Scale
-- Slide
+Duration scale: micro (50ms) → fast (100ms) → base (150ms) → slow (200ms) → slower (300ms).
 
 Avoid excessive motion.
+
+---
+
+# Premium Components
+
+The project uses premium-* components in `components/ui/` for enhanced UI primitives.
+
+Before creating any new component:
+
+1. Check `components/ui/premium-*.tsx` for existing premium components.
+2. Check `components/ui/` for shadcn/ui primitives.
+3. Reuse before creating.
+
+Premium components extend shadcn/ui with project-specific styling and behavior.
 
 ---
 
@@ -364,6 +376,8 @@ Avoid excessive motion.
 
 Every new feature should reuse:
 
+- Existing premium-* components
+- Existing shadcn/ui components
 - Existing cards
 - Existing forms
 - Existing dialogs
@@ -378,13 +392,15 @@ Never redesign an existing pattern.
 
 Before creating UI:
 
-1. Search for an existing component.
-2. Reuse layouts whenever possible.
-3. Maintain consistent spacing.
-4. Follow the established design language.
-5. Prefer drawers over separate pages for quick interactions.
-6. Keep interfaces clean and uncluttered.
-7. Optimize for speed and usability.
+1. Search for an existing component (including premium-*).
+2. Load the relevant `design/` documents based on the feature type.
+3. Reuse layouts whenever possible.
+4. Maintain consistent spacing.
+5. Follow the established design language and tokens.
+6. Prefer drawers over separate pages for quick interactions.
+7. Keep interfaces clean and uncluttered.
+8. Optimize for speed and usability.
+9. Use CSS variables and Tailwind classes (never hardcoded colors).
 
 ---
 

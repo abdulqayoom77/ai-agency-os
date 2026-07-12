@@ -2,12 +2,20 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { ArrowLeftIcon, PencilIcon, TrashIcon, MailIcon, PhoneIcon, BuildingIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { StatusBadge } from "@/components/clients/status-badge"
 import { ClientForm } from "@/components/clients/client-form"
-import { ConfirmDialog } from "@/components/clients/confirm-dialog"
+import { Alert } from "@/components/shared/alert"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { deleteClient } from "@/lib/clients/actions"
 import type { ClientData } from "@/lib/validations/client"
 
@@ -25,36 +33,12 @@ function ClientDetail({ client }: { client: ClientData }) {
     setIsDeleting(false)
 
     if (result.success) {
+      toast.success("Client deleted")
       router.push("/clients")
     } else {
       setDeleteError(result.error)
+      toast.error(result.error)
     }
-  }
-
-  if (isEditing) {
-    return (
-      <div className="space-y-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsEditing(false)}
-        >
-          <ArrowLeftIcon className="size-4" />
-          Back to profile
-        </Button>
-        <Card>
-          <CardHeader>
-            <CardTitle>Edit Client</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ClientForm
-              client={client}
-              onClose={() => setIsEditing(false)}
-            />
-          </CardContent>
-        </Card>
-      </div>
-    )
   }
 
   return (
@@ -81,9 +65,10 @@ function ClientDetail({ client }: { client: ClientData }) {
             variant="destructive"
             size="sm"
             onClick={() => setShowDeleteConfirm(true)}
+            disabled={isDeleting}
           >
             <TrashIcon className="size-4" />
-            Delete
+            {isDeleting ? "Deleting..." : "Delete"}
           </Button>
         </div>
       </div>
@@ -138,24 +123,29 @@ function ClientDetail({ client }: { client: ClientData }) {
         </Card>
       </div>
 
+      <Dialog open={isEditing} onOpenChange={setIsEditing}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Client</DialogTitle>
+          </DialogHeader>
+          <ClientForm
+            client={client}
+            onClose={() => setIsEditing(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
       <ConfirmDialog
         open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
         onConfirm={handleDelete}
-        onCancel={() => setShowDeleteConfirm(false)}
         title="Delete client"
         description={`Are you sure you want to delete ${client.name}? This action cannot be undone.`}
+        confirmLabel={isDeleting ? "Deleting..." : "Delete"}
       />
 
       {deleteError && (
-        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          {deleteError}
-        </div>
-      )}
-
-      {isDeleting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-background p-4 text-sm">Deleting...</div>
-        </div>
+        <Alert variant="error">{deleteError}</Alert>
       )}
     </div>
   )

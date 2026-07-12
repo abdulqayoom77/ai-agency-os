@@ -1,8 +1,8 @@
 # Repository Review
 
-Perform a complete repository review before marking a sprint complete.
+Perform a complete repository review.
 
-Review the repository against the project standards and architecture.
+Review the repository against the project standards, architecture, and design system.
 
 ## Checklist
 
@@ -55,14 +55,22 @@ Verify:
 - Server/Client component usage is appropriate
 - No violations of project standards
 
-### 7. File Size
+### 7. Design System Compliance (if UI changed)
+Verify:
+- Colors use CSS variables or Tailwind classes (no hardcoded hex)
+- Premium-* components used where applicable
+- Design tokens followed
+- Dark mode supported
+- Empty/loading/error states present
+
+### 8. File Size
 Report files over 300 lines.
 
-### 8. Quality Checks
+### 9. Quality Checks
 Confirm:
 
-- npm run lint passes
-- npm run build passes
+- `npm run lint` passes
+- `npm run build` passes
 
 (Ask the user to run them if results are unavailable.)
 
