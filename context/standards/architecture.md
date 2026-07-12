@@ -1,7 +1,7 @@
 # AI Agency OS Architecture
 
-Version: 1.1
-Last Updated: 2026-07-11
+Version: 2.0
+Last Updated: 2026-07-12
 Status: Active
 
 ---
@@ -46,6 +46,7 @@ Every feature must follow these principles:
 - TypeScript
 - Tailwind CSS
 - shadcn/ui
+- Premium-* components (project-specific enhanced UI primitives)
 
 ## Backend
 
@@ -77,6 +78,10 @@ Every feature must follow these principles:
 
 - React Hook Form
 
+## Animations
+
+- Framer Motion (via `lib/animations.ts` and `providers/animations-provider.tsx`)
+
 ## Testing
 
 - Vitest
@@ -96,7 +101,7 @@ src/
 ├── app/                    # App Router routes & layouts
 │
 ├── components/
-│   ├── ui/                 # shadcn/ui primitives
+│   ├── ui/                 # shadcn/ui primitives + premium-* components
 │   ├── layout/             # Sidebar, navigation, layout components
 │   ├── shared/             # Reusable application components
 │   └── dashboard/          # Dashboard-specific components
@@ -110,9 +115,10 @@ src/
 │   ├── db/
 │   ├── validations/
 │   ├── services/
-│   └── utils/
+│   ├── utils/
+│   └── animations.ts       # Animation tokens and variants
 │
-├── providers/              # Global providers
+├── providers/              # Global providers (incl. animations-provider.tsx)
 │
 ├── types/                  # Shared TypeScript types
 │
@@ -195,11 +201,11 @@ Validation occurs on:
 
 # Component Organization
 
-Components are divided into three categories.
+Components are divided into categories.
 
 ## ui/
 
-Contains shadcn/ui primitives.
+Contains shadcn/ui primitives and premium-* components.
 
 Responsibilities:
 
@@ -207,12 +213,17 @@ Responsibilities:
 - No business logic
 - No application-specific behavior
 
+Premium-* components extend shadcn/ui with project-specific styling and behavior. Always check premium-* first before creating new components.
+
 Examples:
 
 - Button
 - Card
 - Dialog
 - Sidebar
+- premium-data-table
+- premium-stat-card
+- premium-empty-state
 
 ---
 
@@ -239,11 +250,10 @@ Example:
 
 ```
 components/
-
-dashboard/
-authentication/
-organizations/
-projects/
+  dashboard/
+  authentication/
+  organizations/
+  projects/
 ```
 
 A component should begin inside its feature.
@@ -262,10 +272,9 @@ Example
 
 ```
 app/
-
-(auth)/
-(dashboard)/
-(marketing)/
+  (auth)/
+  (dashboard)/
+  (marketing)/
 ```
 
 Route Groups organize layouts without affecting public URLs.
@@ -285,6 +294,7 @@ Examples:
 - ThemeProvider
 - AuthProvider
 - QueryProvider
+- AnimationsProvider (`providers/animations-provider.tsx`)
 
 Root layout should remain lightweight.
 
@@ -323,7 +333,7 @@ Allowed reasons:
 - useEffect
 - Event handlers
 - Browser APIs
-- Third-party client libraries
+- Third-party client libraries (e.g., Framer Motion via AnimationsProvider)
 
 Never convert a component into a Client Component unless necessary.
 
@@ -450,6 +460,8 @@ Before creating:
 
 Always check whether one already exists.
 
+Check premium-* components first, then shadcn/ui, then shared/, then feature-specific.
+
 Prefer extension over duplication.
 
 ---
@@ -573,6 +585,7 @@ Example
 
 ```ts
 import { Button } from "@/components/ui/button";
+import { PremiumDataTable } from "@/components/ui/premium-data-table";
 ```
 
 Avoid long relative imports.
@@ -585,6 +598,9 @@ Use:
 
 - Tailwind CSS
 - shadcn/ui
+- Premium-* components
+- CSS variables for colors (never hardcoded hex)
+- Design system tokens from `design/09_DESIGN_TOKENS.md`
 
 Avoid:
 
@@ -636,7 +652,7 @@ Before adding any dependency, ask:
 
 - Can native browser APIs solve this?
 - Can Next.js already solve this?
-- Can shadcn/ui solve this?
+- Can shadcn/ui or premium-* components solve this?
 - Is the package actively maintained?
 - Is it worth the additional maintenance cost?
 
@@ -684,7 +700,7 @@ context/ai-interactions/workflow.md
 
 Before generating code:
 
-1. Search for existing implementations.
+1. Search for existing implementations (including premium-* components).
 2. Reuse components whenever possible.
 3. Follow established project patterns.
 4. Keep architecture consistent.

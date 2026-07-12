@@ -1,7 +1,7 @@
 # AI Agency OS Project Structure
 
-Version: 1.1
-Last Updated: 2026-07-11
+Version: 2.0
+Last Updated: 2026-07-12
 Status: Active
 
 ---
@@ -20,6 +20,7 @@ Always follow this structure.
 
 ```
 context/
+design/
 docs/
 prisma/
 public/
@@ -31,20 +32,52 @@ src/
 
 # Context
 
-Contains AI workflow, feature specifications, research, standards, and prompts.
+Contains AI workflow, feature specifications, research, standards, templates, and design context.
 
 Never place application code here.
 
 ```
 context/
 ├── ai-interactions/
+│   ├── project-rules.md
+│   └── workflow.md
 ├── commands/
+├── cleanup/
 ├── features/
 ├── fixes/
-├── prompts/
 ├── research/
 ├── standards/
-└── templates/
+├── templates/
+└── _archive/
+```
+
+---
+
+# Design
+
+Contains the design system documentation. Source of truth for all UI decisions.
+
+```
+design/
+├── 01_DESIGN_BIBLE.md
+├── 02_COMPONENT_SYSTEM.md
+├── 03_DEVELOPMENT_WORKFLOW.md
+├── 04_PAGE_BLUEPRINTS.md
+├── 05_ANIMATIONS_AND_MOTION.md
+├── 06_QA_CHECKLIST.md
+├── 07_UI_INVENTORY.md
+├── 08_FEATURE_ROADMAP.md
+├── 09_DESIGN_TOKENS.md
+├── 10_CONTENT_GUIDELINES.md
+├── 11_ACCESSIBILITY_GUIDELINES.md
+├── 12_RESPONSIVE_GUIDELINES.md
+├── 13_ICONOGRAPHY.md
+├── 14_DATA_VISUALIZATION.md
+├── 15_AI_EXPERIENCE_GUIDELINES.md
+├── 16_MICROCOPY_GUIDELINES.md
+├── 17_DESIGN_DECISIONS.md
+├── CHANGELOG.md
+└── README.md
 ```
 
 ---
@@ -60,6 +93,7 @@ Examples:
 - Roadmap
 - Architecture diagrams
 - Audit reports
+- ADRs
 
 Never place source code here.
 
@@ -143,7 +177,7 @@ Structure:
 
 ```
 components/
-├── ui/           # shadcn/ui primitives — do not modify unless necessary
+├── ui/           # shadcn/ui primitives + premium-* components
 ├── layout/       # Sidebar, navigation, layout components
 ├── shared/       # Reusable application components
 └── dashboard/    # Dashboard-specific components
@@ -151,9 +185,13 @@ components/
 
 ## ui/
 
-Only shadcn/ui components.
+shadcn/ui primitives and premium-* components.
 
-Do not modify unless necessary.
+Premium-* components are project-specific enhanced UI primitives that extend shadcn/ui.
+
+Do not modify shadcn/ui primitives unless necessary.
+
+Premium-* components may be extended for project needs.
 
 ---
 
@@ -241,7 +279,8 @@ lib/
 ├── db/
 ├── validations/
 ├── services/
-└── utils/
+├── utils/
+└── animations.ts
 ```
 
 ---
@@ -311,14 +350,37 @@ Examples:
 
 ---
 
+## lib/animations.ts
+
+Animation tokens and variants used with Framer Motion.
+
+Contains:
+
+- Duration scale
+- Easing curves
+- Stagger configurations
+- Page entrance variants
+- Component animation presets
+
+---
+
 # providers/
 
 React Context Providers.
 
-Examples:
+Structure:
 
-- ThemeProvider
-- SessionProvider
+```
+providers/
+├── ThemeProvider.tsx
+├── SessionProvider.tsx
+├── QueryProvider.tsx
+└── animations-provider.tsx
+```
+
+Root layout should remain lightweight.
+
+Compose providers rather than nesting application logic inside `layout.tsx`.
 
 ---
 
@@ -383,7 +445,8 @@ Without explicit approval.
 Before creating any file:
 
 1. Check whether a similar file already exists.
-2. Follow this structure exactly.
-3. Reuse existing folders.
-4. Do not invent new architecture.
-5. Explain any deviation before implementing it.
+2. Check `components/ui/premium-*.tsx` for existing premium components.
+3. Follow this structure exactly.
+4. Reuse existing folders.
+5. Do not invent new architecture.
+6. Explain any deviation before implementing it.

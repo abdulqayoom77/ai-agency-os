@@ -1,9 +1,15 @@
 # 07 — UI Inventory
 
+Version: 2.1
+Last Updated: 2026-07-12
+Status: Active
+
+---
+
 Complete inventory of every reusable UI element in AI Agency OS. Organized by category.
 
 **Legend:**
-- Status: **Complete** = implemented in prototype | **Planned** = designed but not built
+- Status: **Complete** = implemented | **In Progress** = being built | **Planned** = designed but not built
 - Reuse Priority: **Critical** = used on every page | **High** = used on most pages | **Medium** = used on some pages | **Low** = niche usage
 
 ---
@@ -12,10 +18,9 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `AppLayout` | `components/layout/app-layout.tsx` | App shell: sidebar + top-nav + content area | All dashboard pages | Critical | Complete |
-| `Sidebar` | `components/layout/sidebar.tsx` | Collapsible navigation sidebar | AppLayout | Critical | Complete |
-| `TopNav` | `components/layout/top-nav.tsx` | Breadcrumb, search, global actions | AppLayout | Critical | Complete |
-| `PremiumLayout` | `components/premium-layout.tsx` | Alternative layout shell (dead code) | Not used | Low | Complete (deprecated) |
+| `AppLayout` | `components/layout/dashboard-layout.tsx` | App shell: sidebar + top-nav + content area | All dashboard pages | Critical | Complete |
+| `Sidebar` | `components/ui/sidebar.tsx` | Collapsible navigation sidebar | AppLayout | Critical | Complete |
+| `TopNav` | `components/layout/top-navigation.tsx` | Breadcrumb, search, global actions | AppLayout | Critical | Complete |
 
 ---
 
@@ -36,9 +41,10 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| Modal form pattern | `premium-modal.tsx` + content files | Create/edit forms inside modals | Clients, Projects, Tasks | High | Complete |
+| `FormField` | `components/shared/form-field.tsx` | Label + input + error wrapper | All forms | High | In Progress |
+| Modal form pattern | Dialog component + content files | Create/edit forms inside modals | Clients, Projects, Tasks | High | Complete |
 | Auth form pattern | `app/auth/*/page.tsx` | Full-page auth forms | Login, Register, Forgot Password | Medium | Complete |
-| Form field pattern | Inline | `label + Input` with `space-y-1.5` spacing | All forms | High | Complete |
+| Form field pattern | Inline | `label + Input` with `space-y-1.5` spacing | All forms | High | Complete (to migrate) |
 | Password strength indicator | `register/page.tsx` | 3-segment bar + text label | Register | Low | Complete |
 | Checkbox pattern | Auth pages | `h-4 w-4 rounded border-border` | Login (remember me), Register (terms) | Medium | Complete |
 
@@ -48,19 +54,21 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Button` (premium) | `components/ui/premium-button.tsx` | Primary interactive element | Everywhere | Critical | Complete |
-| `Button` (base-ui) | `components/ui/button.tsx` | Alternative button (base-ui primitive) | Not actively used | Low | Complete (unused) |
-| Button: `default` | premium-button | Primary CTA — `bg-primary` | Page headers, modal footers | Critical | Complete |
-| Button: `secondary` | premium-button | Secondary action — `bg-secondary` | — | Medium | Complete |
-| Button: `outline` | premium-button | Tertiary action — border + bg | AI Sort, Cancel buttons | High | Complete |
-| Button: `ghost` | premium-button | Toolbar action — transparent | — | Medium | Complete |
-| Button: `destructive` | premium-button | Delete/remove — `bg-destructive` | — | Medium | Complete |
-| Button: `link` | premium-button | Inline text action — underline | — | Low | Complete |
-| Button size: `default` | premium-button | `h-10` standard | Form submissions | High | Complete |
-| Button size: `sm` | premium-button | `h-8` compact | Page header CTAs (with `h-9` override) | Critical | Complete |
-| Button size: `lg` | premium-button | `h-12` large | Hero CTAs | Low | Complete |
-| Button size: `icon` | premium-button | `h-10 w-10` icon-only | — | Medium | Complete |
-| Button size: `icon-sm` | premium-button | `h-8 w-8` small icon | — | Medium | Complete |
+| `Button` | `components/ui/button.tsx` | Primary interactive element | Everywhere | Critical | Complete |
+| Button: `default` | button.tsx | Primary CTA — `bg-primary` | Page headers, modal footers | Critical | Complete |
+| Button: `secondary` | button.tsx | Secondary action — `bg-secondary` | — | Medium | Complete |
+| Button: `outline` | button.tsx | Tertiary action — border + bg | AI Sort, Cancel buttons | High | Complete |
+| Button: `ghost` | button.tsx | Toolbar action — transparent | — | Medium | Complete |
+| Button: `destructive` | button.tsx | Delete/remove — `bg-destructive/10` | — | Medium | Complete |
+| Button: `link` | button.tsx | Inline text action — underline | — | Low | Complete |
+| Button size: `default` | button.tsx | `h-8` standard | Form submissions | High | Complete |
+| Button size: `xs` | button.tsx | `h-6` compact | — | Low | Complete |
+| Button size: `sm` | button.tsx | `h-7` compact | Page header CTAs | Critical | Complete |
+| Button size: `lg` | button.tsx | `h-9` large | Hero CTAs | Low | Complete |
+| Button size: `icon` | button.tsx | `size-8` icon-only | — | Medium | Complete |
+| Button size: `icon-xs` | button.tsx | `size-6` small icon | — | Low | Complete |
+| Button size: `icon-sm` | button.tsx | `size-7` medium icon | — | Medium | Complete |
+| Button size: `icon-lg` | button.tsx | `size-9` large icon | — | Low | Complete |
 | Auth submit button | Auth pages | Full-width primary button with arrow | Login, Register, Forgot Password | Medium | Complete |
 | Inline text link | Auth pages | `text-primary font-medium hover:text-primary/80` | "Get started", "Sign in", "Forgot password?" | Medium | Complete |
 
@@ -70,16 +78,13 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Input` | `components/ui/premium-input.tsx` | Text input with error support | All forms, search filters | Critical | Complete |
-| Input: default | premium-input | `h-10 border border-border bg-input` | Modal forms | High | Complete |
-| Input: filter | premium-input | `h-9 bg-muted/50 border-0 pl-9` | Page search/filter | High | Complete |
-| Input: auth | Auth pages | `py-2.5 bg-muted/50 border rounded-xl pl-10` | Login, Register, Forgot Password | Medium | Complete |
-| Input: error state | premium-input | `border-destructive focus-visible:ring-destructive` | Form validation | High | Complete |
-| Input: disabled state | premium-input | `disabled:cursor-not-allowed disabled:opacity-50` | Loading states | Medium | Complete |
-| Password input | Auth pages | Lock icon + eye/eyeoff toggle | Login, Register | Medium | Complete |
-| Date input | Modal forms | `<Input type="date">` | Create Project, Create Task | Low | Complete |
-| Email input | Modal forms + auth | `<Input type="email">` with Mail icon | Add Client, auth pages | Medium | Complete |
-| Textarea | — | Multi-line text input | **Not implemented** | High | Planned |
+| `Input` | `components/ui/input.tsx` | Text input with error support | All forms, search filters | Critical | Complete |
+| Input: default | input.tsx | `h-8 border border-input bg-transparent` | Modal forms | High | Complete |
+| Input: filter | input.tsx | `h-8 bg-muted/50 border-0 pl-9` | Page search/filter | High | Complete |
+| Input: error state | input.tsx | `border-destructive focus-visible:ring-destructive` | Form validation | High | Complete |
+| Input: disabled state | input.tsx | `disabled:opacity-50 disabled:bg-input/50` | Loading states | Medium | Complete |
+| `Textarea` | `components/ui/textarea.tsx` | Multi-line text input | **In Progress** | High | In Progress |
+| `Select` | `components/ui/select.tsx` | Dropdown select | **In Progress** | High | In Progress |
 
 ---
 
@@ -87,18 +92,18 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Card` | `components/ui/premium-card.tsx` | Base card container | Everywhere | Critical | Complete |
-| `CardHeader` | premium-card | Title area (`p-6 pb-4`) | — | Medium | Complete |
-| `CardContent` | premium-card | Body content (`p-6 pt-0`) | Everywhere | Critical | Complete |
-| `CardFooter` | premium-card | Action area | — | Low | Complete |
-| `CardTitle` | premium-card | Heading text | — | Low | Complete |
-| `CardDescription` | premium-card | Subtext | — | Low | Complete |
-| Card: standard | Inline pattern | `border-0 bg-card shadow-sm` | Dashboard, lists | Critical | Complete |
+| `Card` | `components/ui/card.tsx` | Base card container | Everywhere | Critical | Complete |
+| `CardHeader` | card.tsx | Title area with grid layout | — | Medium | Complete |
+| `CardContent` | card.tsx | Body content | Everywhere | Critical | Complete |
+| `CardFooter` | card.tsx | Action area with border-top | — | Low | Complete |
+| `CardTitle` | card.tsx | Heading text | — | Low | Complete |
+| `CardDescription` | card.tsx | Subtext | — | Low | Complete |
+| `CardAction` | card.tsx | Right-aligned action area | — | Low | Complete |
+| Card: standard | Inline pattern | `ring-1 ring-foreground/10` | Dashboard, lists | Critical | Complete |
 | Card: interactive | Inline pattern | Standard + `hover:shadow-md cursor-pointer` | Metric cards, project cards | High | Complete |
 | Card: hero | Inline pattern | `bg-gradient-to-br ... shadow-2xl shadow-primary/25` | Revenue card | Low | Complete |
 | Card: AI panel | Inline pattern | `bg-gradient-to-br from-[#141416] to-[#1a1a1e]` | AI Insights | Low | Complete |
-| Card: table wrapper | Inline pattern | `border-0 bg-card shadow-sm overflow-hidden` | Client table | High | Complete |
-| `PremiumCard` | `components/premium-card.tsx` | Alternative card (dead code) | Not used | Low | Complete (deprecated) |
+| Card: table wrapper | Inline pattern | `ring-1 ring-foreground/10 overflow-hidden` | Client table | High | Complete |
 
 ---
 
@@ -106,14 +111,13 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Table` | `components/ui/premium-table.tsx` | Table container with overflow scroll | Clients | High | Complete |
-| `TableHeader` | premium-table | Header row — `bg-muted border-b` | Clients | High | Complete |
-| `TableBody` | premium-table | Body container | Clients | High | Complete |
-| `TableRow` | premium-table | Row — `hover:bg-muted/50 duration-100` | Clients | High | Complete |
-| `TableHead` | premium-table | Header cell — `h-12 px-4 py-3 font-semibold` | Clients | High | Complete |
-| `TableCell` | premium-table | Data cell — `px-4 py-3` | Clients | High | Complete |
-| `TableFooter` | premium-table | Footer row | Not used | Low | Complete |
-| `PremiumTable` | `components/ui/premium-table.tsx` | Same as Table (premium-* naming) | Clients | High | Complete |
+| `Table` | `components/ui/table.tsx` | Table container with overflow scroll | Clients | High | In Progress |
+| `TableHeader` | table.tsx | Header row — `bg-muted border-b` | Clients | High | In Progress |
+| `TableBody` | table.tsx | Body container | Clients | High | In Progress |
+| `TableRow` | table.tsx | Row — `hover:bg-muted/50 duration-100` | Clients | High | In Progress |
+| `TableHead` | table.tsx | Header cell — `h-12 px-4 py-3 font-semibold` | Clients | High | In Progress |
+| `TableCell` | table.tsx | Data cell — `px-4 py-3` | Clients | High | In Progress |
+| `TableFooter` | table.tsx | Footer row | Not used | Low | In Progress |
 
 ---
 
@@ -130,15 +134,14 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Modal` | `components/ui/premium-modal.tsx` | State provider (context) | Clients, Projects, Tasks | Critical | Complete |
-| `ModalTrigger` | premium-modal | Opens modal (supports `asChild`) | Clients, Projects, Tasks | Critical | Complete |
-| `ModalContent` | premium-modal | Overlay + animated panel | Clients, Projects, Tasks | Critical | Complete |
-| `ModalHeader` | premium-modal | Title bar with border | Clients, Projects, Tasks | Critical | Complete |
-| `ModalTitle` | premium-modal | Heading text | Clients, Projects, Tasks | Critical | Complete |
-| `ModalClose` | premium-modal | Close button (supports `asChild`) | Clients, Projects, Tasks | Critical | Complete |
-| `ModalBody` | premium-modal | Form content area | Clients, Projects, Tasks | Critical | Complete |
-| `ModalFooter` | premium-modal | Action buttons area | Clients, Projects, Tasks | Critical | Complete |
-| `useModal` | premium-modal | Hook for modal context | — | Medium | Complete |
+| `Dialog` | `components/ui/dialog.tsx` | State provider (context) | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogTrigger` | dialog.tsx | Opens dialog (supports `asChild`) | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogContent` | dialog.tsx | Overlay + animated panel | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogHeader` | dialog.tsx | Title bar with border | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogTitle` | dialog.tsx | Heading text | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogClose` | dialog.tsx | Close button (supports `asChild`) | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogBody` | dialog.tsx | Form content area | Clients, Projects, Tasks | Critical | In Progress |
+| `DialogFooter` | dialog.tsx | Action buttons area | Clients, Projects, Tasks | Critical | In Progress |
 | Add Client modal | `clients/content.tsx` | Create new client form | Clients | Medium | Complete |
 | New Project modal | `projects/content.tsx` | Create new project form | Projects | Medium | Complete |
 | New Task modal | `tasks/content.tsx` | Create new task form | Tasks | Medium | Complete |
@@ -149,8 +152,9 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| Confirmation dialog | — | Destructive action confirmation | **Not implemented** | High | Planned |
-| Alert dialog | — | System alerts and errors | **Not implemented** | High | Planned |
+| `Dialog` | `components/ui/dialog.tsx` | Focused overlay for forms/confirmations | Clients, Projects, Tasks | Critical | In Progress |
+| Confirmation dialog | `components/clients/confirm-dialog.tsx` | Destructive action confirmation | Clients | High | Complete (to migrate) |
+| Alert dialog | — | System alerts and errors | **Planned** | High | Planned |
 
 ---
 
@@ -158,14 +162,14 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| `Badge` | `components/ui/premium-badge.tsx` | Status labels | Clients, Projects, Tasks | Critical | Complete |
-| Badge: `success` | premium-badge | `bg-green-50 text-green-700` | Client active status | High | Complete |
-| Badge: `secondary` | premium-badge | `bg-secondary text-secondary-foreground` | Client inactive status | Medium | Complete |
-| Badge: `outline` | premium-badge | `border border-border text-foreground` | Project status with dot | High | Complete |
-| Badge: `primary` | premium-badge | `bg-primary/10 text-primary` | — | Medium | Complete |
-| Badge: `destructive` | premium-badge | `bg-destructive/10 text-destructive` | — | Medium | Complete |
-| Badge: `warning` | premium-badge | `bg-yellow-50 text-yellow-700` | — | Low | Complete |
-| Badge: `default` | premium-badge | `border border-border bg-background` | — | Low | Complete |
+| `Badge` | `components/ui/badge.tsx` | Status labels | Clients, Projects, Tasks | Critical | In Progress |
+| Badge: `success` | badge.tsx | `bg-green-50 text-green-700` | Client active status | High | In Progress |
+| Badge: `secondary` | badge.tsx | `bg-secondary text-secondary-foreground` | Client inactive status | Medium | In Progress |
+| Badge: `outline` | badge.tsx | `border border-border text-foreground` | Project status with dot | High | In Progress |
+| Badge: `primary` | badge.tsx | `bg-primary/10 text-primary` | — | Medium | In Progress |
+| Badge: `destructive` | badge.tsx | `bg-destructive/10 text-destructive` | — | Medium | In Progress |
+| Badge: `warning` | badge.tsx | `bg-yellow-50 text-yellow-700` | — | Low | In Progress |
+| Badge: `default` | badge.tsx | `border border-border bg-background` | — | Low | In Progress |
 | Online indicator | Inline | `h-2.5 w-2.5 rounded-full bg-emerald-500` | Sidebar logo, user avatar | Medium | Complete |
 | Severity dot | Inline | `h-2 w-2 rounded-full bg-{color}` | Dashboard Needs Attention | Medium | Complete |
 | Column dot | Inline | `h-2 w-2 rounded-full bg-{color}` | Kanban columns, project status | Medium | Complete |
@@ -178,9 +182,9 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| Toast | — | Temporary notification message | **Not implemented** | High | Planned |
-| Snackbar | — | Action confirmation with undo | **Not implemented** | Medium | Planned |
-| Banner | — | Persistent page-level messages | **Not implemented** | Medium | Planned |
+| Toast | `components/ui/sonner.tsx` | Temporary notification message | — | High | Complete |
+| `Alert` | `components/shared/alert.tsx` | Inline error/success/info messages | Forms, pages | High | In Progress |
+| Banner | — | Persistent page-level messages | **Planned** | Medium | Planned |
 
 ---
 
@@ -294,9 +298,9 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| Button spinner | `premium-button.tsx` | SVG spinning circle inside button | Button `isLoading` state | High | Complete |
+| `Skeleton` | `components/ui/skeleton.tsx` | Shimmer placeholder | — | High | Complete |
+| Button spinner | Button component | SVG spinning circle inside button | Button loading state | High | Complete |
 | Auth spinner | Auth pages | `w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin` | Auth submit buttons | Medium | Complete |
-| Skeleton loader | — | Shimmer placeholder | **Not implemented** | High | Planned |
 
 ---
 
@@ -304,10 +308,8 @@ Complete inventory of every reusable UI element in AI Agency OS. Organized by ca
 
 | Component | Source | Purpose | Used In | Reuse | Status |
 |-----------|--------|---------|---------|-------|--------|
-| Kanban empty column | `tasks/content.tsx` | "No tasks" dashed border | Tasks kanban | Low | Complete |
-| List empty state | — | Illustration + message + CTA | **Not implemented** for lists | High | Planned |
-| Search empty state | — | "No results found" | **Not implemented** | Medium | Planned |
-| Page empty state | — | First-use onboarding | **Not implemented** | Medium | Planned |
+| `EmptyState` | `components/shared/empty-state.tsx` | Icon + title + description + action | Lists, tables | High | In Progress |
+| Kanban empty column | `components/tasks/content.tsx` | "No tasks" dashed border | Tasks kanban | Low | Complete |
 
 ---
 
