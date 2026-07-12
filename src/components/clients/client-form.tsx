@@ -2,9 +2,19 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { FormField, FormFieldLabel, FormFieldError } from "@/components/shared/form-field"
+import { Alert } from "@/components/shared/alert"
 import {
   createClientSchema,
   updateClientSchema,
@@ -25,6 +35,7 @@ function ClientForm({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [isPending, setIsPending] = useState(false)
+  const [status, setStatus] = useState<ClientStatus>(client?.status ?? "ACTIVE")
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -37,7 +48,7 @@ function ClientForm({
       email: (formData.get("email") as string) || undefined,
       phone: (formData.get("phone") as string) || undefined,
       company: (formData.get("company") as string) || undefined,
-      status: (formData.get("status") as ClientStatus) || undefined,
+      status,
       notes: (formData.get("notes") as string) || undefined,
     }
 
@@ -73,19 +84,18 @@ function ClientForm({
     }
 
     router.refresh()
+    toast.success(isEdit ? "Client updated" : "Client created")
     onClose()
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {serverError && (
-        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          {serverError}
-        </div>
+        <Alert variant="error">{serverError}</Alert>
       )}
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+      <FormField>
+        <FormFieldLabel htmlFor="name" error={!!errors.name}>Name *</FormFieldLabel>
         <Input
           id="name"
           name="name"
@@ -93,13 +103,11 @@ function ClientForm({
           defaultValue={client?.name ?? ""}
           required
         />
-        {errors.name && (
-          <p className="text-xs text-destructive">{errors.name}</p>
-        )}
-      </div>
+        {errors.name && <FormFieldError>{errors.name}</FormFieldError>}
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormField>
+        <FormFieldLabel htmlFor="email" error={!!errors.email}>Email</FormFieldLabel>
         <Input
           id="email"
           name="email"
@@ -107,13 +115,11 @@ function ClientForm({
           placeholder="client@example.com"
           defaultValue={client?.email ?? ""}
         />
-        {errors.email && (
-          <p className="text-xs text-destructive">{errors.email}</p>
-        )}
-      </div>
+        {errors.email && <FormFieldError>{errors.email}</FormFieldError>}
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="phone">Phone</Label>
+      <FormField>
+        <FormFieldLabel htmlFor="phone" error={!!errors.phone}>Phone</FormFieldLabel>
         <Input
           id="phone"
           name="phone"
@@ -121,57 +127,48 @@ function ClientForm({
           placeholder="+1 (555) 000-0000"
           defaultValue={client?.phone ?? ""}
         />
-        {errors.phone && (
-          <p className="text-xs text-destructive">{errors.phone}</p>
-        )}
-      </div>
+        {errors.phone && <FormFieldError>{errors.phone}</FormFieldError>}
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="company">Company</Label>
+      <FormField>
+        <FormFieldLabel htmlFor="company" error={!!errors.company}>Company</FormFieldLabel>
         <Input
           id="company"
           name="company"
           placeholder="Company name"
           defaultValue={client?.company ?? ""}
         />
-        {errors.company && (
-          <p className="text-xs text-destructive">{errors.company}</p>
-        )}
-      </div>
+        {errors.company && <FormFieldError>{errors.company}</FormFieldError>}
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="status">Status</Label>
-        <select
-          id="status"
-          name="status"
-          defaultValue={client?.status ?? "ACTIVE"}
-          className="flex h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-        >
-          {Object.entries(CLIENT_STATUS_CONFIG).map(([value, config]) => (
-            <option key={value} value={value}>
-              {config.label}
-            </option>
-          ))}
-        </select>
-        {errors.status && (
-          <p className="text-xs text-destructive">{errors.status}</p>
-        )}
-      </div>
+      <FormField>
+        <FormFieldLabel htmlFor="status" error={!!errors.status}>Status</FormFieldLabel>
+        <Select value={status} onValueChange={(val: unknown) => setStatus(val as ClientStatus)}>
+          <SelectTrigger id="status" name="status">
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(CLIENT_STATUS_CONFIG).map(([value, config]) => (
+              <SelectItem key={value} value={value}>
+                {config.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.status && <FormFieldError>{errors.status}</FormFieldError>}
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
-        <textarea
+      <FormField>
+        <FormFieldLabel htmlFor="notes" error={!!errors.notes}>Notes</FormFieldLabel>
+        <Textarea
           id="notes"
           name="notes"
           rows={3}
           placeholder="Additional notes..."
           defaultValue={client?.notes ?? ""}
-          className="flex w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
-        {errors.notes && (
-          <p className="text-xs text-destructive">{errors.notes}</p>
-        )}
-      </div>
+        {errors.notes && <FormFieldError>{errors.notes}</FormFieldError>}
+      </FormField>
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>

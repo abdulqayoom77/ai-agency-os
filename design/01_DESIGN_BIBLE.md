@@ -1,5 +1,11 @@
 # 01 — Design Bible
 
+Version: 2.1
+Last Updated: 2026-07-12
+Status: Active
+
+---
+
 The visual language of AI Agency OS. Every design decision lives here. This document is the immutable foundation that all components, pages, and interactions are built upon.
 
 ---
@@ -162,8 +168,8 @@ ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 
 | Level | Class | Usage |
 |-------|-------|-------|
-| Flat | `border-0` | Cards in dashboard (no visible border, rely on background contrast) |
-| Low | `shadow-sm` | Default card state |
+| Flat | `ring-1 ring-foreground/10` | Default card state (subtle ring border) |
+| Low | `ring-1 ring-foreground/10 shadow-sm` | Cards with slight shadow |
 | Medium | `shadow-md` | Hover state on cards |
 | High | `shadow-lg` | Modals, dropdowns |
 | Hero | `shadow-2xl shadow-primary/25` | Revenue hero card, brand panels |
@@ -177,10 +183,8 @@ ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 | `--radius` | `8px` | Default radius for most elements |
 | `--radius-md` | `10px` | Buttons, inputs, badges |
 | `--radius-lg` | `14px` | Modals, large cards, auth panels |
-| `rounded-[6px]` | `6px` | Buttons (premium-button), inputs (premium-input) |
-| `rounded-[4px]` | `4px` | Badges (premium-badge) |
-| `rounded-lg` | `8px` | Cards, table rows, sidebar items |
-| `rounded-xl` | `12px` | Auth form inputs, side panel, avatar groups |
+| `rounded-lg` | `8px` | Buttons, inputs, cards (default) |
+| `rounded-xl` | `12px` | Cards, side panel, avatar groups, dropdown menus |
 | `rounded-2xl` | `16px` | Auth success icons |
 | `rounded-full` | 50% | Avatars, status dots, notification badges |
 
@@ -377,7 +381,7 @@ AI is not a separate page. It is woven into the experience:
 
 ### Do
 
-- Use existing components from `components/ui/premium-*` before creating new ones.
+- Use existing components from `components/ui/` before creating new ones.
 - Follow the type scale exactly — do not invent new sizes.
 - Use `space-y-6` for vertical section spacing on every page.
 - Use `max-w-[1400px]` for all content areas.
@@ -385,8 +389,8 @@ AI is not a separate page. It is woven into the experience:
 - Use gradient avatars for all user/client/project initials.
 - Use `font-mono` for all numeric data (revenue, counts, percentages).
 - Animate entrances with the shared `pageContainerVariants` and `pageItemVariants`.
-- Use `border-0 bg-card shadow-sm` as the default card pattern.
-- Use `h-9` for all CTA buttons in page headers.
+- Use `ring-1 ring-foreground/10` as the default card pattern.
+- Use `h-8` for default buttons, `h-9` for larger CTAs.
 
 ### Don't
 
@@ -407,7 +411,7 @@ AI is not a separate page. It is woven into the experience:
 When extending this design system:
 
 1. **New colors** must be added as CSS custom properties in `globals.css`, not as hardcoded Tailwind classes.
-2. **New components** must use `class-variance-authority` for variants.
+2. **New components** must use `class-variance-authority` for variants and follow existing styling conventions (`rounded-lg`, `h-8` default, `ring-3 ring-ring/50` focus).
 3. **New animations** must be added to `lib/animations.ts`, not duplicated inline.
 4. **New pages** must follow the `AppLayout` shell pattern (sidebar + top-nav + content).
 5. **New status colors** must use the existing accent palette (blue, violet, emerald, amber, rose, zinc).

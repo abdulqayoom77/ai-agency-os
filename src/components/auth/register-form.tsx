@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { register, type AuthState } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField, FormFieldLabel } from "@/components/shared/form-field";
+import { Alert } from "@/components/shared/alert";
 
 export function RegisterForm() {
   const [state, setState] = useState<AuthState>({ error: null, success: false });
@@ -45,32 +46,26 @@ export function RegisterForm() {
   if (state.success) {
     return (
       <div className="space-y-4 text-center">
-        <div className="rounded-lg bg-primary/10 p-3 text-sm text-primary">
-          Account created. Check your email to verify your account.
-        </div>
+        <Alert variant="success">Account created. Check your email to verify your account.</Alert>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {state.error && (
-        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          {state.error}
-        </div>
-      )}
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+      {state.error && <Alert variant="error">{state.error}</Alert>}
+      <FormField>
+        <FormFieldLabel htmlFor="name">Name</FormFieldLabel>
         <Input id="name" name="name" placeholder="Your name" required />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      </FormField>
+      <FormField>
+        <FormFieldLabel htmlFor="email">Email</FormFieldLabel>
         <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+      </FormField>
+      <FormField>
+        <FormFieldLabel htmlFor="password">Password</FormFieldLabel>
         <Input id="password" name="password" type="password" placeholder="••••••••" required minLength={8} />
-      </div>
+      </FormField>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? "Creating account..." : "Create account"}
       </Button>

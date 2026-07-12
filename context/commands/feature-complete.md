@@ -65,7 +65,7 @@ Fix the issues before continuing.
 Execute:
 
 ```
-/review
+/repo-review
 ```
 
 Review:
@@ -118,7 +118,7 @@ context/templates/cleanup-template.md
 ```
 npm run lint
 npm run build
-/review
+/repo-review
 ```
 
 Continue only when:

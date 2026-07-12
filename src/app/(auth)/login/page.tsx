@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { GitHubButton } from "@/components/auth/github-button";
+import { Alert } from "@/components/shared/alert";
 
 const errorMessages: Record<string, string> = {
   CredentialsSignin: "Invalid email or password.",
@@ -22,9 +23,7 @@ export default async function LoginPage({
     <AuthCard title="Sign in" description="Welcome back to AI Agency OS">
       <div className="space-y-4">
         {errorMessage && (
-          <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {errorMessage}
-          </div>
+          <Alert variant="error">{errorMessage}</Alert>
         )}
         <GitHubButton />
         <div className="relative">

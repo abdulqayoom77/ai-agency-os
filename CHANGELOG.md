@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.4.0 - Design System Reconciliation
+
+### Added
+- Badge component with 7 theme-safe variants (default, primary, secondary, success, destructive, warning, outline)
+- Textarea component matching Input styling conventions
+- Select compound component using @base-ui/react/select (Select, SelectTrigger, SelectValue, SelectContent, SelectItem)
+- Dialog compound component using @base-ui/react/dialog with focus trap, Escape, backdrop (Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter)
+- Table compound component (Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption)
+- Alert shared component with 4 variants (error, success, info, warning)
+- FormField shared component (FormField, FormFieldLabel, FormFieldError)
+- EmptyState shared component with icon, title, description, action
+- ConfirmDialog moved from clients/ to shared/ for cross-feature reuse
+- Toast notifications on client create, edit, and delete actions
+- Client names in list table are now clickable links to detail page
+
+### Changed
+- Design docs (01_DESIGN_BIBLE.md, 02_COMPONENT_SYSTEM.md, 07_UI_INVENTORY.md) updated to match actual @base-ui/react conventions (rounded-lg, h-8, ring-1 ring-foreground/10)
+- status-badge.tsx migrated to use Badge component
+- confirm-dialog.tsx migrated to use Dialog compound component
+- client-list.tsx migrated to use Table, EmptyState components
+- client-form.tsx migrated to use Textarea, Select, FormField, Alert components
+- client-detail.tsx migrated to use Alert, Dialog modals for Add/Edit (replacing inline content replacement), ConfirmDialog for Delete
+- login-form.tsx migrated to use FormField, Alert components
+- register-form.tsx migrated to use FormField, Alert components
+- Add Client and Edit Client now open as Dialog modals instead of replacing page content
+- Delete button shows loading state via disabled + text swap instead of full-screen overlay
+- Removed unused exports: DialogTrigger, DialogClose, SelectItemText, SelectItemIndicator, TableFooter
+- Replaced inline error divs with shared Alert component in login page and clients-page
+- Replaced local Client type in client-list.tsx with ClientData from validations
+
+### Fixed
+- Select component runtime error (SelectPositionerContext missing) — SelectContent now internally wraps Portal > Positioner > Popup
+- Dialog component runtime error (DialogPortalContext missing) — DialogContent now internally wraps Portal > Backdrop > Popup
+- QuickActions Button nativeButton warning — conditional nativeButton based on render prop
+
 ## v0.3.0 - Clients
 
 ### Added

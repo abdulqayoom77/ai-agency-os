@@ -1,11 +1,18 @@
 # 02 — Component System
 
+Version: 2.1
+Last Updated: 2026-07-12
+Status: Active
+
+---
+
 Every reusable component in AI Agency OS. For each component: purpose, variants, states, sizes, accessibility, and developer notes.
 
 Components are organized by source:
 
-- **Premium UI** (`components/ui/premium-*`) — Primary component library
+- **UI Primitives** (`components/ui/`) — Base UI building blocks (Button, Card, Input, etc.)
 - **Layout** (`components/layout/`) — App shell components
+- **Shared** (`components/shared/`) — Reusable application components
 - **Page Content** (`components/*/content.tsx`) — Page-specific composite components
 
 ---
@@ -40,7 +47,7 @@ Components are organized by source:
 
 ## Buttons
 
-**Source:** `components/ui/premium-button.tsx`
+**Source:** `components/ui/button.tsx`
 
 **Purpose:** Primary interactive element for actions.
 
@@ -48,30 +55,33 @@ Components are organized by source:
 
 | Variant | Class | Usage |
 |---------|-------|-------|
-| `default` | `bg-primary text-primary-foreground hover:bg-primary/90` | Primary CTA (New Project, Add Client) |
+| `default` | `bg-primary text-primary-foreground hover:bg-primary/80` | Primary CTA (New Project, Add Client) |
 | `secondary` | `bg-secondary text-secondary-foreground hover:bg-secondary/80` | Secondary actions |
-| `outline` | `border border-border bg-background hover:bg-muted` | Tertiary actions, AI Sort |
-| `ghost` | `text-foreground hover:bg-muted` | Toolbar actions, icon buttons |
-| `destructive` | `bg-destructive text-destructive-foreground` | Delete, remove |
-| `link` | `text-primary hover:underline` | Inline text actions |
+| `outline` | `border-border bg-background hover:bg-muted` | Tertiary actions, AI Sort |
+| `ghost` | `hover:bg-muted hover:text-foreground` | Toolbar actions, icon buttons |
+| `destructive` | `bg-destructive/10 text-destructive hover:bg-destructive/20` | Delete, remove |
+| `link` | `text-primary underline-offset-4 hover:underline` | Inline text actions |
 
 ### Sizes
 
 | Size | Height | Padding | Usage |
 |------|--------|---------|-------|
-| `default` | `h-10` | `px-4 py-2.5` | Standard button |
-| `sm` | `h-8` | `px-3 py-1.5 text-xs` | Page header CTAs (Add Client, New Project, New Task) |
-| `lg` | `h-12` | `px-8 py-3` | Hero CTAs |
-| `icon` | `h-10 w-10` | `p-0` | Icon-only toolbar buttons |
-| `icon-sm` | `h-8 w-8` | `p-0` | Small icon buttons |
+| `default` | `h-8` | `px-2.5` | Standard button |
+| `xs` | `h-6` | `px-2 text-xs` | Compact buttons |
+| `sm` | `h-7` | `px-2.5 text-[0.8rem]` | Page header CTAs |
+| `lg` | `h-9` | `px-2.5` | Hero CTAs |
+| `icon` | `size-8` | `p-0` | Icon-only toolbar buttons |
+| `icon-xs` | `size-6` | `p-0` | Small icon buttons |
+| `icon-sm` | `size-7` | `p-0` | Medium icon buttons |
+| `icon-lg` | `size-9` | `p-0` | Large icon buttons |
 
 ### States
 
 - **Loading:** Shows spinning SVG spinner. Button is `disabled`.
 - **Disabled:** `disabled:opacity-50` + `disabled:pointer-events-none`.
-- **Active:** `active:bg-primary/80` (10% darken on press).
-- **Focus:** `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.
-- **Hover:** Color shifts via `hover:bg-{variant}/90`.
+- **Active:** `active:translate-y-px` (1px press down).
+- **Focus:** `focus-visible:ring-3 focus-visible:ring-ring/50`.
+- **Hover:** Color shifts via `hover:bg-{variant}/80` or `/20`.
 
 ### When to Use
 
@@ -86,15 +96,16 @@ Components are organized by source:
 
 ### Developer Notes
 
-- The `isLoading` prop automatically disables the button and shows a spinner.
-- Buttons use `rounded-[6px]` radius (not `rounded-lg`).
-- Page header buttons are always `size="sm"` with `className="h-9"` to ensure exact 36px height.
+- The button uses `@base-ui/react/button` as the base primitive.
+- Buttons use `rounded-lg` radius (8px).
+- The `isLoading` prop is not built-in — handle loading state manually with `disabled`.
+- Buttons support a polymorphic `render` prop for custom elements (e.g., `<Link>`).
 
 ---
 
 ## Inputs
 
-**Source:** `components/ui/premium-input.tsx`
+**Source:** `components/ui/input.tsx`
 
 **Purpose:** Text input for forms and filters.
 
@@ -102,29 +113,29 @@ Components are organized by source:
 
 | Variant | Class | Usage |
 |---------|-------|-------|
-| Default | `border border-border bg-input` | Modal forms, auth forms |
-| Filter | `bg-muted/50 border-0` | Page-level search/filter inputs |
+| Default | `border border-input bg-transparent` | Modal forms, auth forms |
+| Filter | `bg-muted/50 border-0` | Page-level search/filter inputs (via className override) |
 
 ### Sizes
 
 | Size | Height | Usage |
 |------|--------|-------|
-| Default | `h-10` | Standard form input |
-| Compact | `h-9` | Search/filter inputs (via className override) |
+| Default | `h-8` | Standard form input |
+| Compact | `h-8` (via className) | Search/filter inputs |
 
 ### States
 
-- **Default:** `bg-input border-border`
-- **Focus:** `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0`
+- **Default:** `bg-transparent border border-input`
+- **Focus:** `focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50`
 - **Error:** `border-destructive focus-visible:ring-destructive`
-- **Disabled:** `disabled:cursor-not-allowed disabled:opacity-50`
+- **Disabled:** `disabled:opacity-50 disabled:bg-input/50`
+- **Dark:** `dark:bg-input/30`
 
 ### Props
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `error` | `boolean` | Shows red border and ring |
-| `errorMessage` | `string` | Error text below input |
+| `error` | `boolean` | Shows red border and ring (via `aria-invalid`) |
 
 ### When to Use
 
@@ -139,15 +150,16 @@ Components are organized by source:
 
 ### Developer Notes
 
-- Inputs use `rounded-[6px]` radius.
+- The input uses `@base-ui/react/input` as the base primitive.
+- Inputs use `rounded-lg` radius (8px).
 - Search inputs have an absolutely positioned `Search` icon from lucide-react with `pl-9`.
-- Auth page inputs have `pl-10` for icon + `rounded-xl` for larger radius.
+- Inputs have `text-base` on mobile, `md:text-sm` on desktop.
 
 ---
 
 ## Badges
 
-**Source:** `components/ui/premium-badge.tsx`
+**Source:** `components/ui/badge.tsx`
 
 **Purpose:** Status labels, category tags, inline indicators.
 
@@ -165,7 +177,7 @@ Components are organized by source:
 
 ### Sizes
 
-Default size: `px-2 py-1 text-xs`. Override via className.
+Default size: `px-2 py-0.5 text-xs`. Override via className.
 
 ### Usage Patterns
 
@@ -175,7 +187,7 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 
 ### Developer Notes
 
-- Badges use `rounded-[4px]` radius.
+- Badges use `rounded-md` radius.
 - Always use `text-xs` (12px) for badge text.
 - Status badges with dots: Use a `span` with `h-1.5 w-1.5 rounded-full` before the text.
 
@@ -183,7 +195,7 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 
 ## Cards
 
-**Source:** `components/ui/premium-card.tsx`
+**Source:** `components/ui/card.tsx`
 
 **Purpose:** Content containers for grouped information.
 
@@ -192,17 +204,18 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 | Part | Purpose |
 |------|---------|
 | `Card` | Outer container |
-| `CardHeader` | Title area (`p-6 pb-4`) |
-| `CardContent` | Body content (`p-6 pt-0`) |
-| `CardFooter` | Action area |
+| `CardHeader` | Title area with grid layout |
+| `CardContent` | Body content |
+| `CardFooter` | Action area with border-top |
 | `CardTitle` | Heading text |
 | `CardDescription` | Subtext |
+| `CardAction` | Right-aligned action area |
 
 ### Default Pattern
 
 ```tsx
-<Card className="border-0 bg-card shadow-sm">
-  <CardContent className="p-6">
+<Card>
+  <CardContent>
     {/* content */}
   </CardContent>
 </Card>
@@ -212,24 +225,25 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 
 | Pattern | Class | Usage |
 |---------|-------|-------|
-| Standard | `border-0 bg-card shadow-sm` | Dashboard cards, list containers |
-| Interactive | `shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer` | Metric cards, project cards |
+| Standard | `ring-1 ring-foreground/10` | Default card state |
+| Interactive | `ring-1 ring-foreground/10 hover:shadow-md transition-all duration-200 cursor-pointer` | Metric cards, project cards |
 | Hero | `bg-gradient-to-br from-[#5046e5] via-[#6366f1] to-[#7c3aed] text-white shadow-2xl shadow-primary/25` | Revenue card |
 | AI Panel | `bg-gradient-to-br from-[#141416] to-[#1a1a1e] border border-border` | AI Insights card |
-| Table Container | `border-0 bg-card shadow-sm overflow-hidden` | Wraps Table component |
+| Table Container | `ring-1 ring-foreground/10 overflow-hidden` | Wraps Table component |
 
 ### Developer Notes
 
-- Cards use `rounded-lg` (8px) radius by default.
-- Dashboard cards use `border-0` (no visible border) — elevation comes from background color contrast and shadow.
-- Cards with internal sections use `divide-y divide-border` for separators.
-- Content padding is `p-6` standard, `p-5` for compact cards, `p-4` for kanban cards.
+- Cards use `rounded-xl` (12px) radius by default.
+- Cards use `ring-1 ring-foreground/10` for subtle border elevation (not `border-0 bg-card shadow-sm`).
+- Cards use CSS custom properties: `--card-spacing:--spacing(4)` for padding.
+- Content padding is `p-6` standard, `p-5` for compact cards (via `size="sm"` prop).
+- `CardHeader` uses `@container/card-header` for responsive grid layout.
 
 ---
 
 ## Tables
 
-**Source:** `components/ui/premium-table.tsx`
+**Source:** `components/ui/table.tsx`
 
 **Purpose:** Structured data display for lists of entities.
 
@@ -247,7 +261,7 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 ### Usage Pattern
 
 ```tsx
-<Card className="border-0 bg-card shadow-sm overflow-hidden">
+<Card className="ring-1 ring-foreground/10 overflow-hidden">
   <Table>
     <TableHeader>
       <TableRow className="border-b border-border hover:bg-transparent">
@@ -277,22 +291,22 @@ Default size: `px-2 py-1 text-xs`. Override via className.
 
 ## Modal / Dialog
 
-**Source:** `components/ui/premium-modal.tsx`
+**Source:** `components/ui/dialog.tsx`
 
 **Purpose:** Focused overlay for forms and confirmations.
 
 ### Architecture
 
-The modal uses a compound component pattern with React Context:
+The dialog uses a compound component pattern with React Context:
 
 ```
-Modal (state provider)
-  ├── ModalTrigger (opens modal)
-  ├── ModalContent (overlay + panel)
-  │     ├── ModalHeader (title bar)
-  │     ├── ModalBody (form content)
-  │     └── ModalFooter (actions)
-  └── ModalClose (close button / action)
+Dialog (state provider)
+  ├── DialogTrigger (opens dialog)
+  ├── DialogContent (overlay + panel)
+  │     ├── DialogHeader (title bar)
+  │     ├── DialogBody (form content)
+  │     └── DialogFooter (actions)
+  └── DialogClose (close button / action)
 ```
 
 ### Animation
@@ -304,10 +318,10 @@ Modal (state provider)
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `Modal.open` | `boolean` | Controlled open state |
-| `Modal.onOpenChange` | `(open: boolean) => void` | Controlled state handler |
-| `ModalTrigger.asChild` | `boolean` | Render as child element |
-| `ModalClose.asChild` | `boolean` | Render as child element |
+| `Dialog.open` | `boolean` | Controlled open state |
+| `Dialog.onOpenChange` | `(open: boolean) => void` | Controlled state handler |
+| `DialogTrigger.asChild` | `boolean` | Render as child element |
+| `DialogClose.asChild` | `boolean` | Render as child element |
 
 ### Sizing
 
@@ -318,35 +332,35 @@ Modal (state provider)
 
 - Close on backdrop click
 - Close on Escape key
-- Focus trapped within modal
+- Focus trapped within dialog
 - `z-50` stacking context
 
 ### Usage Pattern
 
 ```tsx
-<Modal open={isOpen} onOpenChange={setIsOpen}>
-  <ModalTrigger asChild>
-    <Button size="sm" className="h-9">
-      <Plus className="h-4 w-4 mr-1.5" />
+<Dialog open={isOpen} onOpenChange={setIsOpen}>
+  <DialogTrigger asChild>
+    <Button size="sm" className="h-7">
+      <Plus className="size-4 mr-1.5" />
       Add Item
     </Button>
-  </ModalTrigger>
-  <ModalContent>
-    <ModalHeader>
-      <ModalTitle>Create New</ModalTitle>
-      <ModalClose />
-    </ModalHeader>
-    <ModalBody className="space-y-4">
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Create New</DialogTitle>
+      <DialogClose />
+    </DialogHeader>
+    <DialogBody className="space-y-4">
       {/* form fields */}
-    </ModalBody>
-    <ModalFooter>
-      <ModalClose asChild>
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose asChild>
         <Button variant="outline">Cancel</Button>
-      </ModalClose>
+      </DialogClose>
       <Button onClick={handleSubmit}>Create</Button>
-    </ModalFooter>
-  </ModalContent>
-</Modal>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
 ```
 
 ### When to Use
@@ -358,7 +372,15 @@ Modal (state provider)
 ### When NOT to Use
 
 - For detailed views (use Client Side Panel or separate pages)
-- For notifications (use toast pattern — not yet implemented)
+- For notifications (use toast pattern via sonner)
+
+### Developer Notes
+
+- The dialog uses `@base-ui/react/dialog` as the base primitive (same as Sheet).
+- Backdrop: `fixed inset-0 z-50 bg-black/10 backdrop-blur-xs`.
+- Content: `fixed z-50 bg-popover text-popover-foreground text-sm shadow-lg`.
+- Focus trap is handled by @base-ui/react automatically.
+- Escape key handling is built-in.
 
 ---
 
