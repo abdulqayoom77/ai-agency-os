@@ -34,7 +34,7 @@ function QuickActions() {
               variant="outline"
               className="justify-start gap-2"
               disabled={action.disabled}
-              nativeButton={false}
+              nativeButton={action.disabled}
               render={action.disabled ? undefined : <Link href={action.href} />}
             >
               <action.icon className="size-4" />

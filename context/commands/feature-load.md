@@ -5,7 +5,15 @@ argument-hint: load|start|test|review|complete
 
 # Feature Command
 
-This command manages the entire feature lifecycle.
+This command manages the feature lifecycle.
+
+For new workflows, use the dedicated commands directly:
+
+```
+/feature plan → /feature review → /feature start → /feature verify → /repo review → /repo cleanup → /feature complete → /feature git
+```
+
+This command remains for backward compatibility.
 
 ---
 
@@ -21,6 +29,8 @@ When asked to load a feature:
 3. Suggest improvements.
 4. Save it as current-feature.md.
 
+Internally this performs the same work as `/feature plan` followed by `/feature review`.
+
 ---
 
 ## start
@@ -35,6 +45,8 @@ When starting a feature:
 6. Keep files focused.
 
 Never implement everything in one huge file.
+
+This is equivalent to `/feature start`.
 
 ---
 
@@ -53,6 +65,8 @@ npm test
 
 Report results.
 
+This is a subset of `/feature verify`.
+
 ---
 
 ## review
@@ -68,6 +82,8 @@ Review:
 - Test coverage
 
 Suggest improvements.
+
+This is equivalent to `/feature review` (pre-implementation) or `/feature verify` (post-implementation).
 
 ---
 
@@ -88,3 +104,5 @@ Before completing:
 ✓ Suggest Conventional Commit
 
 Clear current-feature.md.
+
+This performs the same work as `/feature verify` followed by `/feature complete`.

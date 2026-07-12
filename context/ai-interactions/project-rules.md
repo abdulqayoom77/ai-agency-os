@@ -6,11 +6,15 @@ These rules apply to every feature.
 
 ## Always
 
-- Follow architecture.md
-- Follow coding-standards.md
-- Follow ui-guidelines.md
-- Follow testing-standards.md
-- Follow git-workflow.md
+- Follow `context/standards/architecture.md`
+- Follow `context/standards/coding-standards.md`
+- Follow `context/standards/ui-guidelines.md`
+- Follow `context/standards/testing-standards.md`
+- Follow `context/ai-interactions/workflow.md`
+- For UI work, load the relevant `design/` documents based on the feature type
+- Use premium-* components before custom implementations
+- Use CSS variables and Tailwind semantic classes for colors (never hardcoded hex)
+- Follow design system tokens from `design/09_DESIGN_TOKENS.md`
 
 ---
 
@@ -24,6 +28,8 @@ These rules apply to every feature.
 - Skip authorization
 - Ignore failing tests
 - Return soft-deleted records (deletedAt !== null) unless explicitly requested
+- Hardcode colors (always use CSS variables or Tailwind classes)
+- Skip loading design context for UI work
 
 ---
 
@@ -31,7 +37,7 @@ These rules apply to every feature.
 
 Always search for:
 
-- Existing components
+- Existing components (including premium-* in `components/ui/`)
 - Existing hooks
 - Existing actions
 - Existing utilities
@@ -50,6 +56,7 @@ A feature is complete only when:
 - Lint passes
 - Manual testing complete
 - Documentation updated
+- Design review passed (if UI)
 
 ---
 

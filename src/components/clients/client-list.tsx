@@ -1,24 +1,30 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import Link from "next/link"
 import { SearchIcon, UsersIcon, PlusIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableCaption,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { EmptyState } from "@/components/shared/empty-state"
 import { StatusBadge } from "@/components/clients/status-badge"
 import { ClientForm } from "@/components/clients/client-form"
 import { CLIENT_STATUS_CONFIG } from "@/lib/validations/client"
-import type { ClientStatus } from "@/lib/validations/client"
-
-type Client = {
-  id: string
-  name: string
-  email: string | null
-  phone: string | null
-  company: string | null
-  status: ClientStatus
-  createdAt: Date
-}
+import type { ClientStatus, ClientData } from "@/lib/validations/client"
 
 const statusFilters = [
   { value: "ALL" as const, label: "All" },
@@ -28,7 +34,7 @@ const statusFilters = [
   })),
 ]
 
-function ClientList({ clients }: { clients: Client[] }) {
+function ClientList({ clients }: { clients: ClientData[] }) {
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<ClientStatus | "ALL">("ALL")
   const [showForm, setShowForm] = useState(false)
@@ -47,34 +53,29 @@ function ClientList({ clients }: { clients: Client[] }) {
     })
   }, [clients, search, statusFilter])
 
-  if (showForm) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Add Client</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ClientForm onClose={() => setShowForm(false)} />
-        </CardContent>
-      </Card>
-    )
-  }
-
   if (clients.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-          <UsersIcon className="size-6 text-muted-foreground" />
-        </div>
-        <h3 className="mt-4 text-lg font-semibold">No clients yet</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Get started by adding your first client.
-        </p>
-        <Button className="mt-4" onClick={() => setShowForm(true)}>
-          <PlusIcon className="size-4" />
-          Add Client
-        </Button>
-      </div>
+      <>
+        <EmptyState
+          icon={UsersIcon}
+          title="No clients yet"
+          description="Get started by adding your first client."
+          action={
+            <Button onClick={() => setShowForm(true)}>
+              <PlusIcon className="size-4" />
+              Add Client
+            </Button>
+          }
+        />
+        <Dialog open={showForm} onOpenChange={setShowForm}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add Client</DialogTitle>
+            </DialogHeader>
+            <ClientForm onClose={() => setShowForm(false)} />
+          </DialogContent>
+        </Dialog>
+      </>
     )
   }
 
@@ -112,54 +113,67 @@ function ClientList({ clients }: { clients: Client[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center">
-          <p className="text-sm text-muted-foreground">No clients match your filters.</p>
-        </div>
+        <EmptyState
+          title="No clients match your filters."
+          className="border-dashed"
+        />
       ) : (
         <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-sm">
-            <caption className="sr-only">Client list</caption>
-            <thead>
-              <tr className="border-b bg-muted/50 text-left">
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="hidden px-4 py-3 font-medium sm:table-cell">Email</th>
-                <th className="hidden px-4 py-3 font-medium md:table-cell">Company</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="hidden px-4 py-3 font-medium lg:table-cell">Created</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableCaption className="sr-only">Client list</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead className="hidden sm:table-cell">Email</TableHead>
+                <TableHead className="hidden md:table-cell">Company</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="hidden lg:table-cell">Created</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((client) => (
-                <tr
-                  key={client.id}
-                  className="border-b last:border-b-0 hover:bg-muted/50"
-                >
-                  <td className="px-4 py-3 font-medium">{client.name}</td>
-                  <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
+                <TableRow key={client.id}>
+                  <TableCell className="font-medium">
+                    <Link
+                      href={`/clients/${client.id}`}
+                      className="hover:underline"
+                    >
+                      {client.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell text-muted-foreground">
                     {client.email ?? "—"}
-                  </td>
-                  <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground">
                     {client.company ?? "—"}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge status={client.status} />
-                  </td>
-                  <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell text-muted-foreground">
                     {new Date(client.createdAt).toLocaleDateString()}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
       <p className="text-xs text-muted-foreground">
         Showing {filtered.length} of {clients.length} clients
       </p>
+
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Client</DialogTitle>
+          </DialogHeader>
+          <ClientForm onClose={() => setShowForm(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
 
 export { ClientList }
-export type { Client }
