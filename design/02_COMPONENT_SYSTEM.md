@@ -1,12 +1,15 @@
 # 02 — Component System
 
-Version: 2.1
+Version: 4.0
 Last Updated: 2026-07-12
 Status: Active
 
 ---
 
 Every reusable component in AI Agency OS. For each component: purpose, variants, states, sizes, accessibility, and developer notes.
+
+**For animation timing, hover states, and micro-interactions, see `08_INTERACTION_PATTERNS.md`.**
+**For sidebar-specific patterns, see `09_SIDEBAR_PATTERNS.md`.**
 
 Components are organized by source:
 
@@ -82,6 +85,9 @@ Components are organized by source:
 - **Active:** `active:translate-y-px` (1px press down).
 - **Focus:** `focus-visible:ring-3 focus-visible:ring-ring/50`.
 - **Hover:** Color shifts via `hover:bg-{variant}/80` or `/20`.
+- **Transition:** `transition-colors duration-150` (fast, 150ms).
+
+**For complete timing and easing details, see `08_INTERACTION_PATTERNS.md`.**
 
 ### When to Use
 
@@ -255,7 +261,7 @@ Default size: `px-2 py-0.5 text-xs`. Override via className.
 | `TableHeader` | `border-b border-border bg-muted` |
 | `TableBody` | Last row has no border |
 | `TableRow` | `border-b border-border hover:bg-muted/50 duration-100` |
-| `TableHead` | `h-12 px-4 py-3 text-left font-semibold` |
+| `TableHead` | `h-12 px-4 py-3 text-left font-medium` |
 | `TableCell` | `px-4 py-3 align-middle` |
 
 ### Usage Pattern
@@ -377,8 +383,8 @@ Dialog (state provider)
 ### Developer Notes
 
 - The dialog uses `@base-ui/react/dialog` as the base primitive (same as Sheet).
-- Backdrop: `fixed inset-0 z-50 bg-black/10 backdrop-blur-xs`.
-- Content: `fixed z-50 bg-popover text-popover-foreground text-sm shadow-lg`.
+- Backdrop: `fixed inset-0 z-50 bg-black/60 backdrop-blur-sm`.
+- Content: `fixed z-50 bg-popover text-popover-foreground text-sm shadow-lg rounded-xl`.
 - Focus trap is handled by @base-ui/react automatically.
 - Escape key handling is built-in.
 
@@ -387,6 +393,7 @@ Dialog (state provider)
 ## Sidebar
 
 **Source:** `components/layout/sidebar.tsx`
+**Detailed Spec:** See `09_SIDEBAR_PATTERNS.md` for complete specification.
 
 **Purpose:** Primary navigation. Always visible. Collapsible.
 
@@ -394,8 +401,9 @@ Dialog (state provider)
 
 | State | Width |
 |-------|-------|
-| Expanded | 260px |
-| Collapsed | 68px |
+| Expanded | 256px (16rem) |
+| Collapsed | 64px (4rem) |
+| Mobile | 288px (18rem) |
 
 ### Animation
 
@@ -404,73 +412,84 @@ Spring animation: `stiffness: 400, damping: 35`. This produces a crisp, responsi
 ### Structure
 
 ```
-┌──────────────────────────────┐
-│ Logo + Brand Name            │  ← h-16, border-b
-├──────────────────────────────┤
-│                              │
-│ WORKSPACE                    │  ← Section labels (text-[10px])
-│   ● Dashboard                │  ← Nav items (text-[13px])
-│   ● Clients                  │
-│   ● Projects                 │
-│   ● Tasks                    │
-│                              │
-│ BUSINESS                     │
-│   ● Finance                  │
-│                              │
-├──────────────────────────────┤
-│ Notifications  (3)           │  ← Bottom nav items
-│ Settings                     │
-├──────────────────────────────┤
-│ [Avatar] Abdul Qayoom        │  ← User profile
-│          abdul@agency.com    │
-└──────────────────────────────┘
++----------------------------------+
+| Logo + Brand Name                |  <- Header (h-14)
++----------------------------------+
+| WORKSPACE                        |  <- Section labels (text-[10px])
+|   [pill] Dashboard               |  <- Active nav item with animated indicator
+|     Clients                      |
+|     Projects                     |
+|     Tasks                        |
+| INTELLIGENCE                     |
+|     AI Assistant                 |
++----------------------------------+
+|     Settings                     |  <- Bottom nav
++----------------------------------+
+| [Avatar] Abdul Qayoom            |  <- User profile
+|          abdul@agency.com        |
++----------------------------------+
 ```
 
 ### Nav Item States
 
 | State | Styling |
 |-------|---------|
-| Default | `text-muted-foreground hover:text-foreground hover:bg-muted/50` |
-| Active | `text-foreground bg-muted` with `motion.div layoutId="sidebar-active"` |
-| Active dot | `h-1.5 w-1.5 rounded-full bg-primary` (visible when expanded) |
+| Default | `text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground` |
+| Active | `bg-sidebar-accent text-sidebar-accent-foreground font-medium` with `motion.div layoutId="sidebar-active"` |
+| Disabled | `cursor-not-allowed opacity-50` |
+| Hover | `transition-colors duration-150` |
 
-### Collapse Behavior
+### Active Indicator (Animated Pill)
 
-- Collapse button: Only visible on hover (`group-hover:opacity-100`)
-- Section labels: Replace with `h-px bg-border` dividers when collapsed
-- Nav text: Hidden when collapsed (icon-only)
-- Brand text: Hidden when collapsed
-- User profile: Hidden when collapsed (avatar only)
-- Logout icon: Only visible on hover (`group-hover:opacity-100`)
-- Notification badge: Hidden when collapsed
+```tsx
+<motion.div
+  layoutId="sidebar-active"
+  className="absolute inset-0 rounded-md bg-sidebar-accent"
+  transition={{ type: "spring", stiffness: 400, damping: 35 }}
+/>
+```
+
+- Uses Framer Motion `layoutId` for smooth cross-page transitions.
+- Spring physics for natural movement.
+- Background: `bg-sidebar-accent` (subtle highlight).
 
 ### Section Labels
 
 ```tsx
-<span className="text-[10px] font-semibold tracking-[0.08em] text-muted-foreground/60 uppercase">
+<span className="px-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground/60 uppercase group-data-[collapsible=icon]:hidden">
   WORKSPACE
 </span>
 ```
+
+### Collapse Behavior
+
+- **Logo icon:** Always visible
+- **Brand text:** Hidden when collapsed
+- **Section labels:** Hidden (replaced by dividers)
+- **Nav text:** Hidden (icon-only)
+- **User name/email:** Hidden (avatar only)
+- **Toggle button:** Visible on hover (`group-hover:opacity-100`)
 
 ### Developer Notes
 
 - The sidebar has `group` class for hover visibility of collapse button and logout icon.
 - Logo has a green online indicator: `h-2.5 w-2.5 rounded-full bg-emerald-500`.
-- User avatar also has a green online indicator: `h-3 w-3 rounded-full bg-emerald-500`.
+- User avatar also has a green online indicator.
 - Active state uses Framer Motion `layoutId="sidebar-active"` for smooth cross-page transitions.
 - Sidebar background: `bg-sidebar` (custom token).
+- **See `09_SIDEBAR_PATTERNS.md` for complete specification.**
 
 ---
 
 ## Top Navigation
 
-**Source:** `components/layout/top-nav.tsx`
+**Source:** `components/layout/top-navigation.tsx`
 
 **Purpose:** Breadcrumb, search, global actions.
 
 ### Dimensions
 
-- Height: `h-16` (64px)
+- Height: `h-14` (56px)
 - Position: `sticky top-0 z-30`
 - Background: `bg-background/80 backdrop-blur-xl`
 - Border: `border-b border-border`
@@ -478,41 +497,25 @@ Spring animation: `stiffness: 400, damping: 35`. This produces a crisp, responsi
 ### Layout
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│ Workspace / Dashboard    [Search... ⌘K]    [New] [Bell] [☀/🌙] │
-└──────────────────────────────────────────────────────────┘
++--------------------------------------------------------------+
+| [hamburger] |                    [Search... Cmd+K]  [theme]  |
++--------------------------------------------------------------+
 ```
 
 ### Elements
 
 | Element | Details |
 |---------|---------|
-| Breadcrumb | `Workspace / {Page Name}` — text-sm, muted + medium |
-| Search trigger | `bg-muted/50 border border-border/50 rounded-xl` — full width, max-w-md |
-| New button | `h-8 px-3 rounded-lg bg-primary` — primary CTA |
-| Notification bell | `p-2 rounded-lg hover:bg-muted` with green dot indicator |
+| Sidebar trigger | `md:hidden` — hamburger button for mobile |
+| Search trigger | `bg-muted/50 border border-border/50 rounded-xl` — centered, max-w-md |
 | Theme toggle | `p-2 rounded-lg hover:bg-muted` — Sun/Moon icon |
-
-### Page Name Mapping
-
-```typescript
-const pageNames: Record<string, string> = {
-  '/': 'Dashboard',
-  '/clients': 'Clients',
-  '/projects': 'Projects',
-  '/tasks': 'Tasks',
-  '/settings': 'Settings',
-  '/ai': 'AI Studio',
-  '/finance': 'Finance',
-  '/notifications': 'Notifications',
-}
-```
 
 ### Developer Notes
 
 - Search trigger is a button, not an input. Clicking it should open a command palette (not yet implemented).
-- `⌘K` keyboard hint uses `<kbd>` elements with `bg-background border border-border rounded-md`.
+- `Cmd+K` keyboard hint uses `<kbd>` elements.
 - Theme toggle is manual — toggles `.dark` class on `<html>`.
+- Height reduced from h-16 to h-14 for tighter, more premium feel.
 
 ---
 
