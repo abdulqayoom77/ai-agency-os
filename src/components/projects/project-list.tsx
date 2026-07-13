@@ -96,11 +96,11 @@ function ProjectList({
       <div className="flex items-center gap-6 text-sm">
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-foreground">{stats.total}</span>
-          <span className="text-muted-foreground/60">projects</span>
+          <span className="text-muted-foreground/80">projects</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-emerald-600 dark:text-emerald-400">{stats.active}</span>
-          <span className="text-muted-foreground/60">active</span>
+          <span className="text-muted-foreground/80">active</span>
         </div>
       </div>
 
@@ -124,7 +124,7 @@ function ProjectList({
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
                   statusFilter === filter.value
                     ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground/60 hover:text-foreground"
+                    : "text-muted-foreground/80 hover:text-foreground"
                 }`}
               >
                 {filter.label}
@@ -148,7 +148,7 @@ function ProjectList({
         <div className="space-y-6">
           {activeProjects.length > 0 && (
             <section>
-              <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/40">
+              <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60">
                 Active
               </h3>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -161,7 +161,7 @@ function ProjectList({
 
           {otherProjects.length > 0 && (
             <section>
-              <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/40">
+              <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60">
                 Other
               </h3>
               <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm">
@@ -174,7 +174,7 @@ function ProjectList({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground/50">
+      <p className="text-xs text-muted-foreground/70">
         Showing {filtered.length} of {projects.length} projects
       </p>
 

@@ -24,7 +24,8 @@ export const proxy = auth((req) => {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/settings") ||
     pathname.startsWith("/clients") ||
-    pathname.startsWith("/projects");
+    pathname.startsWith("/projects") ||
+    pathname.startsWith("/tasks");
 
   if (isProtected && !isLoggedIn) {
     const signInUrl = new URL("/login", req.nextUrl.origin);

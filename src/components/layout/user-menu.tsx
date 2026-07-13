@@ -13,7 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { ChevronUpIcon, UserIcon, SettingsIcon, LogOutIcon, CreditCardIcon, BellIcon } from "lucide-react"
+import { SettingsIcon, LogOutIcon } from "lucide-react"
 
 function UserMenu() {
   const { data: session, status } = useSession()
@@ -38,7 +38,7 @@ function UserMenu() {
     : "??"
 
   return (
-    <SidebarMenuItem>
+    <SidebarMenuItem className="border-t border-sidebar-border/50 pt-2 mt-1">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -55,35 +55,16 @@ function UserMenu() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate font-medium">{user?.name ?? "User"}</span><br />
-            <span className="truncate text-[11px] text-muted-foreground/50">
-              {user?.email ?? ""}
-            </span>
+            <span className="truncate font-medium">{user?.name ?? "User"}</span>
           </div>
-          <ChevronUpIcon className="ml-auto size-3.5 text-muted-foreground/40 group-data-[collapsible=icon]:hidden" />
+          <SettingsIcon className="ml-auto size-3.5 text-muted-foreground/60 group-data-[collapsible=icon]:hidden" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="min-w-56 rounded-xl"
-          side="bottom"
+          className="min-w-44 rounded-xl"
+          side="top"
           align="end"
           sideOffset={4}
         >
-          <DropdownMenuItem className="cursor-pointer rounded-lg">
-            <UserIcon />
-            <span>Profile</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer rounded-lg">
-            <CreditCardIcon />
-            <span>Billing</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer rounded-lg">
-            <BellIcon />
-            <span>Notifications</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer rounded-lg">
-            <SettingsIcon />
-            <span>Settings</span>
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="cursor-pointer rounded-lg text-destructive focus:text-destructive"

@@ -16,7 +16,7 @@ function PageContainer({
       variants={pageContainerVariants}
       initial="hidden"
       animate="visible"
-      className={cn("space-y-8", className)}
+      className={cn("space-y-6", className)}
     >
       {children}
     </motion.div>

@@ -1,28 +1,31 @@
 import { PageContainer } from "@/components/shared/page-container"
 import { GreetingSection } from "@/components/dashboard/greeting-section"
-import { RevenueOverview } from "@/components/dashboard/revenue-overview"
+import { TaskStatsCard } from "@/components/dashboard/task-stats-card"
 import { AiNeedsAttention } from "@/components/dashboard/ai-needs-attention"
 import { MiniKpiCards } from "@/components/dashboard/mini-kpi-cards"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { UpcomingDeadlines } from "@/components/dashboard/upcoming-deadlines"
 import { CmdKTip } from "@/components/dashboard/cmd-k-tip"
+import { getDashboardData } from "@/lib/dashboard/actions"
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const data = await getDashboardData()
+
   return (
     <PageContainer>
-      <GreetingSection />
+      <GreetingSection userName={data.user.name} />
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <RevenueOverview />
-        <AiNeedsAttention />
+        <TaskStatsCard taskStats={data.taskStats} completionRate={data.kpis.taskCompletionRate} />
+        <AiNeedsAttention alerts={data.aiAlerts} />
       </div>
 
-      <MiniKpiCards />
+      <MiniKpiCards kpis={data.kpis} />
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <RecentActivity />
+        <RecentActivity activities={data.recentActivity} />
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <UpcomingDeadlines />
+          <UpcomingDeadlines deadlines={data.upcomingDeadlines} />
           <CmdKTip />
         </div>
       </div>

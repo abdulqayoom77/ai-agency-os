@@ -1,5 +1,6 @@
 "use client"
 
+import { useId } from "react"
 import { cn } from "@/lib/utils"
 
 function Sparkline({
@@ -11,6 +12,8 @@ function Sparkline({
   className?: string
   color?: string
 }) {
+  const id = useId()
+  const gradientId = `sparkline-${id}`
   const max = Math.max(...data)
   const min = Math.min(...data)
   const range = max - min || 1
@@ -35,12 +38,12 @@ function Sparkline({
       preserveAspectRatio="none"
     >
       <defs>
-        <linearGradient id="sparkline-gradient" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.3" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <polygon points={areaPoints} fill="url(#sparkline-gradient)" />
+      <polygon points={areaPoints} fill={`url(#${gradientId})`} />
       <polyline
         points={points}
         fill="none"

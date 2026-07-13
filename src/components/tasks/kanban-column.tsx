@@ -4,10 +4,10 @@ import { KanbanCard } from "@/components/tasks/kanban-card"
 import type { TaskStatus, TaskData } from "@/lib/validations/task"
 
 const columnStyles: Record<TaskStatus, { dot: string; label: string }> = {
-  TODO: { dot: "bg-zinc-400", label: "To Do" },
-  IN_PROGRESS: { dot: "bg-blue-500", label: "In Progress" },
-  REVIEW: { dot: "bg-amber-500", label: "Review" },
-  DONE: { dot: "bg-emerald-500", label: "Done" },
+  TODO: { dot: "bg-muted-foreground/50", label: "To Do" },
+  IN_PROGRESS: { dot: "bg-info", label: "In Progress" },
+  REVIEW: { dot: "bg-warning", label: "Review" },
+  DONE: { dot: "bg-success", label: "Done" },
 }
 
 function KanbanColumn({
@@ -26,13 +26,13 @@ function KanbanColumn({
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {config.label}
         </h3>
-        <span className="ml-auto text-xs text-muted-foreground/50">{tasks.length}</span>
+        <span className="ml-auto text-xs text-muted-foreground/70">{tasks.length}</span>
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-xl border border-border/40 bg-muted/20 p-3 min-h-[200px]">
+      <div className={`flex flex-col gap-2.5 rounded-xl bg-card border p-3 min-h-[calc(100vh-280px)] ${tasks.length === 0 ? "border-dashed border-border/40" : "border-border/80"}`}>
         {tasks.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center">
-            <p className="text-xs text-muted-foreground">No tasks</p>
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/30 p-6">
+            <p className="text-xs text-muted-foreground/60 italic">Drop tasks here</p>
           </div>
         ) : (
           tasks.map((task) => (
