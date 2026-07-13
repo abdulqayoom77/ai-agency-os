@@ -1,9 +1,7 @@
 import Link from "next/link"
 import {
   UsersIcon,
-  FolderKanbanIcon,
-  CheckSquareIcon,
-  SparklesIcon,
+  LayoutDashboardIcon,
 } from "lucide-react"
 import {
   Card,
@@ -14,10 +12,8 @@ import {
 import { Button } from "@/components/ui/button"
 
 const actions = [
-  { label: "New Client", icon: UsersIcon, href: "/clients", disabled: false },
-  { label: "New Project", icon: FolderKanbanIcon, href: "/projects", disabled: true },
-  { label: "New Task", icon: CheckSquareIcon, href: "/tasks", disabled: true },
-  { label: "AI Chat", icon: SparklesIcon, href: "/ai", disabled: true },
+  { label: "New Client", icon: UsersIcon, href: "/clients" },
+  { label: "View Dashboard", icon: LayoutDashboardIcon, href: "/dashboard" },
 ]
 
 function QuickActions() {
@@ -32,10 +28,8 @@ function QuickActions() {
             <Button
               key={action.label}
               variant="outline"
-              className="justify-start gap-2"
-              disabled={action.disabled}
-              nativeButton={action.disabled}
-              render={action.disabled ? undefined : <Link href={action.href} />}
+              className="justify-start gap-2.5 transition-all duration-150"
+              render={<Link href={action.href} />}
             >
               <action.icon className="size-4" />
               {action.label}

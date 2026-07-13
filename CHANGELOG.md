@@ -1,5 +1,48 @@
 # Changelog
 
+## v0.5.0 - UI/UX Redesign
+
+### Added
+- Indigo brand color system (primary: #5046e5 light, #7c6cf0 dark)
+- Semantic color tokens (success, warning, info) in globals.css
+- Border opacity tiers (--border-strong, --border-default, --border-subtle)
+- Entrance animations via Framer Motion (lib/animations.ts, providers/animations-provider.tsx)
+- PageHeader component with title, description, and action slot
+- Dashboard Revenue Hero Card with gradient, sparkline, and progress bar
+- Dashboard AI Insights dark gradient panel with violet accents
+- Auth split-panel layout with gradient brand panel, grid pattern, ambient glow, and stats
+- TopNav sticky backdrop-blur header with breadcrumbs
+- Sidebar section group labels ("Workspace", "Intelligence")
+- Sidebar gradient logo with online indicator
+- Login form: "Remember me" checkbox, "Forgot password" link, password visibility toggle
+- Register form: confirm password field, password strength indicator, terms of service text
+- Activity card color-coded icons by type
+
+### Changed
+- Badge success/warning variants now use semantic tokens (--success, --warning)
+- Alert success/info/warning variants now use semantic tokens
+- Button transition-all changed to transition-colors for performance
+- Dialog overlay reduced to bg-black/60 with backdrop-blur-sm
+- Sheet overlay standardized with Dialog (bg-black/60, backdrop-blur-sm)
+- Dialog radius changed to rounded-xl
+- TableHead font weight reduced from font-semibold to font-medium
+- EmptyState padding made responsive (p-6 md:p-12)
+- StatCard values use font-mono, trends use semantic colors
+- FormField spacing reduced to space-y-1.5
+- PageContainer max-width increased to max-w-[1400px]
+- SectionHeader renamed to PageHeader for page titles
+- DashboardHero is now a gradient revenue card (no props)
+- QuickActions only shows active actions (removed disabled buttons)
+- User menu dropdown width fixed (removed Radix CSS variable reference)
+
+### Fixed
+- UserMenu Radix CSS variable reference removed (--radix-dropdown-menu-trigger-width)
+- TopNav disabled "New" button removed
+- ClientDetail double error reporting removed (Alert + toast → toast only)
+- ClientDetail title font changed from font-bold to font-semibold tracking-tight
+
+---
+
 ## v0.4.0 - Design System Reconciliation
 
 ### Added

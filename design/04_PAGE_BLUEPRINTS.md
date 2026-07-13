@@ -26,67 +26,94 @@ Every page in AI Agency OS documented: layout, sections, components, interaction
 
 ## Dashboard
 
-**Route:** `/`
-**Source:** `components/dashboard/content.tsx`
-**Purpose:** Mission control — the first thing users see. Revenue, metrics, alerts, activity, AI insights.
+**Route:** `/dashboard`
+**Source:** `app/(dashboard)/dashboard/page.tsx`
+**Purpose:** Mission control — the first thing users see. Personal greeting, revenue overview, KPIs, activity, AI insights, deadlines.
 
-### Layout
+### Layout (Redesigned — v2.0)
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│ ┌──────────────────────────────────┐ ┌───────────────┐ │
-│ │  Revenue Hero Card               │ │ Greeting Card │ │
-│ │  (gradient, sparkline, progress) │ │ + Alerts      │ │
-│ │  lg:col-span-2                   │ │ lg:col-span-1 │ │
-│ └──────────────────────────────────┘ └───────────────┘ │
-│                                                         │
-│ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐           │
-│ │Metric 1│ │Metric 2│ │Metric 3│ │Metric 4│           │
-│ │2 cols  │ │        │ │        │ │        │           │
-│ └────────┘ └────────┘ └────────┘ └────────┘           │
-│                                                         │
-│ ┌──────────────────────────────┐ ┌──────────────────┐  │
-│ │  Needs Attention             │ │ AI Insights      │  │
-│ │  (3 items)                   │ │ (dark card)      │  │
-│ │  lg:col-span-3               │ │ lg:col-span-2    │  │
-│ ├──────────────────────────────┤ ├──────────────────┤  │
-│ │  Recent Activity             │ │ Upcoming         │  │
-│ │  (4 items)                   │ │ Deadlines (3)    │  │
-│ │                              │ ├──────────────────┤  │
-│ │                              │ │ ⌘K keyboard tip  │  │
-│ └──────────────────────────────┘ └──────────────────┘  │
-└─────────────────────────────────────────────────────────┘
+│ Good morning, Abdul          Wed, July 12 2026          │
+│ Here's your agency overview.                            │
+├─────────────────────────────────┬───────────────────────┤
+│                                 │  Needs Attention      │
+│  Revenue Overview               │  ● 3 clients need     │
+│  $24,500  [+18%]                │    contact             │
+│  ████████████░░ 75% of goal     │  ● 2 project budgets  │
+│  [sparkline chart]              │    alerts              │
+│                                 │  ● Schedule Q3 review  │
+│  ← lg:col-span-3 →             │                        │
+│                                 │  Open AI Studio →     │
+│                                 │  ← lg:col-span-2 →   │
+├──────┬──────┬──────┬────────────┤                        │
+│ 12   │  8   │ 64   │  $24.5k   ├───────────────────────┤
+│Client│Proj  │Tasks │  Revenue   │  Upcoming Deadlines   │
+│+3    │+2    │+18%  │  +12%      │  ● Website Redesign   │
+│      │      │      │            │    Tomorrow (high)     │
+│← lg:col-span-4 →              │  ● Mobile App MVP     │
+│                                │    Friday (medium)     │
+├────────────────────────────────┤  ● Brand Guidelines   │
+│  Recent Activity               │    Next week (low)     │
+│  ● New client: Acme Corp       │                        │
+│  ● Project completed           │  ← lg:col-span-2 →   │
+│  ● Task completed              ├───────────────────────┤
+│  ● Invoice paid                │  ⌘K Quick search      │
+│                                │                        │
+│  ← lg:col-span-3 →            │  ← lg:col-span-2 →   │
+└────────────────────────────────┴───────────────────────┘
 ```
 
 ### Sections
 
 | Section | Grid | Components |
 |---------|------|-----------|
-| Hero row | `grid-cols-1 lg:grid-cols-3 gap-5` | Revenue hero Card (col-span-2), Greeting Card |
-| Metrics row | `grid-cols-2 lg:grid-cols-4 gap-4` | 4 Metric Cards |
-| Two-column | `grid-cols-1 lg:grid-cols-5 gap-5` | Left (col-span-3): Needs Attention + Activity. Right (col-span-2): AI + Deadlines + Tip |
+| Greeting | Full width | `GreetingSection` — personalized greeting + date |
+| Hero row | `grid-cols-1 lg:grid-cols-5 gap-4` | `RevenueOverview` (col-span-3), `AiNeedsAttention` (col-span-2) |
+| KPI row | `grid-cols-2 lg:grid-cols-4 gap-3` | `MiniKpiCards` — 4 compact stat cards |
+| Two-column | `grid-cols-1 lg:grid-cols-5 gap-4` | Left (col-span-3): `RecentActivity`. Right (col-span-2): `UpcomingDeadlines` + `CmdKTip` |
 
-### Components Used
+### Components
 
-- `Card`, `CardContent` from `components/ui`
-- `pageContainerVariants`, `pageItemVariants` from `lib/animations.ts`
-- Icons: `ArrowUpRight`, `Users`, `FolderKanban`, `TrendingUp`, `CheckCircle2`, `AlertCircle`, `Zap`, `Clock`, `Sparkles`, `ArrowRight`, `Calendar`, `Target`
+| Component | File | Purpose |
+|-----------|------|---------|
+| `GreetingSection` | `dashboard/greeting-section.tsx` | Personalized time-based greeting with date |
+| `RevenueOverview` | `dashboard/revenue-overview.tsx` | Dominant revenue card with sparkline, progress bar, trend |
+| `AiNeedsAttention` | `dashboard/ai-needs-attention.tsx` | Actionable AI insights with colored alert items |
+| `MiniKpiCards` | `dashboard/mini-kpi-cards.tsx` | Compact stat cards with colored icons and trend indicators |
+| `RecentActivity` | `dashboard/recent-activity.tsx` | Activity feed with timestamps and detail text |
+| `UpcomingDeadlines` | `dashboard/upcoming-deadlines.tsx` | Deadline list with urgency color coding |
+| `CmdKTip` | `dashboard/cmd-k-tip.tsx` | Keyboard shortcut hint for command palette |
+| `Sparkline` | `shared/sparkline.tsx` | Reusable SVG sparkline with gradient fill |
+
+### Design Principles
+
+1. **Visual hierarchy** — Revenue is dominant (60% width), KPIs are compact, activity is secondary
+2. **Varied card sizes** — Not all cards are the same rectangle. Revenue is large, KPIs are small, deadlines are medium
+3. **Color-coded alerts** — Each AI insight has a distinct color (amber, rose, primary) for instant recognition
+4. **Urgency coding** — Deadlines use red/amber/gray for high/medium/low urgency
+5. **Actionable, not decorative** — AI card shows "Needs Attention" with specific actions, not random insights
+6. **Personal greeting** — Time-based greeting makes the product feel like YOUR workspace
+7. **Integrated sparkline** — Revenue has a mini chart showing trend over time
+8. **Animated progress** — Revenue progress bar animates on load for visual interest
 
 ### Interactions
 
-- Cards: `hover:shadow-md transition-all duration-200 cursor-pointer`
-- Needs Attention items: Click to view (future: navigate to detail)
-- Activity items: Hover highlights row
-- "View all" links: `text-xs text-primary font-medium hover:underline`
-- "Open AI Studio →" button: `bg-primary/10 text-primary`
+- Revenue card: hover elevates shadow
+- KPI cards: hover elevates shadow, subtle border change
+- Activity items: hover highlights row
+- Deadlines: hover elevates border
+- "Open AI Studio →": primary color link
+- "View all": muted text link
+- Cmd+K hint: visual keyboard shortcut display
 
 ### Responsive
 
 | Breakpoint | Behavior |
 |-----------|----------|
-| < 768px | Single column. Hero and greeting stack. Metrics 2-col. |
+| < 768px | Single column. Revenue full width. KPIs 2-col. Activity + deadlines stack. |
 | 768px - 1024px | 2-col grids. |
-| > 1024px | Full 3-column and 5-column layouts. |
+| > 1024px | Full 5-column layout. Revenue 3col, AI 2col. Activity 3col, Deadlines 2col. |
 
 ### Loading State
 
@@ -102,61 +129,93 @@ Not yet implemented. Future: "Welcome to Agency OS" onboarding state.
 - Customizable widget layout (drag-to-reorder)
 - Date range selector for metrics
 - Activity feed with pagination
+- Real-time data from database
 
 ---
 
 ## Clients
 
 **Route:** `/clients`
-**Source:** `components/clients/content.tsx`
-**Purpose:** Manage all client relationships. Table view with quick-view side panel.
+**Source:** `components/clients/client-list.tsx`
+**Purpose:** Manage all client relationships. Premium data grid with avatars, inline contact info, and status indicators.
 
-### Layout
+### Layout (Redesigned — v2.0)
 
 ```
-┌─────────────────────────────────────────────────────┐
-│ Clients                              [Add Client]    │
-│ 24 clients · 18 active                              │
-│                                                      │
-│ [🔍 Filter clients...] [all] [active] [inactive]    │
-│                                                      │
-│ ┌─────────────────────────────────────────────────┐ │
-│ │ Client | Status | Revenue | Projects | Since | ⋯│ │
-│ ├─────────────────────────────────────────────────┤ │
-│ │ [AC] Acme Corp    Active   $24,500    3    Jan │ │
-│ │ [TS] TechStart    Active   $18,200    2    Feb │ │
-│ │ [DS] Design Pro   Active   $12,800    1    Dec │ │
-│ │ [MV] Marketing    Inactive $0          0    Nov │ │
-│ └─────────────────────────────────────────────────┘ │
-│                                                      │
-│ (Side Panel — opens on row click)                   │
-│ ┌──────────────────────┐                            │
-│ │ Client Details    ✕  │                            │
-│ │ [Avatar]             │                            │
-│ │ Name + Badge         │                            │
-│ │ Email, Phone         │                            │
-│ │ Revenue, Projects    │                            │
-│ │ Quick Actions        │                            │
-│ └──────────────────────┘                            │
-└─────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│ Clients                                                 │
+│ Manage your agency's client relationships.              │
+│                                                         │
+│ 12 total  8 active  2 inactive  2 leads                 │
+│                                                         │
+│ [🔍 Search clients...]  [All][Active][Inactive][Lead] [+Add] │
+│                                                         │
+│ ┌─────────────────────────────────────────────────────┐ │
+│ │ Client        │ Contact      │ Company │ Status │ → │ │
+│ ├─────────────────────────────────────────────────────┤ │
+│ │ [AC] Acme Corp│ ✉ acme@...   │ Acme    │ ●Active│ → │ │
+│ │ [TS] TechStart│ ✉ hi@...     │ TechS   │ ●Active│ → │ │
+│ │ [DS] Design Co│ ✉ hello@...  │ Design  │ ○Lead  │ → │ │
+│ │ [MV] Marketing│ —            │ —       │ ○Inact │ → │ │
+│ └─────────────────────────────────────────────────────┘ │
+│                                                         │
+│ Showing 4 of 12 clients                                 │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ### Sections
 
 | Section | Components |
 |---------|-----------|
-| Header | `motion.div` with page title + "Add Client" button |
-| Search/Filter | Input with Search icon + filter tabs |
-| Table | Card > Table with 6 columns |
-| Side Panel | Fixed right panel (400px wide) |
+| Header | `PageHeader` with title + description |
+| Stats row | Total, active, inactive, lead counts with color coding |
+| Search/Filter | Integrated search + segmented filter control |
+| Table | Data grid with avatars, contact icons, status chips, hover arrow |
+| Footer | Client count text |
 
 ### Table Columns
 
-| Column | Width | Alignment |
-|--------|-------|-----------|
-| Client (avatar + name + email) | `w-[300px]` | Left |
-| Status (badge) | auto | Left |
-| Revenue (mono font) | auto | Left |
+| Column | Width | Content |
+|--------|-------|---------|
+| Client | `w-[300px]` | Avatar (colored gradient circle with initials) + name + email (mobile) |
+| Contact | auto | Email icon + email, Phone icon + phone (hidden mobile) |
+| Company | auto | Building icon + company name (hidden mobile) |
+| Status | auto | Status chip with colored dot indicator |
+| Since | auto | Formatted date (hidden mobile) |
+| Actions | `w-12` | Arrow icon (appears on row hover) |
+
+### Design Principles
+
+1. **Client avatars** — Colored gradient circles with initials (like Attio). Each client gets a unique color based on name hash.
+2. **Integrated filter control** — Segmented control (not separate buttons) with active state shadow.
+3. **Row hover actions** — Arrow icon appears on hover, guiding users to click through.
+4. **Status chips** — Custom styled with colored dots (not generic badges).
+5. **Contact icons** — Small mail/phone/building icons for instant recognition.
+6. **Stats row** — Color-coded counts (green for active, amber for leads).
+7. **Better empty state** — More descriptive, explains value.
+
+### Interactions
+
+- **Row hover:** Arrow icon fades in, name turns primary color
+- **Avatar:** Unique color per client, consistent across the app
+- **Filter control:** Segmented control with smooth active state transition
+- **Search:** Real-time filtering as you type
+- **Add button:** Opens modal with client form
+
+### Responsive
+
+| Breakpoint | Behavior |
+|-----------|----------|
+| < 768px | Table scrolls horizontally. Contact/Company/Date columns hidden. Email shown below name. |
+| 768px - 1024px | Contact column visible. Company/Date hidden. |
+| > 1024px | Full table with all columns. |
+
+### Empty State
+
+- Icon: UsersIcon in muted circle
+- Title: "No clients yet"
+- Description: "Get started by adding your first client. Clients help you organize projects, track communications, and manage relationships."
+- Action: "Add Client" button
 | Projects (count) | auto | Left |
 | Since (date) | auto | Left |
 | Actions (⋯) | `w-12` | Right |
@@ -193,31 +252,68 @@ Not yet implemented. Future: "No clients yet" with illustration + "Add your firs
 
 ## Client Detail
 
-**Route:** `/clients/[id]` (not yet implemented)
-**Purpose:** Full client detail page with projects, tasks, invoices, timeline.
+**Route:** `/clients/[clientId]`
+**Source:** `components/clients/client-detail.tsx`
+**Purpose:** Premium client profile page with contact info, notes, and quick actions.
 
-### Planned Layout
+### Layout (Redesigned — v2.0)
 
 ```
-┌─────────────────────────────────────────────┐
-│ ← Back to Clients    [Edit] [Delete]        │
-│                                              │
-│ [Large Avatar] Client Name                   │
-│ Status Badge                                 │
-│                                              │
-│ ┌──────────┐ ┌──────────┐ ┌──────────┐     │
-│ │ Revenue  │ │ Projects │ │ Tasks    │     │
-│ └──────────┘ └──────────┘ └──────────┘     │
-│                                              │
-│ [Projects Tab] [Tasks] [Timeline] [Invoices] │
-│                                              │
-│ (Tab content)                                │
-└─────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│ ← Clients                                               │
+│                                                         │
+│ [Avatar]  Client Name                    [Email] [Call] │
+│           ● Active · Acme Corp            [Edit] [Del]  │
+│                                                         │
+│ ┌──────────────────────────────┐ ┌────────────────────┐ │
+│ │ Contact Information          │ │ Notes              │ │
+│ │                              │ │                    │ │
+│ │ ✉ Email     acme@...    [复制]│ │ No notes yet       │ │
+│ │ ☎ Phone     +1 234...   [复制]│ │ Add notes about   │ │
+│ │ 🏢 Company  Acme Corp        │ │ this client        │ │
+│ │                              │ │                    │ │
+│ └──────────────────────────────┘ └────────────────────┘ │
+│                                                         │
+│ 📅 Created July 12, 2026   🆔 ID: abc12345...          │
+└─────────────────────────────────────────────────────────┘
 ```
 
-### Current Status
+### Sections
 
-Not implemented. The client side panel in `/clients` serves as a quick-view alternative. Full detail page is planned for production.
+| Section | Components |
+|---------|-----------|
+| Back navigation | Subtle text link with arrow animation |
+| Profile header | `ClientAvatar` + name + `StatusBadge` + company |
+| Quick actions | Email/Call (if data exists) + Edit + Delete |
+| Contact card | Email/Phone/Company with icons, copy buttons |
+| Notes card | Pre-wrap text or empty state |
+| Metadata | Created date + truncated ID |
+
+### Design Principles
+
+1. **Profile header** — Large avatar + name + status + company. Clear visual identity.
+2. **Quick actions** — Email/Call buttons open mail/tel links. Edit/Delete on the right.
+3. **Clickable contacts** — Email opens mailto:, phone opens tel:. Copy buttons for quick clipboard.
+4. **Copy to clipboard** — One-click copy for email/phone with toast confirmation.
+5. **Better empty state** — Dashed border placeholder for notes (not just "No notes" text).
+6. **Metadata footer** — Created date + truncated client ID for reference.
+7. **Back navigation** — Subtle text link with arrow animation (not a heavy button).
+8. **Premium spacing** — space-y-8 between sections. Generous whitespace.
+
+### Interactions
+
+- **Back arrow:** Slides left on hover
+- **Email/Call buttons:** Open mailto:/tel: links
+- **Copy buttons:** Copy to clipboard + toast confirmation
+- **Edit button:** Opens modal with client form
+- **Delete button:** Confirmation dialog → delete → redirect
+
+### Responsive
+
+| Breakpoint | Behavior |
+|-----------|----------|
+| < 768px | Profile stacks vertically. Action buttons wrap. Cards stack. |
+| > 768px | Profile horizontal. Action buttons right-aligned. Cards side-by-side. |
 
 ---
 
@@ -466,15 +562,19 @@ Not implemented. Task data is accessible via the kanban on `/tasks`.
 
 ## Authentication
 
-**Routes:** `/auth/login`, `/auth/register`, `/auth/forgot-password`
+**Routes:** `/login`, `/register`
 **Sources:**
-- `app/auth/login/page.tsx`
-- `app/auth/register/page.tsx`
-- `app/auth/forgot-password/page.tsx`
+- `app/(auth)/layout.tsx`
+- `app/(auth)/login/page.tsx`
+- `app/(auth)/register/page.tsx`
+- `components/auth/auth-card.tsx`
+- `components/auth/login-form.tsx`
+- `components/auth/register-form.tsx`
+- `components/auth/github-button.tsx`
 
 **Purpose:** User authentication flows.
 
-### Shared Layout (All Auth Pages)
+### Shared Layout (All Auth Pages) (Redesigned — v2.0)
 
 ```
 ┌──────────────────────┬──────────────────────┐
@@ -483,77 +583,71 @@ Not implemented. Task data is accessible via the kanban on `/tasks`.
 │  (gradient bg)       │  (white/bg)          │
 │  50% width           │  50% width           │
 │                      │                      │
-│  Logo + Tagline      │  Mobile Logo (hidden │
-│  Stats               │  on desktop)         │
-│  Copyright           │                      │
-│                      │  Title + Subtitle    │
+│  Logo + Brand        │  Mobile Logo (hidden │
+│                      │  on desktop)         │
+│  "The operating      │                      │
+│   system for         │  Title + Subtitle    │
+│   AI-powered         │                      │
+│   agencies."         │  GitHub Button       │
 │                      │                      │
-│                      │  Form Fields         │
+│  Description         │  "or continue with   │
+│                      │   email" divider     │
+│  ┌────┬────┬────┐   │                      │
+│  │10K+│ 50+│99.9│   │  Form Fields         │
+│  │Agen│Inte│Up  │   │                      │
+│  └────┴────┴────┘   │  Submit Button       │
 │                      │                      │
-│                      │  Submit Button       │
-│                      │                      │
-│                      │  Footer Link         │
+│  Copyright           │  Footer Link         │
 │                      │                      │
 └──────────────────────┴──────────────────────┘
 ```
 
 ### Brand Panel (Left)
 
-- Background: `bg-gradient-to-br from-[#5046e5] via-[#6366f1] to-[#7c3aed]`
-- Ambient glow: `bg-[radial-gradient(ellipse_at_30%_50%,rgba(255,255,255,0.1),transparent_70%)]`
-- Grid pattern: `opacity-[0.03]` with 60px grid lines
-- Content: Logo, headline, subheadline, stats/features, copyright
+- Background: `bg-gradient-to-br from-primary via-primary/90 to-[#7c3aed]`
+- Grid overlay: `bg-[size:48px_48px]` with white/4% opacity lines
+- Ambient glow: Two blur circles (white/10 top-right, white/5 bottom-left)
+- Content: Logo, headline (text-3xl lg:text-4xl), description, stats grid, copyright
+- Stats have `border border-white/10` for subtle definition
 
 ### Form Panel (Right)
 
 - Background: `bg-background`
-- Max width: `max-w-[380px]`
+- Max width: `max-w-md` (448px)
 - Centered vertically and horizontally
+- Space between sections: `space-y-8` (auth card), `space-y-5` (form content)
 
 ### Login Page
 
 **Title:** "Welcome back"
 **Subtitle:** "Sign in to your workspace"
 
-| Field | Type | Icon | Required |
-|-------|------|------|----------|
-| Email | email | `Mail` | Yes |
-| Password | password | `Lock` + eye toggle | Yes |
-
-| Extra | Details |
-|-------|---------|
-| Remember me | Checkbox |
-| Forgot password | Link to `/auth/forgot-password` |
-| Submit | "Sign in" → ArrowRight icon |
-| Footer | "Don't have an account? Get started" → `/auth/register` |
-
-**Loading state:** Spinner + "Signing in..."
-**Success:** (not implemented — would navigate to dashboard)
+| Element | Details |
+|---------|---------|
+| GitHub button | "Continue with GitHub" — outline variant, h-10 |
+| Divider | "or continue with email" — subtle, centered |
+| Submit | "Sign in" → full width |
+| Footer | "Don't have an account? Get started" → primary color link |
 
 ### Register Page
 
 **Title:** "Create your account"
 **Subtitle:** "Get started in under a minute"
 
-| Field | Type | Icon | Required |
-|-------|------|------|----------|
-| Full name | text | (none) | Yes |
-| Email | email | `Mail` | Yes |
-| Password | password | `Lock` + eye toggle | Yes |
+| Element | Details |
+|---------|---------|
+| Submit | "Create account" → full width |
+| Footer | "Already have an account? Sign in" → primary color link |
 
-**Password strength indicator:**
-- Weak (≤5 chars): `bg-rose-500`
-- Medium (6-8 chars): `bg-amber-500`
-- Strong (>8 chars): `bg-emerald-500`
-- Visual: 3-segment bar + text label
+### Design Principles
 
-| Extra | Details |
-|-------|---------|
-| Terms checkbox | "I agree to the Terms and Privacy Policy" |
-| Submit | "Create account" → ArrowRight icon |
-| Footer | "Already have an account? Sign in" → `/auth/login` |
-
-**Loading state:** Spinner + "Creating account..."
+1. **Premium brand panel** — Gradient with grid overlay and ambient glow. Stats have subtle borders.
+2. **Clean form side** — Generous spacing, refined inputs, clear hierarchy.
+3. **Better divider** — "or continue with email" instead of just "or".
+4. **Refined GitHub button** — "Continue with GitHub" (more inviting than "Sign in with").
+5. **Better mobile** — Logo shown on mobile, hidden on desktop (brand panel replaces it).
+6. **Footer links** — Primary color, font-medium, smooth transition.
+7. **Consistent spacing** — space-y-8 between major sections, space-y-5 within form.
 
 ### Forgot Password Page
 

@@ -19,20 +19,20 @@ function EmptyState({
     <div
       data-slot="empty-state"
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center",
+        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/50 p-8 text-center md:p-12",
         className
       )}
     >
       {Icon && (
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-          <Icon className="size-6 text-muted-foreground" />
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50">
+          <Icon className="size-7 text-muted-foreground/50" />
         </div>
       )}
-      <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+      <h3 className="mt-5 text-base font-semibold tracking-tight">{title}</h3>
       {description && (
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground/70">{description}</p>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }

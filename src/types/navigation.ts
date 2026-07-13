@@ -6,4 +6,5 @@ export interface NavigationItem {
   icon: LucideIcon
   comingSoon?: boolean
   badge?: string
+  shortcut?: string
 }
