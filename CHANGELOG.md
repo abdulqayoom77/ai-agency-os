@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.8.0 — UI Refinements
+
+### Added
+- Card component variant system (default, elevated, gradient, glass, bordered) with size="sm"
+- Recent projects section in sidebar (dynamic from DB)
+- Quick actions dropdown in sidebar header (New Project/Client/Task)
+
+### Changed
+- Sidebar uses glassmorphism: `bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border/50`
+- Sidebar nav items have `hover:scale-[1.02]` micro-interaction
+- Table rows have `hover:bg-muted/30` transition
+- Content max-width increased to `max-w-[1400px]` / `2xl:max-w-[1600px]`
+- Detail page cards (Client, Project, Task) use `size="sm"` for compact padding
+- Form inputs auto-focus first field on open
+
+### Removed
+- `ui/badge.tsx` (unused component, zero imports)
+
 ## v0.6.0 — Projects
 
 ### Added

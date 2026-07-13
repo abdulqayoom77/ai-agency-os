@@ -109,6 +109,7 @@ function ProjectForm({
           placeholder="Project name"
           defaultValue={project?.name ?? ""}
           required
+          autoFocus
         />
         {errors.name && <FormFieldError>{errors.name}</FormFieldError>}
       </FormField>

@@ -140,7 +140,7 @@ function ProjectDetail({
           </CardContent>
         </Card>
 
-        <Card variant="glass">
+        <Card variant="glass" size="sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UserIcon className="size-4 text-muted-foreground/80" />
@@ -162,7 +162,7 @@ function ProjectDetail({
           </CardContent>
         </Card>
 
-        <Card variant="glass">
+        <Card variant="glass" size="sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarIcon className="size-4 text-muted-foreground/80" />
