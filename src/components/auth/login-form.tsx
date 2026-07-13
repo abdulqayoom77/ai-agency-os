@@ -86,15 +86,7 @@ export function LoginForm() {
         </div>
         {fieldErrors.password && <FormFieldError>{fieldErrors.password}</FormFieldError>}
       </FormField>
-      <div className="flex items-center justify-between text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="rounded border-border" />
-          <span className="text-muted-foreground">Remember me</span>
-        </label>
-        <a href="#" className="text-primary hover:underline">
-          Forgot password?
-        </a>
-      </div>
+
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? (
           <>

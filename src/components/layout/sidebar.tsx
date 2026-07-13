@@ -4,8 +4,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarSeparator,
@@ -13,61 +11,44 @@ import {
 import { Logo } from "@/components/layout/logo"
 import { NavItem } from "@/components/layout/nav-item"
 import { UserMenu } from "@/components/layout/user-menu"
-import { mainNavigation, bottomNavigation } from "@/config/navigation"
+import { QuickActions } from "@/components/layout/quick-actions"
+import { RecentProjects } from "@/components/layout/recent-projects"
+import { mainNavigation } from "@/config/navigation"
 
-const workspaceItems = mainNavigation.filter((item) =>
-  ["/dashboard", "/clients", "/projects", "/tasks"].includes(item.href)
-)
-
-const aiItems = mainNavigation.filter((item) =>
-  ["/ai"].includes(item.href)
-)
-
-function SidebarSectionLabel({ children }: { children: React.ReactNode }) {
+function DashboardSidebar({
+  projects,
+  clients,
+}: {
+  projects: { id: string; name: string }[]
+  clients: { id: string; name: string }[]
+}) {
   return (
-    <div className="flex items-center gap-2 px-3 pb-1.5 pt-3 group-data-[collapsible=icon]:hidden">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/40">
-        {children}
-      </span>
-    </div>
-  )
-}
-
-function DashboardSidebar() {
-  return (
-    <Sidebar>
-      <SidebarHeader className="pb-1">
+    <Sidebar className="bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border/50">
+      <SidebarHeader className="p-0">
         <Logo />
       </SidebarHeader>
-      <SidebarSeparator className="mx-3" />
-      <SidebarContent>
-        <SidebarGroup className="pt-0.5">
-          <SidebarSectionLabel>Workspace</SidebarSectionLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {workspaceItems.map((item) => (
-                <NavItem key={item.href} item={item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarSectionLabel>Intelligence</SidebarSectionLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {aiItems.map((item) => (
-                <NavItem key={item.href} item={item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+
+      <div className="mx-3 h-px bg-gradient-to-r from-transparent via-sidebar-border/50 to-transparent" />
+
+      <SidebarContent className="gap-0 flex flex-col">
+        <div className="flex flex-col gap-2 mt-1">
+          <SidebarMenu>
+            {mainNavigation.map((item) => (
+              <NavItem key={item.href} item={item} />
+            ))}
+          </SidebarMenu>
+
+          <SidebarSeparator className="mx-3" />
+
+          <RecentProjects projects={projects} />
+
+          <QuickActions projects={projects} clients={clients} />
+        </div>
       </SidebarContent>
+      <div className="h-2" />
       <SidebarSeparator className="mx-3" />
-      <SidebarFooter className="pb-2">
+      <SidebarFooter className="pb-2 pt-1">
         <SidebarMenu>
-          {bottomNavigation.map((item) => (
-            <NavItem key={item.href} item={item} />
-          ))}
           <UserMenu />
         </SidebarMenu>
       </SidebarFooter>

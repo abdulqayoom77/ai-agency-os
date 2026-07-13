@@ -21,7 +21,7 @@ function PageHeader({
       className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}
     >
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground lg:text-2xl">
           {title}
         </h1>
         {description && (

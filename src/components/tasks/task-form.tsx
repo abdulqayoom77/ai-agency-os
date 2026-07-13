@@ -114,6 +114,7 @@ function TaskForm({
           placeholder="Task title"
           defaultValue={task?.title ?? ""}
           required
+          autoFocus
         />
         {errors.title && <FormFieldError>{errors.title}</FormFieldError>}
       </FormField>

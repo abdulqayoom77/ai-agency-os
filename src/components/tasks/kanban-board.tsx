@@ -94,17 +94,17 @@ function KanbanBoard({
       <div className="flex items-center gap-6 text-sm">
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-foreground">{stats.total}</span>
-          <span className="text-muted-foreground/60">tasks</span>
+          <span className="text-muted-foreground/80">tasks</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-blue-600 dark:text-blue-400">{stats.open}</span>
-          <span className="text-muted-foreground/60">open</span>
+          <span className="text-muted-foreground/80">open</span>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
-          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/50" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
           <Input
             placeholder="Filter tasks..."
             value={search}

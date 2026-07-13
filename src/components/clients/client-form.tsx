@@ -102,6 +102,7 @@ function ClientForm({
           placeholder="Client name"
           defaultValue={client?.name ?? ""}
           required
+          autoFocus
         />
         {errors.name && <FormFieldError>{errors.name}</FormFieldError>}
       </FormField>
