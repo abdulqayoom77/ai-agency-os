@@ -25,7 +25,7 @@ function DashboardSidebar({
   return (
     <Sidebar className="bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border/50">
       <SidebarHeader className="p-0">
-        <Logo />
+        <Logo href="/dashboard" />
       </SidebarHeader>
 
       <div className="mx-3 h-px bg-gradient-to-r from-transparent via-sidebar-border/50 to-transparent" />
