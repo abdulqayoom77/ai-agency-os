@@ -3,10 +3,10 @@
 import Link from "next/link"
 import { CommandIcon } from "lucide-react"
 
-function Logo() {
+function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="group relative flex h-12 items-center justify-between px-3 text-sidebar-foreground transition-all duration-200 hover:opacity-80"
     >
       <div className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-primary/60 to-primary/30" />

@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.9.0 — Landing Page
+
+### Added
+- Marketing route group at `(marketing)/` with dedicated layout
+- Landing page with 12 sections: Hero, Logo Bar, Features, Bento Showcase, How It Works, Metrics, Testimonials, Pricing, FAQ, Final CTA, Footer
+- Sticky navbar with scroll progress bar, active section indicator, and glassmorphism on scroll
+- Mobile hamburger menu via Sheet with icon-labeled nav links
+- CSS-only dashboard mockup in hero section (no images)
+- Shared Accordion component using `@base-ui/react/accordion`
+- Animated number counters in metrics section (count up on viewport enter)
+- Framer Motion viewport animations on all sections (staggered entrance)
+- Glassmorphism cards with `backdrop-blur-xl` and `border-white/20`
+- Hover scale micro-interactions (`hover:scale-[1.02]`) on all cards and buttons
+- SEO metadata with OpenGraph tags in marketing layout
+
+### Changed
+- Logo component accepts `href` prop (default `"/"`)
+- Sidebar Logo now links to `/dashboard` instead of `/`
+- Smooth scroll enabled via `scroll-behavior: smooth` in globals.css
+- Accordion keyframe animations added to globals.css
+
+### Removed
+- Root `src/app/page.tsx` (replaced by `(marketing)/page.tsx`)
+
 ## v0.8.0 — UI Refinements
 
 ### Added
