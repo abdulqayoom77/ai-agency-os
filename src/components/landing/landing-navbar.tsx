@@ -136,6 +136,7 @@ function LandingNavbar() {
             variant="ghost"
             size="sm"
             render={<Link href="/login" />}
+            nativeButton={false}
             className="hover:scale-[1.02] transition-all"
           >
             Login
@@ -143,6 +144,7 @@ function LandingNavbar() {
           <Button
             size="sm"
             render={<Link href="/register" />}
+            nativeButton={false}
             className="gap-1.5 hover:scale-[1.02] transition-all shadow-sm shadow-primary/25"
           >
             Get Started
@@ -191,12 +193,14 @@ function LandingNavbar() {
                 variant="outline"
                 className="w-full hover:scale-[1.02] transition-all"
                 render={<Link href="/login" />}
+                nativeButton={false}
               >
                 Login
               </Button>
               <Button
                 className="w-full gap-1.5 hover:scale-[1.02] transition-all"
                 render={<Link href="/register" />}
+                nativeButton={false}
               >
                 Get Started
                 <ArrowRightIcon className="size-3.5" />

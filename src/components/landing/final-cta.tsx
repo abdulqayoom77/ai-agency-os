@@ -72,6 +72,7 @@ function FinalCta() {
                   size="lg"
                   className="mt-8 gap-2 bg-white text-primary hover:bg-white/90 hover:scale-[1.02] transition-all shadow-lg shadow-black/20 px-8"
                   render={<Link href="/register" />}
+                  nativeButton={false}
                 >
                   Get Started Free
                   <ArrowRightIcon className="size-4" />

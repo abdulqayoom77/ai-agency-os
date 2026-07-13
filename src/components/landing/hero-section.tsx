@@ -62,6 +62,7 @@ function HeroSection() {
               size="lg"
               className="gap-2 px-6 hover:scale-[1.02] transition-all shadow-lg shadow-primary/25"
               render={<Link href="/register" />}
+              nativeButton={false}
             >
               Get Started Free
               <ArrowRightIcon className="size-4" />
@@ -71,6 +72,7 @@ function HeroSection() {
               size="lg"
               className="gap-2 px-6 hover:scale-[1.02] transition-all backdrop-blur-sm"
               render={<a href="#features" />}
+              nativeButton={false}
             >
               <PlayIcon className="size-4" />
               View Demo

@@ -138,6 +138,7 @@ function PricingSection() {
                 <Button
                   variant={plan.featured ? "default" : "outline"}
                   className="w-full hover:scale-[1.02] transition-all"
+                  nativeButton={false}
                   render={
                     <Link
                       href={
