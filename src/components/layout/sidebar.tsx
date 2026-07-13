@@ -23,7 +23,7 @@ function DashboardSidebar({
   clients: { id: string; name: string }[]
 }) {
   return (
-    <Sidebar className="bg-sidebar border-r border-sidebar-border/70 shadow-sm">
+    <Sidebar className="bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border/50">
       <SidebarHeader className="p-0">
         <Logo />
       </SidebarHeader>

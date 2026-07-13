@@ -26,7 +26,7 @@ function NavItem({ item }: { item: NavigationItem }) {
         isActive={isActive}
         tooltip={item.label}
         render={<Link href={item.href} />}
-        className="relative z-10 transition-all duration-150 data-active:bg-sidebar-accent-active data-active:text-primary data-active:font-medium [&_svg]:data-active:text-primary [&_svg]:data-active:stroke-[2.5]"
+        className="relative z-10 transition-all duration-150 hover:scale-[1.02]"
       >
         <item.icon />
         <span>{item.label}</span>

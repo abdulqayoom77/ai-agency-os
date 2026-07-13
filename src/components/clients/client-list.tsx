@@ -169,7 +169,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
             </TableHeader>
             <TableBody>
               {filtered.map((client) => (
-                <TableRow key={client.id} className="group">
+                <TableRow key={client.id} className="group hover:bg-muted/30 transition-colors">
                   <TableCell>
                     <Link
                       href={`/clients/${client.id}`}
