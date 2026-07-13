@@ -1,11 +1,11 @@
 import { PageContainer } from "@/components/shared/page-container"
-import { SectionHeader } from "@/components/shared/section-header"
+import { PageHeader } from "@/components/shared/page-header"
 import { ClientsPage } from "@/components/clients/clients-page"
 
 export default function ClientsListPage() {
   return (
     <PageContainer>
-      <SectionHeader
+      <PageHeader
         title="Clients"
         description="Manage your agency's client relationships."
       />

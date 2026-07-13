@@ -4,12 +4,16 @@ import { RegisterForm } from "@/components/auth/register-form";
 
 export default function RegisterPage() {
   return (
-    <AuthCard title="Create account" description="Get started with AI Agency OS">
-      <div className="space-y-4">
+    <AuthCard title="Create your account" description="Get started in under a minute">
+      <div className="space-y-5">
         <RegisterForm />
-        <p className="text-center text-sm text-muted-foreground">
+
+        <p className="text-center text-sm text-muted-foreground/60">
           Already have an account?{" "}
-          <Link href="/login" className="text-primary underline-offset-4 hover:underline">
+          <Link
+            href="/login"
+            className="font-medium text-primary transition-colors hover:text-primary/80"
+          >
             Sign in
           </Link>
         </p>

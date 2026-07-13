@@ -37,7 +37,7 @@ function FormFieldError({
   return (
     <p
       data-slot="form-field-error"
-      className={cn("text-xs text-destructive", className)}
+      className={cn("text-xs text-destructive/80", className)}
       {...props}
     />
   )

@@ -20,25 +20,34 @@ export default async function LoginPage({
   const errorMessage = error ? errorMessages[error] ?? errorMessages.Default : null;
 
   return (
-    <AuthCard title="Sign in" description="Welcome back to AI Agency OS">
-      <div className="space-y-4">
+    <AuthCard title="Welcome back" description="Sign in to your workspace">
+      <div className="space-y-5">
         {errorMessage && (
           <Alert variant="error">{errorMessage}</Alert>
         )}
+
         <GitHubButton />
+
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="w-full border-t border-border/50" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">or</span>
+          <div className="relative flex justify-center">
+            <span className="bg-background px-3 text-xs text-muted-foreground/50">
+              or continue with email
+            </span>
           </div>
         </div>
+
         <LoginForm />
-        <p className="text-center text-sm text-muted-foreground">
+
+        <p className="text-center text-sm text-muted-foreground/60">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-primary underline-offset-4 hover:underline">
-            Register
+          <Link
+            href="/register"
+            className="font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            Get started
           </Link>
         </p>
       </div>

@@ -26,35 +26,35 @@ function StatCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl font-bold tracking-tight">
+        <CardTitle className="font-mono text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
           {value}
         </CardTitle>
         <CardDescription>{label}</CardDescription>
         <CardAction>
-          <div className="flex size-9 items-center justify-center rounded-lg bg-muted">
-            <Icon className="size-4 text-muted-foreground" />
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 transition-colors duration-200 group-hover/card:bg-primary/15">
+            <Icon className="size-5 text-primary" />
           </div>
         </CardAction>
       </CardHeader>
       {trend && trendDirection && (
         <CardContent>
-          <div className="flex items-center gap-1 text-xs">
+          <div className="flex items-center gap-1.5 text-xs">
             {trendDirection === "up" ? (
-              <ArrowUpIcon className="size-3 text-green-600 dark:text-green-400" />
+              <ArrowUpIcon className="size-3.5 text-success" />
             ) : (
-              <ArrowDownIcon className="size-3 text-red-600 dark:text-red-400" />
+              <ArrowDownIcon className="size-3.5 text-destructive" />
             )}
             <span
               className={cn(
                 "font-medium",
                 trendDirection === "up"
-                  ? "text-green-600 dark:text-green-400"
-                  : "text-red-600 dark:text-red-400"
+                  ? "text-success"
+                  : "text-destructive"
               )}
             >
               {trend}
             </span>
-            <span className="text-muted-foreground">from last month</span>
+            <span className="text-muted-foreground/60">from last month</span>
           </div>
         </CardContent>
       )}

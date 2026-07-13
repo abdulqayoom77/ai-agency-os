@@ -18,6 +18,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   clients       Client[]
+  projects      Project[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
@@ -56,10 +57,36 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
 enum ClientStatus {
   ACTIVE
   INACTIVE
   LEAD
+}
+
+model Project {
+  id          String         @id @default(cuid())
+  name        String
+  description String?
+  status      ProjectStatus  @default(ACTIVE)
+  clientId    String?
+  client      Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([clientId])
+  @@index([name])
 }
 
 model Client {
@@ -72,6 +99,7 @@ model Client {
   notes     String?
   userId    String
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects  Project[]
   deletedAt DateTime?
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
