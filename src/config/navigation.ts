@@ -31,7 +31,6 @@ export const mainNavigation: NavigationItem[] = [
     label: "Tasks",
     href: "/tasks",
     icon: CheckSquareIcon,
-    comingSoon: true,
   },
   {
     label: "Calendar",

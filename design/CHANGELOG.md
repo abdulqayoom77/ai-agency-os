@@ -4,6 +4,29 @@ All notable changes to AI Agency OS design and documentation.
 
 ---
 
+## [0.3.0] — 2026-07-13
+
+### Tasks Feature
+
+#### Added
+- Task model with TaskStatus and TaskPriority enums
+- Tasks relation on Project model
+- Kanban board view at /tasks with 4 columns (TODO, IN_PROGRESS, REVIEW, DONE)
+- KanbanColumn component with task count and per-column empty state
+- KanbanCard component with priority label, title, project name, due date
+- Task detail page at /tasks/[taskId]
+- Task form (create/edit) with Dialog
+- Server actions: getTasks, getTask, createTask, updateTask, updateTaskStatus, deleteTask
+- Navigation entry for Tasks (no longer comingSoon)
+- Toast notifications for task actions
+- Search/filter on the kanban board
+
+#### Changed
+- Project model now has tasks relation
+- Navigation "Tasks" item is now active (comingSoon removed)
+
+---
+
 ## [0.2.0] — 2026-07-12
 
 ### Design QA Polish Pass
@@ -90,6 +113,7 @@ All notable changes to AI Agency OS design and documentation.
 
 | Version | Date | Description |
 |---------|------|-------------|
+| 0.3.0 | 2026-07-13 | Tasks feature — kanban board, CRUD, server actions |
 | 0.2.0 | 2026-07-12 | Design QA polish pass — 7 inconsistencies fixed |
 | 0.1.0 | 2026-07-12 | Initial design documentation (6 files) |
 | 0.0.1 | 2026-07-12 | Project initialization |
