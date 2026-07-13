@@ -95,26 +95,26 @@ function ClientList({ clients }: { clients: ClientData[] }) {
       <div className="flex items-center gap-6 text-sm">
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-foreground">{stats.total}</span>
-          <span className="text-muted-foreground/60">total</span>
+          <span className="text-muted-foreground/80">total</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-emerald-600 dark:text-emerald-400">{stats.active}</span>
-          <span className="text-muted-foreground/60">active</span>
+          <span className="text-muted-foreground/80">active</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-muted-foreground/60">{stats.inactive}</span>
-          <span className="text-muted-foreground/60">inactive</span>
+          <span className="font-medium text-muted-foreground/80">{stats.inactive}</span>
+          <span className="text-muted-foreground/80">inactive</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-amber-600 dark:text-amber-400">{stats.leads}</span>
-          <span className="text-muted-foreground/60">leads</span>
+          <span className="text-muted-foreground/80">leads</span>
         </div>
       </div>
 
       {/* Search + filters + add */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
-          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/50" />
+          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
           <Input
             placeholder="Search clients..."
             value={search}
@@ -132,7 +132,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
                   statusFilter === filter.value
                     ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground/60 hover:text-foreground"
+                    : "text-muted-foreground/80 hover:text-foreground"
                 }`}
               >
                 {filter.label}
@@ -180,7 +180,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
                         <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
                           {client.name}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground/50 sm:hidden">
+                        <p className="truncate text-xs text-muted-foreground/70 sm:hidden">
                           {client.email ?? "No email"}
                         </p>
                       </div>
@@ -219,7 +219,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
                     <StatusBadge status={client.status} />
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    <span className="text-xs text-muted-foreground/60">
+                    <span className="text-xs text-muted-foreground/80">
                       {new Date(client.createdAt).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
@@ -242,7 +242,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground/50">
+      <p className="text-xs text-muted-foreground/70">
         Showing {filtered.length} of {clients.length} clients
       </p>
 

@@ -25,7 +25,7 @@ function ProjectCard({ project }: { project: ProjectData }) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all duration-200 hover:border-border/70 hover:shadow-md"
+      className="group relative flex flex-col overflow-hidden rounded-xl bg-surface-elevated shadow-md ring-1 ring-border/50 transition-all duration-200 hover:shadow-lg hover:ring-border"
     >
       <div className={`h-1 w-full bg-gradient-to-r ${getAccentGradient(project.name)}`} />
       <div className="flex flex-1 flex-col p-5">
@@ -37,7 +37,7 @@ function ProjectCard({ project }: { project: ProjectData }) {
             {project.client && (
               <div className="mt-1.5 flex items-center gap-1.5">
                 <ClientAvatar name={project.client.name} size="sm" />
-                <span className="truncate text-xs text-muted-foreground/60">
+                <span className="truncate text-xs text-muted-foreground/70">
                   {project.client.name}
                 </span>
               </div>
@@ -46,7 +46,7 @@ function ProjectCard({ project }: { project: ProjectData }) {
           <ArrowUpRightIcon className="size-4 text-muted-foreground/30 opacity-0 transition-all duration-150 group-hover:opacity-100" />
         </div>
 
-        <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground/50">
+        <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground/70">
           <span>{new Date(project.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
         </div>
       </div>

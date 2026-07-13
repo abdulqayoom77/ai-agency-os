@@ -17,21 +17,21 @@ function ProjectRow({ project }: { project: ProjectData }) {
           <ClientAvatar name={project.client.name} size="sm" />
         ) : (
           <div className="flex size-7 items-center justify-center rounded-full bg-muted/50">
-            <FolderKanbanIcon className="size-3.5 text-muted-foreground/60" />
+            <FolderKanbanIcon className="size-3.5 text-muted-foreground/70" />
           </div>
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors duration-150">
             {project.name}
           </p>
-          <p className="truncate text-xs text-muted-foreground/50">
+          <p className="truncate text-xs text-muted-foreground/70">
             {project.client?.name ?? "No client"}
           </p>
         </div>
       </div>
 
       <div className="hidden items-center gap-2 sm:flex">
-        <span className="text-xs text-muted-foreground/50">
+        <span className="text-xs text-muted-foreground/70">
           {new Date(project.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </span>
         <ProjectStatusBadge status={project.status} />

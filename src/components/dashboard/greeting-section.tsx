@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 import { pageItemVariants } from "@/lib/animations"
 
-function GreetingSection() {
+function GreetingSection({ userName }: { userName: string | null }) {
   const now = new Date()
   const hours = now.getHours()
   const greeting =
@@ -17,9 +17,9 @@ function GreetingSection() {
 
   return (
     <motion.div variants={pageItemVariants}>
-      <p className="text-sm text-muted-foreground/60">{date}</p>
+      <p className="text-sm text-muted-foreground/70">{date}</p>
       <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
-        {greeting}, Abdul
+        {greeting}{userName ? `, ${userName}` : ""}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground/70">
         Here&apos;s your agency overview.

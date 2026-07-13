@@ -25,7 +25,7 @@ function EmptyState({
     >
       {Icon && (
         <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50">
-          <Icon className="size-7 text-muted-foreground/50" />
+          <Icon className="size-7 text-muted-foreground/60" />
         </div>
       )}
       <h3 className="mt-5 text-base font-semibold tracking-tight">{title}</h3>

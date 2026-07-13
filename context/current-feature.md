@@ -1,3 +1,3 @@
-Feature: tasks
-Phase: Complete
-Status: Passed
+Feature: ui-refinements
+Phase: Implementation
+Status: In Progress

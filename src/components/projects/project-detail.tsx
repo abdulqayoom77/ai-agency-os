@@ -4,13 +4,13 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
-  ArrowLeftIcon,
   PencilIcon,
   TrashIcon,
   CalendarIcon,
   FolderKanbanIcon,
   UserIcon,
   FileTextIcon,
+  ChevronRightIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -61,14 +61,18 @@ function ProjectDetail({
   })
 
   return (
-    <div className="space-y-8">
-      <button
-        onClick={() => router.push("/projects")}
-        className="group flex items-center gap-1.5 text-sm text-muted-foreground/60 transition-colors hover:text-foreground"
-      >
-        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-        Projects
-      </button>
+    <div className="space-y-6">
+      {/* Breadcrumbs */}
+      <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <button
+          onClick={() => router.push("/projects")}
+          className="transition-colors hover:text-foreground"
+        >
+          Projects
+        </button>
+        <ChevronRightIcon className="size-3.5" />
+        <span className="font-medium text-foreground">{project.name}</span>
+      </nav>
 
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-center gap-4">
@@ -76,19 +80,19 @@ function ProjectDetail({
             <ClientAvatar name={project.client.name} size="md" />
           ) : (
             <div className="flex size-12 items-center justify-center rounded-full bg-muted/50">
-              <FolderKanbanIcon className="size-5 text-muted-foreground/60" />
+              <FolderKanbanIcon className="size-5 text-muted-foreground/80" />
             </div>
           )}
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
                 {project.name}
               </h1>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <ProjectStatusBadge status={project.status} />
               {project.client && (
-                <span className="text-sm text-muted-foreground/60">
+                <span className="text-sm text-muted-foreground/80">
                   {project.client.name}
                 </span>
               )}
@@ -117,11 +121,11 @@ function ProjectDetail({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="sm:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileTextIcon className="size-4 text-muted-foreground/60" />
+              <FileTextIcon className="size-4 text-muted-foreground/80" />
               Description
             </CardTitle>
           </CardHeader>
@@ -131,15 +135,15 @@ function ProjectDetail({
                 {project.description}
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground/40 italic">No description added</p>
+              <p className="text-sm text-muted-foreground/60 italic">No description added</p>
             )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="glass">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserIcon className="size-4 text-muted-foreground/60" />
+              <UserIcon className="size-4 text-muted-foreground/80" />
               Client
             </CardTitle>
           </CardHeader>
@@ -149,29 +153,29 @@ function ProjectDetail({
                 <ClientAvatar name={project.client.name} size="sm" />
                 <div>
                   <p className="text-sm font-medium text-foreground">{project.client.name}</p>
-                  <p className="text-xs text-muted-foreground/50">Assigned client</p>
+                  <p className="text-xs text-muted-foreground/70">Assigned client</p>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground/40 italic">No client assigned</p>
+              <p className="text-sm text-muted-foreground/60 italic">No client assigned</p>
             )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="glass">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CalendarIcon className="size-4 text-muted-foreground/60" />
+              <CalendarIcon className="size-4 text-muted-foreground/80" />
               Timeline
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground/50">Created</p>
+              <p className="text-xs text-muted-foreground/70">Created</p>
               <p className="mt-0.5 text-sm text-foreground">{createdDate}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground/50">Project ID</p>
+              <p className="text-xs text-muted-foreground/70">Project ID</p>
               <p className="mt-0.5 text-sm font-mono text-foreground">{project.id.slice(0, 8)}</p>
             </div>
           </CardContent>

@@ -4,7 +4,6 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
-  ArrowLeftIcon,
   PencilIcon,
   TrashIcon,
   MailIcon,
@@ -12,6 +11,7 @@ import {
   BuildingIcon,
   CalendarIcon,
   CopyIcon,
+  ChevronRightIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -54,28 +54,31 @@ function ClientDetail({ client }: { client: ClientData }) {
   })
 
   return (
-    <div className="space-y-8">
-      {/* Back navigation */}
-      <button
-        onClick={() => router.push("/clients")}
-        className="group flex items-center gap-1.5 text-sm text-muted-foreground/60 transition-colors hover:text-foreground"
-      >
-        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-        Clients
-      </button>
+    <div className="space-y-6">
+      {/* Breadcrumbs */}
+      <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <button
+          onClick={() => router.push("/clients")}
+          className="transition-colors hover:text-foreground"
+        >
+          Clients
+        </button>
+        <ChevronRightIcon className="size-3.5" />
+        <span className="font-medium text-foreground">{client.name}</span>
+      </nav>
 
       {/* Profile header */}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-center gap-4">
           <ClientAvatar name={client.name} size="md" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
               {client.name}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <StatusBadge status={client.status} />
               {client.company && (
-                <span className="flex items-center gap-1 text-sm text-muted-foreground/60">
+                <span className="flex items-center gap-1 text-sm text-muted-foreground/80">
                   <BuildingIcon className="size-3.5" />
                   {client.company}
                 </span>
@@ -126,7 +129,7 @@ function ClientDetail({ client }: { client: ClientData }) {
       </div>
 
       {/* Content grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Contact information */}
         <Card className="sm:col-span-2">
           <CardHeader>
@@ -136,10 +139,10 @@ function ClientDetail({ client }: { client: ClientData }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 text-sm">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
-                  <MailIcon className="size-4 text-muted-foreground/60" />
+                  <MailIcon className="size-4 text-muted-foreground/80" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground/50">Email</p>
+                  <p className="text-xs text-muted-foreground/70">Email</p>
                   {client.email ? (
                     <a
                       href={`mailto:${client.email}`}
@@ -148,7 +151,7 @@ function ClientDetail({ client }: { client: ClientData }) {
                       {client.email}
                     </a>
                   ) : (
-                    <p className="text-sm text-muted-foreground/40">—</p>
+                    <p className="text-sm text-muted-foreground/60">—</p>
                   )}
                 </div>
               </div>
@@ -168,10 +171,10 @@ function ClientDetail({ client }: { client: ClientData }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 text-sm">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
-                  <PhoneIcon className="size-4 text-muted-foreground/60" />
+                  <PhoneIcon className="size-4 text-muted-foreground/80" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground/50">Phone</p>
+                  <p className="text-xs text-muted-foreground/70">Phone</p>
                   {client.phone ? (
                     <a
                       href={`tel:${client.phone}`}
@@ -180,7 +183,7 @@ function ClientDetail({ client }: { client: ClientData }) {
                       {client.phone}
                     </a>
                   ) : (
-                    <p className="text-sm text-muted-foreground/40">—</p>
+                    <p className="text-sm text-muted-foreground/60">—</p>
                   )}
                 </div>
               </div>
@@ -200,14 +203,14 @@ function ClientDetail({ client }: { client: ClientData }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 text-sm">
                 <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
-                  <BuildingIcon className="size-4 text-muted-foreground/60" />
+                  <BuildingIcon className="size-4 text-muted-foreground/80" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground/50">Company</p>
+                  <p className="text-xs text-muted-foreground/70">Company</p>
                   {client.company ? (
                     <p className="text-sm font-medium text-foreground">{client.company}</p>
                   ) : (
-                    <p className="text-sm text-muted-foreground/40">—</p>
+                    <p className="text-sm text-muted-foreground/60">—</p>
                   )}
                 </div>
               </div>
@@ -216,7 +219,7 @@ function ClientDetail({ client }: { client: ClientData }) {
         </Card>
 
         {/* Notes */}
-        <Card>
+        <Card variant="glass">
           <CardHeader>
             <CardTitle>Notes</CardTitle>
           </CardHeader>
@@ -227,8 +230,8 @@ function ClientDetail({ client }: { client: ClientData }) {
               </p>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/30 py-8 text-center">
-                <p className="text-sm text-muted-foreground/50">No notes yet</p>
-                <p className="mt-1 text-xs text-muted-foreground/40">
+                <p className="text-sm text-muted-foreground/70">No notes yet</p>
+                <p className="mt-1 text-xs text-muted-foreground/60">
                   Add notes about this client
                 </p>
               </div>
@@ -237,20 +240,20 @@ function ClientDetail({ client }: { client: ClientData }) {
         </Card>
 
         {/* Metadata */}
-        <Card>
+        <Card variant="glass">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CalendarIcon className="size-4 text-muted-foreground/60" />
+              <CalendarIcon className="size-4 text-muted-foreground/80" />
               Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground/50">Created</p>
+              <p className="text-xs text-muted-foreground/70">Created</p>
               <p className="mt-0.5 text-sm text-foreground">{createdDate}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground/50">Client ID</p>
+              <p className="text-xs text-muted-foreground/70">Client ID</p>
               <p className="mt-0.5 text-sm font-mono text-foreground">{client.id.slice(0, 8)}</p>
             </div>
           </CardContent>

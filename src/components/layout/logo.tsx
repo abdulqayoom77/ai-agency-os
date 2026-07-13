@@ -1,25 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import { siteConfig } from "@/config/site"
-import { ChevronDownIcon } from "lucide-react"
+import { CommandIcon } from "lucide-react"
 
 function Logo() {
   return (
     <Link
       href="/"
-      className="group flex items-center gap-2.5 px-2 py-2 text-sidebar-foreground transition-all duration-200 hover:opacity-80"
+      className="group relative flex h-12 items-center justify-between px-3 text-sidebar-foreground transition-all duration-200 hover:opacity-80"
     >
-      <div className="relative flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary via-primary/90 to-[#8b5cf6] text-white shadow-md shadow-primary/20 transition-shadow duration-200 group-hover:shadow-lg group-hover:shadow-primary/25">
-        <span className="text-xs font-bold tracking-tight">AI</span>
-        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success ring-[2px] ring-sidebar" />
-      </div>
-      <div className="flex flex-1 items-center group-data-[collapsible=icon]:hidden">
-        <span className="text-[13px] font-semibold leading-tight tracking-tight">
-          {siteConfig.name}
-        </span>
-        <ChevronDownIcon className="ml-1 size-3 text-muted-foreground/40" />
-      </div>
+      <div className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-primary/60 to-primary/30" />
+      <kbd className="flex items-center gap-0.5 rounded-md border border-sidebar-border/50 bg-sidebar-accent/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/70 group-data-[collapsible=icon]:hidden">
+        <CommandIcon className="size-2.5" />
+        K
+      </kbd>
+      <span className="text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
+        AI Agency
+      </span>
     </Link>
   )
 }
