@@ -12,7 +12,11 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
         <DashboardSidebar />
         <SidebarInset>
           <TopNavigation />
-          <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">{children}</main>
+          <main className="flex-1 overflow-auto bg-background">
+            <div className="mx-auto w-full max-w-[1400px] px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10">
+              {children}
+            </div>
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

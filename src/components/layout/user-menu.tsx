@@ -13,7 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { ChevronUpIcon, UserIcon, SettingsIcon, LogOutIcon } from "lucide-react"
+import { ChevronUpIcon, UserIcon, SettingsIcon, LogOutIcon, CreditCardIcon, BellIcon } from "lucide-react"
 
 function UserMenu() {
   const { data: session, status } = useSession()
@@ -23,7 +23,7 @@ function UserMenu() {
       <SidebarMenuItem>
         <SidebarMenuButton size="lg" disabled>
           <Avatar className="size-8">
-            <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">
+            <AvatarFallback className="bg-muted text-muted-foreground">
               ...
             </AvatarFallback>
           </Avatar>
@@ -44,41 +44,49 @@ function UserMenu() {
           render={
             <SidebarMenuButton
               size="lg"
-              className="cursor-pointer data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="cursor-pointer transition-colors duration-150 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             />
           }
         >
-          <Avatar className="size-8">
+          <Avatar className="size-8 ring-2 ring-sidebar-accent">
             <AvatarImage src={user?.image ?? undefined} alt={user?.name ?? ""} />
-            <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">
+            <AvatarFallback className="bg-gradient-to-br from-primary to-[#8b5cf6] text-white text-xs font-medium">
               {initials}
             </AvatarFallback>
           </Avatar>
-          <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+          <div className="flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
             <span className="truncate font-medium">{user?.name ?? "User"}</span>
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-[11px] text-muted-foreground/50">
               {user?.email ?? ""}
             </span>
           </div>
-          <ChevronUpIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+          <ChevronUpIcon className="ml-auto size-3.5 text-muted-foreground/40 group-data-[collapsible=icon]:hidden" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+          className="min-w-56 rounded-xl"
           side="bottom"
           align="end"
           sideOffset={4}
         >
-          <DropdownMenuItem className="cursor-pointer">
+          <DropdownMenuItem className="cursor-pointer rounded-lg">
             <UserIcon />
             <span>Profile</span>
           </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer">
+          <DropdownMenuItem className="cursor-pointer rounded-lg">
+            <CreditCardIcon />
+            <span>Billing</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer rounded-lg">
+            <BellIcon />
+            <span>Notifications</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer rounded-lg">
             <SettingsIcon />
             <span>Settings</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="cursor-pointer text-destructive focus:text-destructive"
+            className="cursor-pointer rounded-lg text-destructive focus:text-destructive"
             onClick={() => signOut({ callbackUrl: "/login" })}
           >
             <LogOutIcon />

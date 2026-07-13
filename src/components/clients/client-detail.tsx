@@ -3,7 +3,17 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeftIcon, PencilIcon, TrashIcon, MailIcon, PhoneIcon, BuildingIcon } from "lucide-react"
+import {
+  ArrowLeftIcon,
+  PencilIcon,
+  TrashIcon,
+  MailIcon,
+  PhoneIcon,
+  BuildingIcon,
+  CalendarIcon,
+  ClockIcon,
+  CopyIcon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -13,8 +23,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { StatusBadge } from "@/components/clients/status-badge"
+import { ClientAvatar } from "@/components/clients/client-avatar"
 import { ClientForm } from "@/components/clients/client-form"
-import { Alert } from "@/components/shared/alert"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { deleteClient } from "@/lib/clients/actions"
 import type { ClientData } from "@/lib/validations/client"
@@ -24,11 +34,9 @@ function ClientDetail({ client }: { client: ClientData }) {
   const [isEditing, setIsEditing] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   async function handleDelete() {
     setIsDeleting(true)
-    setDeleteError(null)
     const result = await deleteClient(client.id)
     setIsDeleting(false)
 
@@ -36,23 +44,68 @@ function ClientDetail({ client }: { client: ClientData }) {
       toast.success("Client deleted")
       router.push("/clients")
     } else {
-      setDeleteError(result.error)
       toast.error(result.error)
     }
   }
 
+  const createdDate = new Date(client.createdAt).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  })
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/clients")}
-        >
-          <ArrowLeftIcon className="size-4" />
-          Back to clients
-        </Button>
-        <div className="flex gap-2">
+    <div className="space-y-8">
+      {/* Back navigation */}
+      <button
+        onClick={() => router.push("/clients")}
+        className="group flex items-center gap-1.5 text-sm text-muted-foreground/60 transition-colors hover:text-foreground"
+      >
+        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+        Clients
+      </button>
+
+      {/* Profile header */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-center gap-4">
+          <ClientAvatar name={client.name} size="md" />
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              {client.name}
+            </h1>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <StatusBadge status={client.status} />
+              {client.company && (
+                <span className="flex items-center gap-1 text-sm text-muted-foreground/60">
+                  <BuildingIcon className="size-3.5" />
+                  {client.company}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {client.email && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.open(`mailto:${client.email}`, "_blank")}
+            >
+              <MailIcon className="size-4" />
+              Email
+            </Button>
+          )}
+          {client.phone && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.open(`tel:${client.phone}`, "_blank")}
+            >
+              <PhoneIcon className="size-4" />
+              Call
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -73,56 +126,131 @@ function ClientDetail({ client }: { client: ClientData }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{client.name}</h1>
-          <div className="mt-1 flex items-center gap-2">
-            <StatusBadge status={client.status} />
-            <span className="text-sm text-muted-foreground">
-              Created {new Date(client.createdAt).toLocaleDateString()}
-            </span>
-          </div>
-        </div>
-      </div>
-
+      {/* Content grid */}
       <div className="grid gap-4 sm:grid-cols-2">
+        {/* Contact information */}
         <Card>
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center gap-3 text-sm">
-              <MailIcon className="size-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Email</span>
-              <span>{client.email ?? "—"}</span>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
+                  <MailIcon className="size-4 text-muted-foreground/60" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground/50">Email</p>
+                  {client.email ? (
+                    <a
+                      href={`mailto:${client.email}`}
+                      className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+                    >
+                      {client.email}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-muted-foreground/40">—</p>
+                  )}
+                </div>
+              </div>
+              {client.email && (
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(client.email!)
+                    toast.success("Email copied")
+                  }}
+                  className="rounded-lg p-1.5 text-muted-foreground/30 transition-colors hover:bg-muted/50 hover:text-foreground"
+                >
+                  <CopyIcon className="size-3.5" />
+                </button>
+              )}
             </div>
-            <div className="flex items-center gap-3 text-sm">
-              <PhoneIcon className="size-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Phone</span>
-              <span>{client.phone ?? "—"}</span>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
+                  <PhoneIcon className="size-4 text-muted-foreground/60" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground/50">Phone</p>
+                  {client.phone ? (
+                    <a
+                      href={`tel:${client.phone}`}
+                      className="text-sm font-medium text-foreground transition-colors hover:text-primary"
+                    >
+                      {client.phone}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-muted-foreground/40">—</p>
+                  )}
+                </div>
+              </div>
+              {client.phone && (
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(client.phone!)
+                    toast.success("Phone copied")
+                  }}
+                  className="rounded-lg p-1.5 text-muted-foreground/30 transition-colors hover:bg-muted/50 hover:text-foreground"
+                >
+                  <CopyIcon className="size-3.5" />
+                </button>
+              )}
             </div>
-            <div className="flex items-center gap-3 text-sm">
-              <BuildingIcon className="size-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Company</span>
-              <span>{client.company ?? "—"}</span>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-muted/50">
+                  <BuildingIcon className="size-4 text-muted-foreground/60" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground/50">Company</p>
+                  {client.company ? (
+                    <p className="text-sm font-medium text-foreground">{client.company}</p>
+                  ) : (
+                    <p className="text-sm text-muted-foreground/40">—</p>
+                  )}
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
 
+        {/* Notes */}
         <Card>
           <CardHeader>
             <CardTitle>Notes</CardTitle>
           </CardHeader>
           <CardContent>
             {client.notes ? (
-              <p className="text-sm whitespace-pre-wrap">{client.notes}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/80">
+                {client.notes}
+              </p>
             ) : (
-              <p className="text-sm text-muted-foreground">No notes</p>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/30 py-8 text-center">
+                <p className="text-sm text-muted-foreground/50">No notes yet</p>
+                <p className="mt-1 text-xs text-muted-foreground/40">
+                  Add notes about this client
+                </p>
+              </div>
             )}
           </CardContent>
         </Card>
       </div>
 
+      {/* Metadata */}
+      <div className="flex items-center gap-6 text-xs text-muted-foreground/50">
+        <div className="flex items-center gap-1.5">
+          <CalendarIcon className="size-3.5" />
+          Created {createdDate}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ClockIcon className="size-3.5" />
+          ID: {client.id.slice(0, 8)}...
+        </div>
+      </div>
+
+      {/* Edit dialog */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>
           <DialogHeader>
@@ -135,6 +263,7 @@ function ClientDetail({ client }: { client: ClientData }) {
         </DialogContent>
       </Dialog>
 
+      {/* Delete confirmation */}
       <ConfirmDialog
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}
@@ -143,10 +272,6 @@ function ClientDetail({ client }: { client: ClientData }) {
         description={`Are you sure you want to delete ${client.name}? This action cannot be undone.`}
         confirmLabel={isDeleting ? "Deleting..." : "Delete"}
       />
-
-      {deleteError && (
-        <Alert variant="error">{deleteError}</Alert>
-      )}
     </div>
   )
 }

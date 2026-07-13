@@ -1,4 +1,8 @@
+"use client"
+
+import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { pageContainerVariants } from "@/lib/animations"
 
 function PageContainer({
   children,
@@ -8,9 +12,14 @@ function PageContainer({
   className?: string
 }) {
   return (
-    <div className={cn("mx-auto w-full max-w-7xl space-y-6", className)}>
+    <motion.div
+      variants={pageContainerVariants}
+      initial="hidden"
+      animate="visible"
+      className={cn("space-y-8", className)}
+    >
       {children}
-    </div>
+    </motion.div>
   )
 }
 

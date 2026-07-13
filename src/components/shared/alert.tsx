@@ -8,9 +8,9 @@ const alertVariants = cva(
     variants: {
       variant: {
         error: "bg-destructive/10 text-destructive",
-        success: "bg-primary/10 text-primary",
-        info: "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-        warning: "bg-yellow-50 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+        success: "bg-success/10 text-success",
+        info: "bg-info/10 text-info",
+        warning: "bg-warning/10 text-warning",
       },
     },
     defaultVariants: {

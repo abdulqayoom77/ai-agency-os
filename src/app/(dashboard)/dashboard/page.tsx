@@ -1,32 +1,31 @@
 import { PageContainer } from "@/components/shared/page-container"
-import { SectionHeader } from "@/components/shared/section-header"
-import { DashboardGrid } from "@/components/shared/dashboard-grid"
-import { DashboardHero } from "@/components/dashboard/dashboard-hero"
-import { KpiCards } from "@/components/dashboard/kpi-cards"
-import { QuickActions } from "@/components/dashboard/quick-actions"
-import { ActivityCard } from "@/components/dashboard/activity-card"
-import { AiInsightsCard } from "@/components/dashboard/ai-insights-card"
+import { GreetingSection } from "@/components/dashboard/greeting-section"
+import { RevenueOverview } from "@/components/dashboard/revenue-overview"
+import { AiNeedsAttention } from "@/components/dashboard/ai-needs-attention"
+import { MiniKpiCards } from "@/components/dashboard/mini-kpi-cards"
+import { RecentActivity } from "@/components/dashboard/recent-activity"
+import { UpcomingDeadlines } from "@/components/dashboard/upcoming-deadlines"
+import { CmdKTip } from "@/components/dashboard/cmd-k-tip"
 
 export default function DashboardPage() {
   return (
     <PageContainer>
-      <DashboardHero
-        title="Welcome back"
-        description="Here's what's happening with your agency today."
-      />
+      <GreetingSection />
 
-      <KpiCards />
+      <div className="grid gap-4 lg:grid-cols-5">
+        <RevenueOverview />
+        <AiNeedsAttention />
+      </div>
 
-      <SectionHeader title="Overview" />
-      <DashboardGrid>
-        <QuickActions />
-        <div className="md:col-span-2">
-          <ActivityCard />
+      <MiniKpiCards />
+
+      <div className="grid gap-4 lg:grid-cols-5">
+        <RecentActivity />
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <UpcomingDeadlines />
+          <CmdKTip />
         </div>
-      </DashboardGrid>
-
-      <SectionHeader title="AI Insights" />
-      <AiInsightsCard />
+      </div>
     </PageContainer>
   )
 }
