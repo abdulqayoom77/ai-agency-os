@@ -55,7 +55,7 @@ function UserMenu() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate font-medium">{user?.name ?? "User"}</span>
+            <span className="truncate font-medium">{user?.name ?? "User"}</span><br />
             <span className="truncate text-[11px] text-muted-foreground/50">
               {user?.email ?? ""}
             </span>

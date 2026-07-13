@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react"
 import Link from "next/link"
-import { SearchIcon, UsersIcon, PlusIcon, MoreHorizontalIcon, MailIcon, PhoneIcon, BuildingIcon, ArrowRightIcon } from "lucide-react"
+import { SearchIcon, UsersIcon, PlusIcon, MailIcon, PhoneIcon, BuildingIcon, ArrowRightIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {

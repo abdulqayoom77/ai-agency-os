@@ -3,7 +3,6 @@
 import { motion } from "framer-motion"
 import {
   SparklesIcon,
-  AlertCircleIcon,
   UsersIcon,
   DollarSignIcon,
   CalendarIcon,
