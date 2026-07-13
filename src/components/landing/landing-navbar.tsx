@@ -57,8 +57,8 @@ function ScrollProgress() {
   return (
     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent">
       <div
-        className="h-full bg-gradient-to-r from-primary via-primary/80 to-[#7c3aed] will-change-[width]"
-        style={{ width: `${progress}%`, transition: "width 50ms linear" }}
+        className="h-full origin-left bg-gradient-to-r from-primary via-primary/80 to-[#7c3aed] will-change-transform"
+        style={{ transform: `scaleX(${progress / 100})`, transition: "transform 100ms ease-out" }}
       />
     </div>
   )

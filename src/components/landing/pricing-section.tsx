@@ -93,8 +93,14 @@ function PricingSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="pt-4"
+              className={`relative ${plan.featured ? "pt-8" : ""}`}
             >
+              {plan.featured && (
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-lg shadow-primary/25">
+                  <SparklesIcon className="size-3" />
+                  Most Popular
+                </div>
+              )}
               <Card
                 variant={plan.variant}
                 className={`relative flex flex-col p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl ${
@@ -103,12 +109,6 @@ function PricingSection() {
                     : ""
                 }`}
               >
-                {plan.featured && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-lg shadow-primary/25">
-                    <SparklesIcon className="size-3" />
-                    Most Popular
-                  </div>
-                )}
                 <div className="mb-4">
                   <h3 className="text-lg font-semibold text-foreground">
                     {plan.name}
