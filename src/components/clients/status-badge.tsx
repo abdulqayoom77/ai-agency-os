@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge"
 import { CLIENT_STATUS_CONFIG } from "@/lib/validations/client"
 import type { ClientStatus } from "@/lib/validations/client"
 

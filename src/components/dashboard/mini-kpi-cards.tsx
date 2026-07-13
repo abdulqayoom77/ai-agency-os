@@ -9,7 +9,6 @@ import {
   ArrowUpIcon,
 } from "lucide-react"
 import { pageItemVariants } from "@/lib/animations"
-import { cn } from "@/lib/utils"
 
 const kpis = [
   {
