@@ -14,6 +14,7 @@ import {
   MenuIcon,
   SparklesIcon,
   ArrowRightIcon,
+  UsersIcon,
   CheckSquareIcon,
   ZapIcon,
   CreditCardIcon,
