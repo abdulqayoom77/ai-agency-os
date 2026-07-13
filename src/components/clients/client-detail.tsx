@@ -11,7 +11,6 @@ import {
   PhoneIcon,
   BuildingIcon,
   CalendarIcon,
-  ClockIcon,
   CopyIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -127,9 +126,9 @@ function ClientDetail({ client }: { client: ClientData }) {
       </div>
 
       {/* Content grid */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Contact information */}
-        <Card>
+        <Card className="sm:col-span-2">
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
           </CardHeader>
@@ -236,18 +235,26 @@ function ClientDetail({ client }: { client: ClientData }) {
             )}
           </CardContent>
         </Card>
-      </div>
 
-      {/* Metadata */}
-      <div className="flex items-center gap-6 text-xs text-muted-foreground/50">
-        <div className="flex items-center gap-1.5">
-          <CalendarIcon className="size-3.5" />
-          Created {createdDate}
-        </div>
-        <div className="flex items-center gap-1.5">
-          <ClockIcon className="size-3.5" />
-          ID: {client.id.slice(0, 8)}...
-        </div>
+        {/* Metadata */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarIcon className="size-4 text-muted-foreground/60" />
+              Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-xs text-muted-foreground/50">Created</p>
+              <p className="mt-0.5 text-sm text-foreground">{createdDate}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground/50">Client ID</p>
+              <p className="mt-0.5 text-sm font-mono text-foreground">{client.id.slice(0, 8)}</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Edit dialog */}

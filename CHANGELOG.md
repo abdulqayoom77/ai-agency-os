@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.6.0 — Projects
+
+### Added
+- Project model with status enum (ACTIVE, COMPLETED, ON_HOLD, CANCELLED)
+- Projects relation on Client model
+- Server actions: getProjects, getProject, createProject, updateProject, deleteProject
+- Project list page at /projects with card-based layout (active cards + compact list rows)
+- ProjectCard component with accent bar, client info, meta row
+- ProjectRow component for non-active projects with status badge
+- Project detail page at /projects/[projectId]
+- Project form (create/edit) with Dialog
+- Navigation entry for Projects (no longer comingSoon)
+- Toast notifications for project actions
+
+### Changed
+- Client model now has projects relation
+- Client and Project detail pages: grids now use `lg:grid-cols-4` for better large-screen layout
+- Client detail metadata moved from standalone text into Activity card
+
+### Fixed
+- `?` fallback avatar replaced with FolderKanbanIcon in project detail and row components
+- Client/status not persisting on create/edit due to controlled Select not populating FormData — added hidden inputs
+
 ## v0.5.0 - UI/UX Redesign
 
 ### Added

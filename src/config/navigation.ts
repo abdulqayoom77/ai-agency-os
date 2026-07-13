@@ -26,7 +26,6 @@ export const mainNavigation: NavigationItem[] = [
     label: "Projects",
     href: "/projects",
     icon: FolderKanbanIcon,
-    comingSoon: true,
   },
   {
     label: "Tasks",
