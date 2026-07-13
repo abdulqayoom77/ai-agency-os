@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth/auth";
+import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema } from "@/lib/validations/task";
 
@@ -15,24 +15,6 @@ export type TaskActionError = {
 };
 
 export type TaskActionResult = TaskActionSuccess | TaskActionError;
-
-async function getAuthenticatedUserId(): Promise<string> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    throw new Error("Unauthorized");
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true },
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
-
-  return session.user.id;
-}
 
 export async function getTasks(): Promise<TaskActionResult> {
   try {

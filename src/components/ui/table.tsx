@@ -67,7 +67,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 py-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 [&:has([role=checkbox])]:pr-0",
+        "h-11 px-4 py-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -98,7 +98,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-xs text-muted-foreground/60", className)}
+      className={cn("mt-4 text-xs text-muted-foreground/70", className)}
       {...props}
     />
   )

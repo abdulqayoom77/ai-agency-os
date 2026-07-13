@@ -5,18 +5,26 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { DashboardSidebar } from "@/components/layout/sidebar"
 import { TopNavigation } from "@/components/layout/top-navigation"
 
-function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardLayout({
+  children,
+  projects,
+  clients,
+}: {
+  children: React.ReactNode
+  projects: { id: string; name: string }[]
+  clients: { id: string; name: string }[]
+}) {
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <DashboardSidebar />
+        <DashboardSidebar projects={projects} clients={clients} />
         <SidebarInset>
           <TopNavigation />
-          <main className="flex-1 overflow-auto bg-background">
-            <div className="mx-auto w-full max-w-[1400px] px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10">
-              {children}
-            </div>
-          </main>
+            <main className="flex-1 overflow-auto bg-background bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/[0.03] via-transparent to-transparent">
+              <div className="mx-auto w-full max-w-[1200px] 2xl:max-w-[1400px] px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:py-6">
+                {children}
+              </div>
+            </main>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

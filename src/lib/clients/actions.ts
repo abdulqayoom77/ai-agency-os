@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth/auth";
+import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createClientSchema, updateClientSchema } from "@/lib/validations/client";
 
@@ -15,24 +15,6 @@ export type ClientActionError = {
 };
 
 export type ClientActionResult = ClientActionSuccess | ClientActionError;
-
-async function getAuthenticatedUserId(): Promise<string> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    throw new Error("Unauthorized");
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true },
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
-
-  return session.user.id;
-}
 
 export async function getClients(): Promise<ClientActionResult> {
   try {
@@ -98,6 +80,15 @@ export async function createClient(
 
     const data = parsed.data;
 
+    if (data.email) {
+      const existing = await prisma.client.findFirst({
+        where: { userId, email: data.email, deletedAt: null },
+      });
+      if (existing) {
+        return { success: false, error: "A client with this email already exists" };
+      }
+    }
+
     const client = await prisma.client.create({
       data: {
         name: data.name,
@@ -147,6 +138,15 @@ export async function updateClient(
     }
 
     const data = parsed.data;
+
+    if (data.email && data.email !== existing.email) {
+      const duplicate = await prisma.client.findFirst({
+        where: { userId, email: data.email, deletedAt: null, id: { not: id } },
+      });
+      if (duplicate) {
+        return { success: false, error: "A client with this email already exists" };
+      }
+    }
 
     const client = await prisma.client.update({
       where: { id },
