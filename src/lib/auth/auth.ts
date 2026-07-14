@@ -23,6 +23,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.image = user.image ?? token.image;
         const adapterUser = user as typeof user & { emailVerified?: Date | null };
         token.emailVerified = adapterUser.emailVerified ?? null;
+      } else if (token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: String(token.id) },
+          select: { name: true, email: true, image: true, emailVerified: true },
+        });
+        if (dbUser) {
+          token.name = dbUser.name ?? token.name;
+          token.email = dbUser.email ?? token.email;
+          token.image = dbUser.image ?? token.image;
+          token.emailVerified = dbUser.emailVerified ?? token.emailVerified;
+        }
       }
       return token;
     },
