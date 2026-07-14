@@ -154,7 +154,7 @@ function ClientList({ clients }: { clients: ClientData[] }) {
           className="border-dashed"
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border/50 bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-border/50 bg-card shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/8">
           <Table>
             <TableCaption className="sr-only">Client list</TableCaption>
             <TableHeader>

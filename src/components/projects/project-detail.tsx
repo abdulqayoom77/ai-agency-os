@@ -11,6 +11,7 @@ import {
   UserIcon,
   FileTextIcon,
   ChevronRightIcon,
+  StickyNoteIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -24,6 +25,7 @@ import { ClientAvatar } from "@/components/clients/client-avatar"
 import { ProjectStatusBadge } from "@/components/projects/project-status-badge"
 import { ProjectForm } from "@/components/projects/project-form"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { NoteList } from "@/components/notes/note-list"
 import { deleteProject } from "@/lib/projects/actions"
 import type { ProjectData } from "@/lib/validations/project"
 
@@ -182,7 +184,18 @@ function ProjectDetail({
         </Card>
       </div>
 
-
+      {/* Notes Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <StickyNoteIcon className="size-4 text-muted-foreground/80" />
+            Notes
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <NoteList projectId={project.id} />
+        </CardContent>
+      </Card>
 
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>

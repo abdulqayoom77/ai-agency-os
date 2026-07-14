@@ -1,5 +1,199 @@
 # Changelog
 
+## v0.15.0 — Files + Cloudinary Storage
+
+### Added
+- Cloudinary integration for all file uploads (server-side, API secret never exposed to client)
+- `/files` page with responsive grid (1-4 columns), search, and type filters (All / Images / Documents)
+- `File` Prisma model with url, publicId, type, mimeType, size, folder, soft delete
+- File upload zone with drag-and-drop, 10MB limit
+- File cards with image previews, document icons, hover actions (open, delete)
+- File preview slide-over with full-size image view and document download
+- Type filter chips (All, Images, Documents) with counts
+- Shared Cloudinary upload/delete utility (`src/lib/upload/cloudinary.ts`)
+- KB attachments now upload to Cloudinary (replaced base64 storage)
+- User avatars now upload to Cloudinary (replaced base64 storage)
+- Old Cloudinary avatars auto-deleted on replacement
+- Files navigation link with FolderOpenIcon and shortcut G F
+
+### Changed
+- Knowledge Base attachment type now includes `publicId` for Cloudinary deletion
+- Avatar upload no longer uses canvas resize — Cloudinary handles transformations
+
+---
+
+## v0.14.0 — Knowledge Base
+
+### Added
+- Knowledge Base page at `/knowledge-base` with responsive grid layout (1/2/3 columns)
+- `KnowledgeBase` Prisma model with title, content (markdown), category, tags, attachments (JSON), isPinned, soft delete
+- `ProjectKnowledgeBase` junction table for many-to-many project linking
+- 9 server actions: getItems, getItem, createItem, updateItem, deleteItem, togglePin, getCategories, linkToProject, unlinkFromProject
+- Zod validation schemas with category enum and attachment limits
+- Category filter chips with color-coded categories: Brand Guidelines (blue), API Documentation (green), Style Guide (purple), Client Reference (amber), Process (rose), General (gray)
+- Tag input with autocomplete, keyboard support, and duplicate prevention
+- Image attachment upload with drag-and-drop, preview thumbnails, 5MB limit, max 10 images
+- Slide-over panel for reading full articles with markdown rendering and image gallery
+- Pin/unpin articles with dedicated pinned section
+- Search across title, content, and tags (debounced 300ms)
+- Empty state and no-results state with clear filters button
+- Loading skeleton grid
+- Knowledge Base navigation link with BookOpenIcon
+
+### Changed
+- Proxy updated to protect `/knowledge-base` route
+- Navigation updated with Knowledge Base entry
+
+### Security
+- All actions rate-limited via withRateLimit wrapper
+- Owner-only access via getAuthenticatedUserId
+
+## v0.13.0 — Rate Limiting
+
+### Added
+- Database-backed rate limiting via `RateLimit` Prisma model with composite unique index `(key, windowStart)`
+- Auth endpoint rate limits: login (5/15min/IP), register (3/1hr/IP), forgot-password (3/15min/IP), reset-password (5/15min/IP), verify-email-resend (3/15min/IP)
+- Server action rate limits: create (30/min/user), update (60/min/user), delete (10/min/user)
+- `checkRateLimit()` core function with atomic DB increments and expiry-based windows
+- `withRateLimit()` wrapper for server actions — checks auth, applies limits, returns 429 on breach
+- `getClientIp()` with X-Forwarded-For support for proxied deployments
+- `cleanupExpiredRateLimits()` for automatic cleanup (every 5 minutes)
+- Proxy-level rate limiting for all auth POST endpoints
+- `RateLimit` table + Prisma migration `20260714101755_add_rate_limit`
+
+### Changed
+- All server actions (clients, projects, tasks, notes, user-profile) wrapped with `withRateLimit()`
+- Auth actions (register, requestPasswordReset, resetPassword, verifyEmail, resendVerificationEmail) rate-limited via proxy
+
+### Security
+- Brute-force protection on login (5 attempts/15min)
+- Registration abuse prevention (3 attempts/hour)
+- Password reset abuse prevention (3 attempts/15min)
+- Server action abuse prevention (30 creates, 60 updates, 10 deletes per minute)
+
+## v0.12.0 — User Profile
+
+### Added
+- Settings page at `/settings` with three sections: Profile, Change Password, Danger Zone
+- Profile form — edit name, email, avatar with change detection (dirty state)
+- Avatar upload component with canvas-based resize to 256×256, 2MB limit, JPEG/PNG/WebP
+- Password form — current password + new password + confirm, show/hide toggles, client-side validation
+- Delete account form — password confirmation + ConfirmDialog, cascading soft-delete via `$transaction`
+- `getUserProfile` server action returning profile data with serialized dates
+- `updateUserProfile` server action — email change triggers re-verification
+- `changePassword` server action — bcrypt verify + hash + update
+- `deleteAccount` server action — bcrypt verify + cascade soft-delete (notes, tasks, projects, clients, user)
+- `User.deletedAt` field + Prisma migration `20260714094824_add_user_deleted_at`
+- Zod schemas: `updateProfileSchema`, `changePasswordSchema` (with refine), `deleteAccountSchema`
+
+### Changed
+- UserMenu now includes Settings link navigating to `/settings`
+- `UserMenu` renders Settings icon in trigger and as first dropdown item
+
+### Fixed
+- Settings icon in UserMenu now links to a working page
+
+## v0.11.0 — Notes Feature
+
+### Added
+- Note model with title, content (markdown), isPinned, template, soft delete, and project/user relations
+- Note server actions: getNotes, getNote, createNote, updateNote, deleteNote, togglePin
+- Note validation schemas with Zod — template field validated against known keys (blank, meeting, brainstorm, retrospective, research)
+- Shared `NoteData` type exported from server actions for consistent client-side types
+- Note list component with debounced search (300ms), template filter chips with `aria-pressed`, pinned section
+- Note card component with template-colored left border, pin indicator, snippet preview, view/edit/delete actions
+- Note form component with template selector, markdown preview/edit toggle, character count (X / 50,000)
+- Quick note form for sidebar — project selector + title + template + markdown content
+- Shared `MarkdownPreview` component using react-markdown + remark-gfm with full GFM support (tables, strikethrough, task lists)
+- 5 note templates: Blank, Meeting Notes, Brainstorm, Retrospective, Research
+- Template-based colored left borders: Meeting (blue), Ideas (amber), Retro (emerald), Research (violet), General (gray)
+- "New Note" quick action in sidebar with distinct StickyNoteIcon + PlusIcon indicator
+- Notes section integrated into Project Detail page
+- Keyboard accessibility — Enter/Space on note title and snippet opens view dialog
+- Optimistic pin toggle with rollback on failure + disabled during operation
+- Prisma migration for Note model
+
+### Changed
+- Sidebar divided into labeled sections: Menu, Projects, Quick Actions
+- Quick action buttons now have distinct icons: FolderPlusIcon, UserPlusIcon, ListChecksIcon, StickyNoteIcon
+- `MarkdownPreview` extracted to shared component — eliminates 3x duplication across note-card, note-form, quick-note-form
+- Server action error handling now logs actual error messages (matches clients/projects/tasks pattern)
+- `getNotes` uses `Prisma.NoteWhereInput` instead of `Record<string, unknown>` for type-safe queries
+- Date serialization — `NoteData` uses ISO strings, parsed on client via `new Date()`
+- `getNote` return type annotated as `NoteActionResult<NoteData>` with serialized dates
+
+### Fixed
+- Date serialization type mismatch — server returns strings, types now match
+- Template enum validation — Zod rejects invalid template values
+- Keyboard accessibility on clickable note elements (title, snippet)
+- Missing loading state on pin toggle — now disabled during operation
+- Template filter chips missing `aria-pressed` for assistive technology
+- Unused `markdownComponents` export removed
+
+## v0.10.0 — Forgot Password + Email Verification
+
+### Added
+- Password reset flow: `/forgot-password` → email with token → `/reset-password`
+- Email verification flow: register → email with token → `/verify-email` → verified
+- `/verify-email/pending` page with resend verification + sign-out
+- `PasswordResetToken` and `EmailVerificationToken` Prisma models with 1-hour expiry, single-use tokens
+- Server actions: `requestPasswordReset`, `resetPassword`, `verifyEmail`, `resendVerificationEmail`
+- Auth helpers: `generateToken`, `createPasswordResetToken`, `validatePasswordResetToken`, `createEmailVerificationToken`, `validateEmailVerificationToken`, token invalidation functions
+- Resend email integration with dev console fallback (logs clickable link to server console)
+- Email templates for password reset and email verification
+- Proxy email verification guard — unverified users blocked from protected routes
+- "Forgot password?" link on login page
+- "Sign out" button on verify-email/pending page
+- `emailVerified` in JWT/session callbacks (Edge-compatible, no DB query in proxy)
+- `NEXT_PUBLIC_SITE_URL` env var for email links
+- `RESEND_API_KEY` env var — verification guard activates only when configured
+- `resend` npm dependency
+
+### Changed
+- `authorize` in `auth.config.ts` now returns `emailVerified` from DB user
+- `register` action always sets `emailVerified: null` (no skip), sends verification email
+- `register` action uses `prisma.user.create({ select: { id: true } })` — single query
+- Proxy allows unverified logged-in users to access auth pages (sign out)
+- Proxy passes email param to `/verify-email/pending` redirect URL
+- `sendEmail` lazy-initializes Resend client — no crash when `RESEND_API_KEY` is missing
+
+### Fixed
+- Login loop for unverified users (stuck on `/verify-email/pending` with no way to sign out)
+- `authorize` not returning `emailVerified` — JWT always had null regardless of DB state
+- Resend constructor crashing at module load when API key is undefined
+
+## v0.9.1 — Drag and Drop + Repo Cleanup
+
+### Added
+- @dnd-kit/core and @dnd-kit/sortable dependencies for drag-and-drop
+- Drag-and-drop between kanban columns with optimistic updates
+- DragOverlay with rotated card clone during drag
+- Column drop highlight on hover
+- Keyboard-accessible drag (Arrow keys, Enter/Space)
+- Touch support via PointerSensor with distance activation constraint
+- Toast notification on failed status update with revert
+- `getProjectOptions()` server action for project dropdowns
+- `getClientOptions()` server action for client dropdowns
+- `"use server"` directive added to `lib/dashboard/actions.ts`
+- ARIA landmarks on kanban board container
+- Retroactive feature spec at `context/features/drag-and-drop/drag-and-drop.md`
+
+### Changed
+- KanbanColumn uses useDroppable and SortableContext
+- KanbanCard uses useSortable with transform/transition
+- KanbanBoard manages DndContext, sensors, and drag state
+- Server action return types now use generics (`ClientActionResult<T>`, `ProjectActionResult<T>`, `TaskActionResult<T>`) — eliminates all `as never` casts
+- `tasks-page.tsx` and `projects-page.tsx` now use server actions instead of direct Prisma queries
+- Detail pages (`tasks/[taskId]`, `projects/[projectId]`, `clients/[clientId]`) now use server actions instead of direct Prisma queries
+- Marketing layout uses `siteConfig.url` instead of hardcoded URL
+- `siteConfig.url` reads from `NEXT_PUBLIC_SITE_URL` env variable with localhost fallback
+- Status labels in `task-status-dot.tsx` and `kanban-column.tsx` now use `TASK_STATUS_CONFIG` as single source of truth
+
+### Fixed
+- Architecture: removed direct Prisma imports from 4 components (tasks-page, projects-page, tasks detail, projects detail)
+- Type safety: replaced `data: unknown` in all server action return types with proper generic types
+- URL inconsistency: marketing layout now uses `siteConfig.url` instead of hardcoded `https://aiagencyos.com`
+
 ## v0.9.0 — Landing Page
 
 ### Added

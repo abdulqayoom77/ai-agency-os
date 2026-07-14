@@ -164,7 +164,7 @@ function ProjectList({
               <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60">
                 Other
               </h3>
-              <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/8">
                 {otherProjects.map((project) => (
                   <ProjectRow key={project.id} project={project} />
                 ))}

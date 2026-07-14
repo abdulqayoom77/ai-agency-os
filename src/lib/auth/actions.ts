@@ -1,7 +1,22 @@
 "use server";
 
 import { signIn } from "@/lib/auth/auth";
-import { registerSchema } from "@/lib/validations/auth";
+import { prisma } from "@/lib/db/prisma";
+import {
+  registerSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "@/lib/validations/auth";
+import {
+  createPasswordResetToken,
+  validatePasswordResetToken,
+  invalidatePasswordResetTokens,
+  createEmailVerificationToken,
+  validateEmailVerificationToken,
+  invalidateEmailVerificationTokens,
+} from "@/lib/auth/helpers";
+import { sendEmail } from "@/lib/email/client";
+import { passwordResetEmail, emailVerificationEmail } from "@/lib/email/templates";
 
 export type AuthState = {
   error: string | null;
@@ -23,8 +38,6 @@ export async function register(
   }
 
   const { name, email, password } = parsed.data;
-
-  const { prisma } = await import("@/lib/db/prisma");
   const bcrypt = await import("bcryptjs");
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -33,13 +46,127 @@ export async function register(
   }
 
   const hashed = await bcrypt.hash(password, 12);
-  await prisma.user.create({
-    data: { name, email, password: hashed },
+
+  const user = await prisma.user.create({
+    data: {
+      name,
+      email,
+      password: hashed,
+    },
+    select: { id: true },
   });
+
+  const token = await createEmailVerificationToken(user.id);
+  const emailContent = emailVerificationEmail(token);
+  await sendEmail({ to: email, ...emailContent });
 
   return { error: null, success: true };
 }
 
 export async function signInWithGitHub() {
   await signIn("github", { redirectTo: "/dashboard" });
+}
+
+export async function requestPasswordReset(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const parsed = forgotPasswordSchema.safeParse({
+    email: formData.get("email"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message, success: false };
+  }
+
+  const { email } = parsed.data;
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (user) {
+    const token = await createPasswordResetToken(user.id);
+    const emailContent = passwordResetEmail(token);
+    await sendEmail({ to: email, ...emailContent });
+  }
+
+  return { error: null, success: true };
+}
+
+export async function resetPassword(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const parsed = resetPasswordSchema.safeParse({
+    token: formData.get("token"),
+    password: formData.get("password"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message, success: false };
+  }
+
+  const { token, password } = parsed.data;
+  const result = await validatePasswordResetToken(token);
+
+  if (!result) {
+    return { error: "Invalid or expired reset link.", success: false };
+  }
+
+  const bcrypt = await import("bcryptjs");
+  const hashed = await bcrypt.hash(password, 12);
+
+  await prisma.user.update({
+    where: { id: result.userId },
+    data: { password: hashed },
+  });
+  await invalidatePasswordResetTokens(result.userId);
+
+  return { error: null, success: true };
+}
+
+export async function verifyEmail(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const token = formData.get("token") as string;
+
+  if (!token) {
+    return { error: "Token is required.", success: false };
+  }
+
+  const result = await validateEmailVerificationToken(token);
+
+  if (!result) {
+    return { error: "Invalid or expired verification link.", success: false };
+  }
+
+  await prisma.user.update({
+    where: { id: result.userId },
+    data: { emailVerified: new Date() },
+  });
+  await invalidateEmailVerificationTokens(result.userId);
+
+  return { error: null, success: true };
+}
+
+export async function resendVerificationEmail(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = formData.get("email") as string;
+
+  if (!email) {
+    return { error: "Email is required.", success: false };
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (!user || user.emailVerified) {
+    return { error: null, success: true };
+  }
+
+  const token = await createEmailVerificationToken(user.id);
+  const emailContent = emailVerificationEmail(token);
+  await sendEmail({ to: email, ...emailContent });
+
+  return { error: null, success: true };
 }

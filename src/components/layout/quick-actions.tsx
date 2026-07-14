@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PlusIcon } from "lucide-react"
+import { FolderPlusIcon, UserPlusIcon, ListChecksIcon, StickyNoteIcon, PlusIcon } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -11,11 +11,13 @@ import {
 import { ProjectForm } from "@/components/projects/project-form"
 import { ClientForm } from "@/components/clients/client-form"
 import { TaskForm } from "@/components/tasks/task-form"
+import { QuickNoteForm } from "@/components/notes/quick-note-form"
 
 const actions = [
-  { label: "New Project", key: "project" as const },
-  { label: "New Client", key: "client" as const },
-  { label: "New Task", key: "task" as const },
+  { label: "New Project", key: "project" as const, icon: FolderPlusIcon },
+  { label: "New Client", key: "client" as const, icon: UserPlusIcon },
+  { label: "New Task", key: "task" as const, icon: ListChecksIcon },
+  { label: "New Note", key: "note" as const, icon: StickyNoteIcon },
 ] as const
 
 type ActionKey = (typeof actions)[number]["key"]
@@ -37,8 +39,9 @@ function QuickActions({
           onClick={() => setOpen(action.key)}
           className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground/70 transition-colors duration-150 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
         >
-          <PlusIcon className="size-3 shrink-0" />
+          <action.icon className="size-3 shrink-0" />
           <span>{action.label}</span>
+          <PlusIcon className="ml-auto size-3 shrink-0 opacity-50" />
         </button>
       ))}
 
@@ -75,6 +78,18 @@ function QuickActions({
             <DialogTitle>New Task</DialogTitle>
           </DialogHeader>
           <TaskForm projects={projects} onClose={() => setOpen(null)} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={open === "note"}
+        onOpenChange={(v) => setOpen(v ? "note" : null)}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>New Note</DialogTitle>
+          </DialogHeader>
+          <QuickNoteForm projects={projects} onClose={() => setOpen(null)} />
         </DialogContent>
       </Dialog>
     </div>

@@ -32,7 +32,7 @@ function UpcomingDeadlines({ deadlines }: { deadlines: Deadline[] }) {
   return (
     <motion.div
       variants={pageItemVariants}
-      className="flex flex-col rounded-xl bg-card border border-border/80 p-5 lg:col-span-2"
+      className="flex flex-col rounded-xl bg-card border border-border/80 shadow-sm shadow-black/20 p-5 dark:shadow-black/40 dark:ring-1 dark:ring-white/8 lg:col-span-2"
     >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold tracking-tight">Upcoming Deadlines</h3>

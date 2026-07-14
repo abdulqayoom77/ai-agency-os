@@ -1,3 +1,5 @@
+"use server";
+
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 

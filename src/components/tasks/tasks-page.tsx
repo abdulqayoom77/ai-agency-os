@@ -1,24 +1,21 @@
 import { getTasks } from "@/lib/tasks/actions"
-import { prisma } from "@/lib/db/prisma"
-import { auth } from "@/lib/auth/auth"
+import { getProjectOptions } from "@/lib/projects/actions"
 import { KanbanBoard } from "@/components/tasks/kanban-board"
 import { Alert } from "@/components/shared/alert"
 
 async function TasksPage() {
-  const result = await getTasks()
+  const [tasksResult, projectsResult] = await Promise.all([
+    getTasks(),
+    getProjectOptions(),
+  ])
 
-  if (!result.success) {
-    return <Alert variant="error">{result.error}</Alert>
+  if (!tasksResult.success) {
+    return <Alert variant="error">{tasksResult.error}</Alert>
   }
 
-  const session = await auth()
-  const projects = await prisma.project.findMany({
-    where: { userId: session?.user?.id ?? "", deletedAt: null },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  })
+  const projects = projectsResult.success ? projectsResult.data : []
 
-  return <KanbanBoard tasks={result.data as never[]} projects={projects} />
+  return <KanbanBoard tasks={tasksResult.data} projects={projects} />
 }
 
 export { TasksPage }
