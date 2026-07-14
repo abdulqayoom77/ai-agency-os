@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.12.0 — User Profile
+
+### Added
+- Settings page at `/settings` with three sections: Profile, Change Password, Danger Zone
+- Profile form — edit name, email, avatar with change detection (dirty state)
+- Avatar upload component with canvas-based resize to 256×256, 2MB limit, JPEG/PNG/WebP
+- Password form — current password + new password + confirm, show/hide toggles, client-side validation
+- Delete account form — password confirmation + ConfirmDialog, cascading soft-delete via `$transaction`
+- `getUserProfile` server action returning profile data with serialized dates
+- `updateUserProfile` server action — email change triggers re-verification
+- `changePassword` server action — bcrypt verify + hash + update
+- `deleteAccount` server action — bcrypt verify + cascade soft-delete (notes, tasks, projects, clients, user)
+- `User.deletedAt` field + Prisma migration `20260714094824_add_user_deleted_at`
+- Zod schemas: `updateProfileSchema`, `changePasswordSchema` (with refine), `deleteAccountSchema`
+
+### Changed
+- UserMenu now includes Settings link navigating to `/settings`
+- `UserMenu` renders Settings icon in trigger and as first dropdown item
+
+### Fixed
+- Settings icon in UserMenu now links to a working page
+
 ## v0.11.0 — Notes Feature
 
 ### Added
