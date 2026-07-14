@@ -1,4 +1,4 @@
-Feature: knowledge-base
+Feature: files
 Phase: Complete
 Status: Approved
-Spec: context/features/knowledge-base/knowledge-base.md
+Spec: context/features/files/files.md

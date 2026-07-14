@@ -29,9 +29,11 @@ function KnowledgeBaseSlideOver({
 
   useEffect(() => {
     if (open) {
-      requestAnimationFrame(() => setMounted(true))
+      const id = requestAnimationFrame(() => setMounted(true))
+      return () => cancelAnimationFrame(id)
     } else {
-      setMounted(false)
+      const timer = setTimeout(() => setMounted(false), 0)
+      return () => clearTimeout(timer)
     }
   }, [open])
 

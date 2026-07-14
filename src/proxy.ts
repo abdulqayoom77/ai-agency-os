@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth/auth";
+import { prisma } from "@/lib/db/prisma";
 import { NextResponse } from "next/server";
 import { checkRateLimit, getAuthLimit, getClientIp, cleanupExpiredRateLimits } from "@/lib/rate-limit";
 
@@ -99,9 +100,25 @@ export const proxy = auth(async (req) => {
     pathname.startsWith("/verify-email");
 
   if (isAuthPage) {
-    const isVerified = !!req.auth?.user?.emailVerified;
-    if (isLoggedIn && isVerified && !pathname.startsWith("/verify-email")) {
-      return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+    if (isLoggedIn && !pathname.startsWith("/verify-email")) {
+      // Check email verification from DB (not in JWT to keep cookie small)
+      let isVerified = false;
+      if (emailVerificationEnabled && req.auth?.user?.id) {
+        try {
+          const user = await prisma.user.findUnique({
+            where: { id: req.auth.user.id },
+            select: { emailVerified: true },
+          });
+          isVerified = !!user?.emailVerified;
+        } catch {
+          isVerified = false;
+        }
+      } else {
+        isVerified = true;
+      }
+      if (isVerified) {
+        return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+      }
     }
     return NextResponse.next();
   }
@@ -112,6 +129,7 @@ export const proxy = auth(async (req) => {
     pathname.startsWith("/clients") ||
     pathname.startsWith("/projects") ||
     pathname.startsWith("/tasks") ||
+    pathname.startsWith("/files") ||
     pathname.startsWith("/knowledge-base");
 
   if (isProtected && !isLoggedIn) {
@@ -120,11 +138,21 @@ export const proxy = auth(async (req) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  if (emailVerificationEnabled && isProtected && isLoggedIn && !req.auth?.user?.emailVerified) {
-    const email = req.auth?.user?.email ?? "";
-    return NextResponse.redirect(
-      new URL(`/verify-email/pending?email=${encodeURIComponent(email)}`, req.nextUrl.origin),
-    );
+  if (emailVerificationEnabled && isProtected && isLoggedIn && req.auth?.user?.id) {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: req.auth.user.id },
+        select: { emailVerified: true },
+      });
+      if (!user?.emailVerified) {
+        const email = req.auth?.user?.email ?? "";
+        return NextResponse.redirect(
+          new URL(`/verify-email/pending?email=${encodeURIComponent(email)}`, req.nextUrl.origin),
+        );
+      }
+    } catch {
+      // If DB fails, allow through (don't block on infra issues)
+    }
   }
 
   return NextResponse.next();

@@ -3,14 +3,16 @@
 import { useRef, useState } from "react"
 import { UploadIcon, XIcon, Loader2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { uploadKBAttachment } from "@/lib/knowledge-base/actions"
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024
+const MAX_FILE_SIZE = 10 * 1024 * 1024
 const MAX_IMAGES = 10
 
 type Attachment = {
   url: string
   name: string
   size: number
+  publicId?: string
 }
 
 function AttachmentUpload({
@@ -39,12 +41,18 @@ function AttachmentUpload({
       if (!file.type.startsWith("image/")) continue
 
       try {
-        const dataUrl = await readFileAsDataUrl(file)
-        newAttachments.push({
-          url: dataUrl,
-          name: file.name,
-          size: file.size,
-        })
+        const formData = new FormData()
+        formData.append("file", file)
+
+        const result = await uploadKBAttachment(formData)
+        if (result.success) {
+          newAttachments.push({
+            url: result.data.url,
+            name: result.data.name,
+            size: result.data.size,
+            publicId: result.data.publicId,
+          })
+        }
       } catch {
         // skip failed files
       }
@@ -112,24 +120,15 @@ function AttachmentUpload({
             ) : (
               <UploadIcon className="mr-1 size-3" />
             )}
-            {isProcessing ? "Processing..." : "Add images"}
+            {isProcessing ? "Uploading..." : "Add images"}
           </Button>
           <span className="text-[10px] text-muted-foreground/50">
-            {attachments.length}/{MAX_IMAGES} images. Max 5MB each.
+            {attachments.length}/{MAX_IMAGES} images. Max 10MB each.
           </span>
         </div>
       )}
     </div>
   )
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(new Error("Failed to read file"))
-    reader.readAsDataURL(file)
-  })
 }
 
 export { AttachmentUpload }

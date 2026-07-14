@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.15.0 — Files + Cloudinary Storage
+
+### Added
+- Cloudinary integration for all file uploads (server-side, API secret never exposed to client)
+- `/files` page with responsive grid (1-4 columns), search, and type filters (All / Images / Documents)
+- `File` Prisma model with url, publicId, type, mimeType, size, folder, soft delete
+- File upload zone with drag-and-drop, 10MB limit
+- File cards with image previews, document icons, hover actions (open, delete)
+- File preview slide-over with full-size image view and document download
+- Type filter chips (All, Images, Documents) with counts
+- Shared Cloudinary upload/delete utility (`src/lib/upload/cloudinary.ts`)
+- KB attachments now upload to Cloudinary (replaced base64 storage)
+- User avatars now upload to Cloudinary (replaced base64 storage)
+- Old Cloudinary avatars auto-deleted on replacement
+- Files navigation link with FolderOpenIcon and shortcut G F
+
+### Changed
+- Knowledge Base attachment type now includes `publicId` for Cloudinary deletion
+- Avatar upload no longer uses canvas resize — Cloudinary handles transformations
+
+---
+
 ## v0.14.0 — Knowledge Base
 
 ### Added

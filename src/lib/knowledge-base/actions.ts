@@ -330,3 +330,47 @@ export async function unlinkFromProject(
     return { id: link.id }
   }) as Promise<KnowledgeBaseActionResult<{ id: string }>>
 }
+
+export async function uploadKBAttachment(
+  formData: FormData
+): Promise<KnowledgeBaseActionResult<{ url: string; name: string; size: number; publicId: string }>> {
+  try {
+    const userId = await getAuthenticatedUserId()
+
+    const file = formData.get("file") as File | null
+    if (!file) {
+      return { success: false, error: "No file provided" }
+    }
+
+    if (!file.type.startsWith("image/")) {
+      return { success: false, error: "Only images are allowed" }
+    }
+
+    const maxSize = 10 * 1024 * 1024
+    if (file.size > maxSize) {
+      return { success: false, error: "File must be less than 10MB" }
+    }
+
+    const { uploadToCloudinary } = await import("@/lib/upload/cloudinary")
+
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const timestamp = Date.now()
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
+    const filename = `kb_${userId}_${safeName.replace(/\.[^.]+$/, "")}_${timestamp}`
+
+    const result = await uploadToCloudinary(buffer, "knowledge-base", filename, file.type)
+
+    return {
+      success: true,
+      data: {
+        url: result.url,
+        name: file.name,
+        size: file.size,
+        publicId: result.publicId,
+      },
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to upload attachment"
+    return { success: false, error: message }
+  }
+}

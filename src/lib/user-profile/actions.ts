@@ -118,6 +118,57 @@ export async function updateUserProfile(
   }) as Promise<ProfileActionResult<{ emailChanged: boolean }>>;
 }
 
+export async function uploadAvatar(
+  formData: FormData
+): Promise<ProfileActionResult<{ url: string; publicId: string }>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const file = formData.get("file") as File | null;
+    if (!file) {
+      return { success: false, error: "No file provided" };
+    }
+
+    if (!file.type.startsWith("image/")) {
+      return { success: false, error: "Only images are allowed" };
+    }
+
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      return { success: false, error: "Image must be less than 2MB" };
+    }
+
+    const { uploadToCloudinary, deleteFromCloudinary } = await import("@/lib/upload/cloudinary");
+
+    const existingUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { image: true },
+    });
+
+    if (existingUser?.image && existingUser.image.includes("cloudinary.com")) {
+      const oldPublicId = existingUser.image.split("/upload/")[1]?.replace(/\.[^.]+$/, "");
+      if (oldPublicId) {
+        await deleteFromCloudinary(oldPublicId, "image").catch(() => {});
+      }
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const filename = `avatar_${userId}_${Date.now()}`;
+
+    const result = await uploadToCloudinary(buffer, "avatars", filename, file.type);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { image: result.url },
+    });
+
+    return { success: true, data: { url: result.url, publicId: result.publicId } };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to upload avatar";
+    return { success: false, error: message };
+  }
+}
+
 export async function changePassword(
   input: ChangePasswordInput
 ): Promise<ProfileActionResult<null>> {

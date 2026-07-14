@@ -23,6 +23,7 @@ model User {
   tasks                   Task[]
   notes                   Note[]
   knowledgeBase           KnowledgeBase[]
+  files                   File[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
   createdAt               DateTime                 @default(now())
@@ -243,4 +244,23 @@ model ProjectKnowledgeBase {
 
   @@unique([knowledgeBaseId, projectId])
   @@index([projectId])
+}
+
+model File {
+  id        String    @id @default(cuid())
+  name      String
+  url       String
+  publicId  String
+  type      String
+  mimeType  String
+  size      Int
+  folder    String    @default("general")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
 }

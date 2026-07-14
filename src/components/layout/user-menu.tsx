@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -19,6 +20,15 @@ import { SettingsIcon, LogOutIcon } from "lucide-react"
 function UserMenu() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const [avatarImage, setAvatarImage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (status !== "authenticated") return
+    fetch("/api/user/avatar")
+      .then(r => r.json())
+      .then(data => { if (data.image) setAvatarImage(data.image) })
+      .catch(() => {})
+  }, [status])
 
   if (status === "loading") {
     return (
@@ -51,7 +61,7 @@ function UserMenu() {
           }
         >
           <Avatar className="size-8 ring-2 ring-sidebar-accent">
-            <AvatarImage src={user?.image ?? undefined} alt={user?.name ?? ""} />
+            <AvatarImage src={avatarImage ?? undefined} alt={user?.name ?? ""} />
             <AvatarFallback className="bg-gradient-to-br from-primary to-[#8b5cf6] text-white text-xs font-medium">
               {initials}
             </AvatarFallback>
