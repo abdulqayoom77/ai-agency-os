@@ -25,7 +25,7 @@ function AiNeedsAttention({ alerts }: { alerts: AiAlert[] }) {
   return (
     <motion.div
       variants={pageItemVariants}
-      className="flex flex-col rounded-xl bg-background/80 backdrop-blur-xl ring-1 ring-border/50 p-5 lg:col-span-2"
+      className="flex flex-col rounded-xl bg-background/80 backdrop-blur-xl ring-1 ring-border/50 shadow-sm shadow-black/20 p-5 dark:shadow-black/40 dark:ring-white/8 lg:col-span-2"
     >
       <div className="flex items-center gap-2.5">
         <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-[#8b5cf6] shadow-md shadow-primary/20">

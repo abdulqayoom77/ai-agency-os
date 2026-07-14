@@ -25,7 +25,7 @@ function ProjectCard({ project }: { project: ProjectData }) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-xl bg-surface-elevated shadow-md ring-1 ring-border/50 transition-all duration-200 hover:shadow-lg hover:ring-border"
+      className="group relative flex flex-col overflow-hidden rounded-xl bg-surface-elevated shadow-md shadow-black/25 ring-1 ring-border/50 transition-all duration-200 hover:shadow-lg hover:ring-border dark:shadow-black/50 dark:ring-white/8 dark:hover:ring-white/12"
     >
       <div className={`h-1 w-full bg-gradient-to-r ${getAccentGradient(project.name)}`} />
       <div className="flex flex-1 flex-col p-5">

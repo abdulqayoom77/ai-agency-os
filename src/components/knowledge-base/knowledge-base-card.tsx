@@ -35,7 +35,7 @@ function KnowledgeBaseCard({
 
   return (
     <div
-      className={`group relative rounded-xl border border-border/50 bg-card p-4 border-l-[3px] ${borderColor} hover:ring-1 hover:ring-border/30 transition-all cursor-pointer`}
+      className={`group relative rounded-xl border border-border/50 bg-card p-4 border-l-[3px] ${borderColor} hover:ring-1 hover:ring-border/30 transition-all cursor-pointer shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/[0.06] dark:hover:ring-white/12`}
       onClick={onOpen}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

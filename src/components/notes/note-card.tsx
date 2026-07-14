@@ -165,7 +165,7 @@ function NoteCard({
   return (
     <>
       <div
-        className={`group relative rounded-xl border border-border/50 border-l-[3px] bg-card p-3.5 transition-all duration-200 hover:shadow-md hover:ring-1 hover:ring-border/30 ${style.border}`}
+        className={`group relative rounded-xl border border-border/50 border-l-[3px] bg-card p-3.5 transition-all duration-200 hover:shadow-md hover:ring-1 hover:ring-border/30 shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/[0.06] dark:hover:ring-white/12 ${style.border}`}
       >
         {/* Pin indicator */}
         {optimisticPinned && (

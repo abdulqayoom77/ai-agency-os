@@ -41,7 +41,7 @@ function KanbanColumn({
       <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={`flex flex-col gap-2.5 rounded-xl border p-3 min-h-[calc(100vh-280px)] transition-colors duration-150 ${
+          className={`flex flex-col gap-2.5 rounded-xl border p-3 min-h-[calc(100vh-280px)] transition-colors duration-150 shadow-sm shadow-black/15 dark:shadow-black/35 dark:ring-1 dark:ring-white/6 ${
             tasks.length === 0 ? "border-dashed border-border/40" : "border-border/80"
           } ${isOver ? "bg-primary/5 ring-2 ring-primary/20 border-primary/30" : "bg-card"}`}
         >
