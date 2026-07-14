@@ -1,6 +1,7 @@
 "use client"
 
 import { useSession, signOut } from "next-auth/react"
+import { useRouter } from "next/navigation"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -17,6 +18,7 @@ import { SettingsIcon, LogOutIcon } from "lucide-react"
 
 function UserMenu() {
   const { data: session, status } = useSession()
+  const router = useRouter()
 
   if (status === "loading") {
     return (
@@ -65,6 +67,13 @@ function UserMenu() {
           align="end"
           sideOffset={4}
         >
+          <DropdownMenuItem
+            className="cursor-pointer rounded-lg"
+            onClick={() => router.push("/settings")}
+          >
+            <SettingsIcon />
+            <span>Settings</span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="cursor-pointer rounded-lg text-destructive focus:text-destructive"

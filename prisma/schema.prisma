@@ -15,6 +15,7 @@ model User {
   image                   String?
   password                String?
   role                    String                   @default("user")
+  deletedAt               DateTime?
   accounts                Account[]
   sessions                Session[]
   clients                 Client[]
