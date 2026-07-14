@@ -4,6 +4,7 @@ import {
   UsersIcon,
   FolderKanbanIcon,
   CheckSquareIcon,
+  BookOpenIcon,
 } from "lucide-react"
 
 export const mainNavigation: NavigationItem[] = [
@@ -30,5 +31,11 @@ export const mainNavigation: NavigationItem[] = [
     href: "/tasks",
     icon: CheckSquareIcon,
     shortcut: "G T",
+  },
+  {
+    label: "Knowledge Base",
+    href: "/knowledge-base",
+    icon: BookOpenIcon,
+    shortcut: "G K",
   },
 ]
