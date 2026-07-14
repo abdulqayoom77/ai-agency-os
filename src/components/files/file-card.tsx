@@ -4,7 +4,7 @@ import {
   ImageIcon,
   FileTextIcon,
   Trash2Icon,
-  ExternalLinkIcon,
+  EyeIcon,
 } from "lucide-react"
 import type { FileData } from "@/lib/files/actions"
 
@@ -62,15 +62,16 @@ function FileCard({
       </div>
 
       <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <a
-          href={file.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onPreview()
+          }}
           className="rounded-md bg-background/80 backdrop-blur-sm p-1.5 hover:bg-background transition-colors"
         >
-          <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-        </a>
+          <EyeIcon className="size-3.5 text-muted-foreground" />
+        </button>
         <button
           type="button"
           onClick={(e) => {
