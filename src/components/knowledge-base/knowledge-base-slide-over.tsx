@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { XIcon, PinIcon, ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MarkdownPreview } from "@/components/notes/markdown-preview"
@@ -24,18 +25,46 @@ function KnowledgeBaseSlideOver({
   open: boolean
   onClose: () => void
 }) {
-  if (!open || !item) return null
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      requestAnimationFrame(() => setMounted(true))
+    } else {
+      setMounted(false)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose()
+    }
+    document.addEventListener("keydown", handleKey)
+    return () => document.removeEventListener("keydown", handleKey)
+  }, [open, onClose])
+
+  if (!item) return null
 
   const color = KNOWLEDGE_BASE_CATEGORY_COLORS[item.category] ?? "gray"
   const bgClass = bgColorMap[color] ?? "bg-gray-500/10 text-gray-600"
 
   return (
-    <>
+    <div className="fixed inset-0 z-50" style={{ pointerEvents: open ? "auto" : "none" }}>
+      {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+        className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+          mounted ? "opacity-100" : "opacity-0"
+        }`}
         onClick={onClose}
       />
-      <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-background shadow-xl border-l border-border/50 overflow-y-auto">
+
+      {/* Panel */}
+      <div
+        className={`absolute inset-y-0 right-0 w-full max-w-2xl bg-background shadow-xl border-l border-border/50 overflow-y-auto transition-transform duration-300 ease-out will-change-transform ${
+          mounted ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border/50 bg-background/95 backdrop-blur px-6 py-4">
           <div className="flex items-center gap-3 min-w-0">
             <h2 className="text-lg font-semibold truncate">{item.title}</h2>
@@ -104,7 +133,7 @@ function KnowledgeBaseSlideOver({
           )}
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
