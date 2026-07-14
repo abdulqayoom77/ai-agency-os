@@ -46,7 +46,7 @@ function MiniKpiCards({ kpis }: { kpis: Kpis }) {
           key={kpi.label}
           variants={pageItemVariants}
           custom={i}
-          className="group rounded-xl border border-border/40 bg-card p-4 shadow-sm transition-all duration-200 hover:border-border/70 hover:shadow-md"
+          className="group rounded-xl border border-border/40 bg-card p-4 shadow-sm shadow-black/20 transition-all duration-200 hover:border-border/70 hover:shadow-md dark:shadow-black/40 dark:ring-1 dark:ring-white/8 dark:hover:ring-white/12"
         >
           <div className="flex items-center justify-between">
             <div className={`flex size-8 items-center justify-center rounded-lg ${kpi.bg}`}>

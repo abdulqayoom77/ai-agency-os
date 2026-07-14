@@ -2,11 +2,12 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema } from "@/lib/validations/task";
+import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema, type TaskData } from "@/lib/validations/task";
+import { withRateLimit } from "@/lib/rate-limit/actions";
 
-export type TaskActionSuccess = {
+export type TaskActionSuccess<T = unknown> = {
   success: true;
-  data: unknown;
+  data: T;
 };
 
 export type TaskActionError = {
@@ -14,9 +15,9 @@ export type TaskActionError = {
   error: string;
 };
 
-export type TaskActionResult = TaskActionSuccess | TaskActionError;
+export type TaskActionResult<T = unknown> = TaskActionSuccess<T> | TaskActionError;
 
-export async function getTasks(): Promise<TaskActionResult> {
+export async function getTasks(): Promise<TaskActionResult<TaskData[]>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -40,7 +41,7 @@ export async function getTasks(): Promise<TaskActionResult> {
   }
 }
 
-export async function getTask(id: string): Promise<TaskActionResult> {
+export async function getTask(id: string): Promise<TaskActionResult<TaskData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -71,8 +72,8 @@ export async function getTask(id: string): Promise<TaskActionResult> {
 export async function createTask(
   _prevState: TaskActionResult,
   formData: FormData,
-): Promise<TaskActionResult> {
-  try {
+): Promise<TaskActionResult<TaskData>> {
+  return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = createTaskSchema.safeParse({
@@ -85,7 +86,7 @@ export async function createTask(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -107,19 +108,16 @@ export async function createTask(
       },
     });
 
-    return { success: true, data: task };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create task";
-    return { success: false, error: message };
-  }
+    return task;
+  }) as Promise<TaskActionResult<TaskData>>;
 }
 
 export async function updateTask(
   id: string,
   _prevState: TaskActionResult,
   formData: FormData,
-): Promise<TaskActionResult> {
-  try {
+): Promise<TaskActionResult<TaskData>> {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.task.findFirst({
@@ -127,7 +125,7 @@ export async function updateTask(
     });
 
     if (!existing) {
-      return { success: false, error: "Task not found" };
+      throw new Error("Task not found");
     }
 
     const parsed = updateTaskSchema.safeParse({
@@ -140,7 +138,7 @@ export async function updateTask(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -162,23 +160,20 @@ export async function updateTask(
       },
     });
 
-    return { success: true, data: task };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update task";
-    return { success: false, error: message };
-  }
+    return task;
+  }) as Promise<TaskActionResult<TaskData>>;
 }
 
 export async function updateTaskStatus(
   id: string,
   status: string,
-): Promise<TaskActionResult> {
-  try {
+): Promise<TaskActionResult<TaskData>> {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = updateTaskStatusSchema.safeParse({ status });
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const existing = await prisma.task.findFirst({
@@ -186,7 +181,7 @@ export async function updateTaskStatus(
     });
 
     if (!existing) {
-      return { success: false, error: "Task not found" };
+      throw new Error("Task not found");
     }
 
     const task = await prisma.task.update({
@@ -199,15 +194,12 @@ export async function updateTaskStatus(
       },
     });
 
-    return { success: true, data: task };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update task status";
-    return { success: false, error: message };
-  }
+    return task;
+  }) as Promise<TaskActionResult<TaskData>>;
 }
 
-export async function deleteTask(id: string): Promise<TaskActionResult> {
-  try {
+export async function deleteTask(id: string): Promise<TaskActionResult<{ id: string }>> {
+  return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.task.findFirst({
@@ -215,7 +207,7 @@ export async function deleteTask(id: string): Promise<TaskActionResult> {
     });
 
     if (!existing) {
-      return { success: false, error: "Task not found" };
+      throw new Error("Task not found");
     }
 
     await prisma.task.update({
@@ -223,9 +215,6 @@ export async function deleteTask(id: string): Promise<TaskActionResult> {
       data: { deletedAt: new Date() },
     });
 
-    return { success: true, data: { id } };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to delete task";
-    return { success: false, error: message };
-  }
+    return { id };
+  }) as Promise<TaskActionResult<{ id: string }>>;
 }

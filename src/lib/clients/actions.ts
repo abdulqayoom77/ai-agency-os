@@ -2,11 +2,12 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createClientSchema, updateClientSchema } from "@/lib/validations/client";
+import { createClientSchema, updateClientSchema, type ClientData } from "@/lib/validations/client";
+import { withRateLimit } from "@/lib/rate-limit/actions";
 
-export type ClientActionSuccess = {
+export type ClientActionSuccess<T = unknown> = {
   success: true;
-  data: unknown;
+  data: T;
 };
 
 export type ClientActionError = {
@@ -14,9 +15,9 @@ export type ClientActionError = {
   error: string;
 };
 
-export type ClientActionResult = ClientActionSuccess | ClientActionError;
+export type ClientActionResult<T = unknown> = ClientActionSuccess<T> | ClientActionError;
 
-export async function getClients(): Promise<ClientActionResult> {
+export async function getClients(): Promise<ClientActionResult<ClientData[]>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -35,7 +36,7 @@ export async function getClients(): Promise<ClientActionResult> {
   }
 }
 
-export async function getClient(id: string): Promise<ClientActionResult> {
+export async function getClient(id: string): Promise<ClientActionResult<ClientData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -61,8 +62,8 @@ export async function getClient(id: string): Promise<ClientActionResult> {
 export async function createClient(
   _prevState: ClientActionResult,
   formData: FormData,
-): Promise<ClientActionResult> {
-  try {
+): Promise<ClientActionResult<ClientData>> {
+  return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = createClientSchema.safeParse({
@@ -75,7 +76,7 @@ export async function createClient(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -85,7 +86,7 @@ export async function createClient(
         where: { userId, email: data.email, deletedAt: null },
       });
       if (existing) {
-        return { success: false, error: "A client with this email already exists" };
+        throw new Error("A client with this email already exists");
       }
     }
 
@@ -101,19 +102,16 @@ export async function createClient(
       },
     });
 
-    return { success: true, data: client };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create client";
-    return { success: false, error: message };
-  }
+    return client;
+  }) as Promise<ClientActionResult<ClientData>>;
 }
 
 export async function updateClient(
   id: string,
   _prevState: ClientActionResult,
   formData: FormData,
-): Promise<ClientActionResult> {
-  try {
+): Promise<ClientActionResult<ClientData>> {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.client.findFirst({
@@ -121,7 +119,7 @@ export async function updateClient(
     });
 
     if (!existing) {
-      return { success: false, error: "Client not found" };
+      throw new Error("Client not found");
     }
 
     const parsed = updateClientSchema.safeParse({
@@ -134,7 +132,7 @@ export async function updateClient(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -144,7 +142,7 @@ export async function updateClient(
         where: { userId, email: data.email, deletedAt: null, id: { not: id } },
       });
       if (duplicate) {
-        return { success: false, error: "A client with this email already exists" };
+        throw new Error("A client with this email already exists");
       }
     }
 
@@ -160,15 +158,12 @@ export async function updateClient(
       },
     });
 
-    return { success: true, data: client };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update client";
-    return { success: false, error: message };
-  }
+    return client;
+  }) as Promise<ClientActionResult<ClientData>>;
 }
 
-export async function deleteClient(id: string): Promise<ClientActionResult> {
-  try {
+export async function deleteClient(id: string): Promise<ClientActionResult<{ id: string }>> {
+  return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.client.findFirst({
@@ -176,7 +171,7 @@ export async function deleteClient(id: string): Promise<ClientActionResult> {
     });
 
     if (!existing) {
-      return { success: false, error: "Client not found" };
+      throw new Error("Client not found");
     }
 
     await prisma.client.update({
@@ -184,9 +179,25 @@ export async function deleteClient(id: string): Promise<ClientActionResult> {
       data: { deletedAt: new Date() },
     });
 
-    return { success: true, data: { id } };
+    return { id };
+  }) as Promise<ClientActionResult<{ id: string }>>;
+}
+
+export type ClientOption = { id: string; name: string };
+
+export async function getClientOptions(): Promise<ClientActionResult<ClientOption[]>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const clients = await prisma.client.findMany({
+      where: { userId, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+
+    return { success: true, data: clients };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to delete client";
+    const message = error instanceof Error ? error.message : "Failed to fetch clients";
     return { success: false, error: message };
   }
 }

@@ -9,7 +9,7 @@ async function ClientsPage() {
     return <Alert variant="error">{result.error}</Alert>
   }
 
-  return <ClientList clients={result.data as never[]} />
+  return <ClientList clients={result.data} />
 }
 
 export { ClientsPage }

@@ -4,15 +4,15 @@ import { cn } from "@/lib/utils"
 
 const cardVariants = {
   default:
-    "bg-card shadow-sm ring-1 ring-border/30 hover:shadow-md hover:ring-border/50",
+    "bg-card shadow-sm shadow-black/20 ring-1 ring-border/40 hover:shadow-md hover:shadow-black/25 hover:ring-border/60 dark:shadow-black/40 dark:ring-white/8 dark:hover:shadow-black/50 dark:hover:ring-white/12",
   elevated:
-    "bg-surface-elevated shadow-lg ring-1 ring-border/20 hover:shadow-xl",
+    "bg-surface-elevated shadow-lg shadow-black/25 ring-1 ring-border/30 hover:shadow-xl dark:shadow-black/50 dark:ring-white/8 dark:hover:shadow-black/60",
   gradient:
     "bg-gradient-to-br from-primary/[0.07] to-primary/[0.02] ring-1 ring-primary/[0.12] border border-primary/[0.08] hover:from-primary/[0.10] hover:to-primary/[0.04] dark:from-primary/[0.10] dark:to-primary/[0.04] dark:ring-primary/[0.18] dark:border-primary/[0.12]",
   glass:
     "bg-background/60 backdrop-blur-xl border border-white/20 shadow-md hover:bg-background/80 dark:bg-background/40 dark:border-white/10",
   bordered:
-    "bg-card border-2 border-border/70 ring-0 shadow-none hover:border-primary/30",
+    "bg-card border-2 border-border/70 ring-0 shadow-none hover:border-primary/30 dark:border-white/10 dark:hover:border-primary/30",
 } as const
 
 type CardVariant = keyof typeof cardVariants
