@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSession } from "next-auth/react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,6 +18,7 @@ function ProfileForm({
   email: string | null
   image: string | null
 }) {
+  const { update } = useSession()
   const [formName, setFormName] = useState(name ?? "")
   const [formEmail, setFormEmail] = useState(email ?? "")
   const [formImage, setFormImage] = useState<string | null>(image)
@@ -40,6 +42,7 @@ function ProfileForm({
     setIsSaving(false)
 
     if (result.success) {
+      await update()
       if (result.data.emailChanged) {
         toast.success("Profile updated. Please verify your new email address.")
       } else {
