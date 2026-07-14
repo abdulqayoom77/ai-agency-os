@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.11.0 — Notes Feature
+
+### Added
+- Note model with title, content (markdown), isPinned, template, soft delete, and project/user relations
+- Note server actions: getNotes, getNote, createNote, updateNote, deleteNote, togglePin
+- Note validation schemas with Zod — template field validated against known keys (blank, meeting, brainstorm, retrospective, research)
+- Shared `NoteData` type exported from server actions for consistent client-side types
+- Note list component with debounced search (300ms), template filter chips with `aria-pressed`, pinned section
+- Note card component with template-colored left border, pin indicator, snippet preview, view/edit/delete actions
+- Note form component with template selector, markdown preview/edit toggle, character count (X / 50,000)
+- Quick note form for sidebar — project selector + title + template + markdown content
+- Shared `MarkdownPreview` component using react-markdown + remark-gfm with full GFM support (tables, strikethrough, task lists)
+- 5 note templates: Blank, Meeting Notes, Brainstorm, Retrospective, Research
+- Template-based colored left borders: Meeting (blue), Ideas (amber), Retro (emerald), Research (violet), General (gray)
+- "New Note" quick action in sidebar with distinct StickyNoteIcon + PlusIcon indicator
+- Notes section integrated into Project Detail page
+- Keyboard accessibility — Enter/Space on note title and snippet opens view dialog
+- Optimistic pin toggle with rollback on failure + disabled during operation
+- Prisma migration for Note model
+
+### Changed
+- Sidebar divided into labeled sections: Menu, Projects, Quick Actions
+- Quick action buttons now have distinct icons: FolderPlusIcon, UserPlusIcon, ListChecksIcon, StickyNoteIcon
+- `MarkdownPreview` extracted to shared component — eliminates 3x duplication across note-card, note-form, quick-note-form
+- Server action error handling now logs actual error messages (matches clients/projects/tasks pattern)
+- `getNotes` uses `Prisma.NoteWhereInput` instead of `Record<string, unknown>` for type-safe queries
+- Date serialization — `NoteData` uses ISO strings, parsed on client via `new Date()`
+- `getNote` return type annotated as `NoteActionResult<NoteData>` with serialized dates
+
+### Fixed
+- Date serialization type mismatch — server returns strings, types now match
+- Template enum validation — Zod rejects invalid template values
+- Keyboard accessibility on clickable note elements (title, snippet)
+- Missing loading state on pin toggle — now disabled during operation
+- Template filter chips missing `aria-pressed` for assistive technology
+- Unused `markdownComponents` export removed
+
 ## v0.10.0 — Forgot Password + Email Verification
 
 ### Added
