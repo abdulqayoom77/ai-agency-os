@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, useCallback } from "react"
+import { toast } from "sonner"
 import { UploadIcon, Loader2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { uploadFile } from "@/lib/files/actions"
@@ -34,9 +35,11 @@ function FileUploadZone({
 
         if (result.success) {
           onUploadComplete(result.data)
+        } else {
+          toast.error(result.error || "Upload failed")
         }
       } catch {
-        // error handled by server action toast
+        toast.error("Upload failed. Please try again.")
       } finally {
         setIsUploading(false)
         if (inputRef.current) inputRef.current.value = ""
@@ -68,7 +71,7 @@ function FileUploadZone({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onClick={() => inputRef.current?.click()}
+      onClick={() => !isUploading && inputRef.current?.click()}
       className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 transition-all cursor-pointer ${
         isDragOver
           ? "border-primary bg-primary/5"
