@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.13.0 — Rate Limiting
+
+### Added
+- Database-backed rate limiting via `RateLimit` Prisma model with composite unique index `(key, windowStart)`
+- Auth endpoint rate limits: login (5/15min/IP), register (3/1hr/IP), forgot-password (3/15min/IP), reset-password (5/15min/IP), verify-email-resend (3/15min/IP)
+- Server action rate limits: create (30/min/user), update (60/min/user), delete (10/min/user)
+- `checkRateLimit()` core function with atomic DB increments and expiry-based windows
+- `withRateLimit()` wrapper for server actions — checks auth, applies limits, returns 429 on breach
+- `getClientIp()` with X-Forwarded-For support for proxied deployments
+- `cleanupExpiredRateLimits()` for automatic cleanup (every 5 minutes)
+- Proxy-level rate limiting for all auth POST endpoints
+- `RateLimit` table + Prisma migration `20260714101755_add_rate_limit`
+
+### Changed
+- All server actions (clients, projects, tasks, notes, user-profile) wrapped with `withRateLimit()`
+- Auth actions (register, requestPasswordReset, resetPassword, verifyEmail, resendVerificationEmail) rate-limited via proxy
+
+### Security
+- Brute-force protection on login (5 attempts/15min)
+- Registration abuse prevention (3 attempts/hour)
+- Password reset abuse prevention (3 attempts/15min)
+- Server action abuse prevention (30 creates, 60 updates, 10 deletes per minute)
+
 ## v0.12.0 — User Profile
 
 ### Added

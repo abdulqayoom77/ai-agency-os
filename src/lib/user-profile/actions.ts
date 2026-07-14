@@ -13,6 +13,7 @@ import {
   type ChangePasswordInput,
   type DeleteAccountInput,
 } from "@/lib/validations/user-profile";
+import { withRateLimit } from "@/lib/rate-limit/actions";
 
 export type ProfileActionResult<T = unknown> =
   | { success: true; data: T }
@@ -65,12 +66,12 @@ export async function getUserProfile(): Promise<ProfileActionResult<UserProfileD
 export async function updateUserProfile(
   input: UpdateProfileInput
 ): Promise<ProfileActionResult<{ emailChanged: boolean }>> {
-  try {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = updateProfileSchema.safeParse(input);
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const user = await prisma.user.findUnique({
@@ -79,7 +80,7 @@ export async function updateUserProfile(
     });
 
     if (!user) {
-      return { success: false, error: "User not found" };
+      throw new Error("User not found");
     }
 
     const emailChanged = parsed.data.email !== user.email;
@@ -113,22 +114,19 @@ export async function updateUserProfile(
       await sendEmail({ to: parsed.data.email, ...emailContent });
     }
 
-    return { success: true, data: { emailChanged } };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update profile";
-    return { success: false, error: message };
-  }
+    return { emailChanged };
+  }) as Promise<ProfileActionResult<{ emailChanged: boolean }>>;
 }
 
 export async function changePassword(
   input: ChangePasswordInput
 ): Promise<ProfileActionResult<null>> {
-  try {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = changePasswordSchema.safeParse(input);
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const user = await prisma.user.findUnique({
@@ -137,14 +135,14 @@ export async function changePassword(
     });
 
     if (!user?.password) {
-      return { success: false, error: "Unable to change password. Your account may use social login." };
+      throw new Error("Unable to change password. Your account may use social login.");
     }
 
     const bcrypt = await import("bcryptjs");
     const isValid = await bcrypt.compare(parsed.data.currentPassword, user.password);
 
     if (!isValid) {
-      return { success: false, error: "Current password is incorrect." };
+      throw new Error("Current password is incorrect.");
     }
 
     const hashed = await bcrypt.hash(parsed.data.newPassword, 12);
@@ -154,22 +152,19 @@ export async function changePassword(
       data: { password: hashed },
     });
 
-    return { success: true, data: null };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to change password";
-    return { success: false, error: message };
-  }
+    return null;
+  }) as Promise<ProfileActionResult<null>>;
 }
 
 export async function deleteAccount(
   input: DeleteAccountInput
 ): Promise<ProfileActionResult<null>> {
-  try {
+  return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = deleteAccountSchema.safeParse(input);
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const user = await prisma.user.findUnique({
@@ -178,14 +173,14 @@ export async function deleteAccount(
     });
 
     if (!user?.password) {
-      return { success: false, error: "Unable to delete account. Your account may use social login." };
+      throw new Error("Unable to delete account. Your account may use social login.");
     }
 
     const bcrypt = await import("bcryptjs");
     const isValid = await bcrypt.compare(parsed.data.password, user.password);
 
     if (!isValid) {
-      return { success: false, error: "Incorrect password." };
+      throw new Error("Incorrect password.");
     }
 
     const now = new Date();
@@ -198,9 +193,6 @@ export async function deleteAccount(
       prisma.user.update({ where: { id: userId }, data: { deletedAt: now } }),
     ]);
 
-    return { success: true, data: null };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to delete account";
-    return { success: false, error: message };
-  }
+    return null;
+  }) as Promise<ProfileActionResult<null>>;
 }

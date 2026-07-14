@@ -9,6 +9,7 @@ import {
   type CreateNoteInput,
   type UpdateNoteInput,
 } from "@/lib/validations/note";
+import { withRateLimit } from "@/lib/rate-limit/actions";
 
 export type NoteActionResult<T = unknown> =
   | { success: true; data: T }
@@ -109,12 +110,12 @@ export async function getNote(id: string): Promise<NoteActionResult<NoteData>> {
 export async function createNote(
   input: CreateNoteInput
 ): Promise<NoteActionResult<{ id: string }>> {
-  try {
+  return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = CreateNoteSchema.safeParse(input);
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const project = await prisma.project.findFirst({
@@ -123,7 +124,7 @@ export async function createNote(
     });
 
     if (!project) {
-      return { success: false, error: "Project not found" };
+      throw new Error("Project not found");
     }
 
     const note = await prisma.note.create({
@@ -137,18 +138,15 @@ export async function createNote(
       select: { id: true },
     });
 
-    return { success: true, data: note };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create note";
-    return { success: false, error: message };
-  }
+    return note;
+  }) as Promise<NoteActionResult<{ id: string }>>;
 }
 
 export async function updateNote(
   id: string,
   input: UpdateNoteInput
 ): Promise<NoteActionResult<{ id: string }>> {
-  try {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.note.findFirst({
@@ -157,12 +155,12 @@ export async function updateNote(
     });
 
     if (!existing) {
-      return { success: false, error: "Note not found" };
+      throw new Error("Note not found");
     }
 
     const parsed = UpdateNoteSchema.safeParse(input);
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const note = await prisma.note.update({
@@ -171,17 +169,14 @@ export async function updateNote(
       select: { id: true },
     });
 
-    return { success: true, data: note };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update note";
-    return { success: false, error: message };
-  }
+    return note;
+  }) as Promise<NoteActionResult<{ id: string }>>;
 }
 
 export async function deleteNote(
   id: string
 ): Promise<NoteActionResult<{ id: string }>> {
-  try {
+  return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.note.findFirst({
@@ -190,7 +185,7 @@ export async function deleteNote(
     });
 
     if (!existing) {
-      return { success: false, error: "Note not found" };
+      throw new Error("Note not found");
     }
 
     const note = await prisma.note.update({
@@ -199,17 +194,14 @@ export async function deleteNote(
       select: { id: true },
     });
 
-    return { success: true, data: note };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to delete note";
-    return { success: false, error: message };
-  }
+    return note;
+  }) as Promise<NoteActionResult<{ id: string }>>;
 }
 
 export async function togglePin(
   id: string
 ): Promise<NoteActionResult<{ id: string; isPinned: boolean }>> {
-  try {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.note.findFirst({
@@ -218,7 +210,7 @@ export async function togglePin(
     });
 
     if (!existing) {
-      return { success: false, error: "Note not found" };
+      throw new Error("Note not found");
     }
 
     const note = await prisma.note.update({
@@ -227,9 +219,6 @@ export async function togglePin(
       select: { id: true, isPinned: true },
     });
 
-    return { success: true, data: note };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to toggle pin";
-    return { success: false, error: message };
-  }
+    return note;
+  }) as Promise<NoteActionResult<{ id: string; isPinned: boolean }>>;
 }
