@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.9.1 — Drag and Drop + Repo Cleanup
+
+### Added
+- @dnd-kit/core and @dnd-kit/sortable dependencies for drag-and-drop
+- Drag-and-drop between kanban columns with optimistic updates
+- DragOverlay with rotated card clone during drag
+- Column drop highlight on hover
+- Keyboard-accessible drag (Arrow keys, Enter/Space)
+- Touch support via PointerSensor with distance activation constraint
+- Toast notification on failed status update with revert
+- `getProjectOptions()` server action for project dropdowns
+- `getClientOptions()` server action for client dropdowns
+- `"use server"` directive added to `lib/dashboard/actions.ts`
+- ARIA landmarks on kanban board container
+- Retroactive feature spec at `context/features/drag-and-drop/drag-and-drop.md`
+
+### Changed
+- KanbanColumn uses useDroppable and SortableContext
+- KanbanCard uses useSortable with transform/transition
+- KanbanBoard manages DndContext, sensors, and drag state
+- Server action return types now use generics (`ClientActionResult<T>`, `ProjectActionResult<T>`, `TaskActionResult<T>`) — eliminates all `as never` casts
+- `tasks-page.tsx` and `projects-page.tsx` now use server actions instead of direct Prisma queries
+- Detail pages (`tasks/[taskId]`, `projects/[projectId]`, `clients/[clientId]`) now use server actions instead of direct Prisma queries
+- Marketing layout uses `siteConfig.url` instead of hardcoded URL
+- `siteConfig.url` reads from `NEXT_PUBLIC_SITE_URL` env variable with localhost fallback
+- Status labels in `task-status-dot.tsx` and `kanban-column.tsx` now use `TASK_STATUS_CONFIG` as single source of truth
+
+### Fixed
+- Architecture: removed direct Prisma imports from 4 components (tasks-page, projects-page, tasks detail, projects detail)
+- Type safety: replaced `data: unknown` in all server action return types with proper generic types
+- URL inconsistency: marketing layout now uses `siteConfig.url` instead of hardcoded `https://aiagencyos.com`
+
 ## v0.9.0 — Landing Page
 
 ### Added

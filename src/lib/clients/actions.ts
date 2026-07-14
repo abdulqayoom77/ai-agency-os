@@ -2,11 +2,11 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createClientSchema, updateClientSchema } from "@/lib/validations/client";
+import { createClientSchema, updateClientSchema, type ClientData } from "@/lib/validations/client";
 
-export type ClientActionSuccess = {
+export type ClientActionSuccess<T = unknown> = {
   success: true;
-  data: unknown;
+  data: T;
 };
 
 export type ClientActionError = {
@@ -14,9 +14,9 @@ export type ClientActionError = {
   error: string;
 };
 
-export type ClientActionResult = ClientActionSuccess | ClientActionError;
+export type ClientActionResult<T = unknown> = ClientActionSuccess<T> | ClientActionError;
 
-export async function getClients(): Promise<ClientActionResult> {
+export async function getClients(): Promise<ClientActionResult<ClientData[]>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -35,7 +35,7 @@ export async function getClients(): Promise<ClientActionResult> {
   }
 }
 
-export async function getClient(id: string): Promise<ClientActionResult> {
+export async function getClient(id: string): Promise<ClientActionResult<ClientData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -61,7 +61,7 @@ export async function getClient(id: string): Promise<ClientActionResult> {
 export async function createClient(
   _prevState: ClientActionResult,
   formData: FormData,
-): Promise<ClientActionResult> {
+): Promise<ClientActionResult<ClientData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -112,7 +112,7 @@ export async function updateClient(
   id: string,
   _prevState: ClientActionResult,
   formData: FormData,
-): Promise<ClientActionResult> {
+): Promise<ClientActionResult<ClientData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -167,7 +167,7 @@ export async function updateClient(
   }
 }
 
-export async function deleteClient(id: string): Promise<ClientActionResult> {
+export async function deleteClient(id: string): Promise<ClientActionResult<{ id: string }>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -187,6 +187,25 @@ export async function deleteClient(id: string): Promise<ClientActionResult> {
     return { success: true, data: { id } };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to delete client";
+    return { success: false, error: message };
+  }
+}
+
+export type ClientOption = { id: string; name: string };
+
+export async function getClientOptions(): Promise<ClientActionResult<ClientOption[]>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const clients = await prisma.client.findMany({
+      where: { userId, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+
+    return { success: true, data: clients };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to fetch clients";
     return { success: false, error: message };
   }
 }
