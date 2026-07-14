@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation"
 import { PageContainer } from "@/components/shared/page-container"
 import { getTask } from "@/lib/tasks/actions"
-import { prisma } from "@/lib/db/prisma"
-import { auth } from "@/lib/auth/auth"
+import { getProjectOptions } from "@/lib/projects/actions"
 import { TaskDetail } from "@/components/tasks/task-detail"
 
 export default async function TaskDetailPage({
@@ -11,22 +10,20 @@ export default async function TaskDetailPage({
   params: Promise<{ taskId: string }>
 }) {
   const { taskId } = await params
-  const result = await getTask(taskId)
+  const [result, projectsResult] = await Promise.all([
+    getTask(taskId),
+    getProjectOptions(),
+  ])
 
   if (!result.success) {
     notFound()
   }
 
-  const session = await auth()
-  const projects = await prisma.project.findMany({
-    where: { userId: session?.user?.id ?? "", deletedAt: null },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  })
+  const projects = projectsResult.success ? projectsResult.data : []
 
   return (
     <PageContainer>
-      <TaskDetail task={result.data as never} projects={projects} />
+      <TaskDetail task={result.data} projects={projects} />
     </PageContainer>
   )
 }

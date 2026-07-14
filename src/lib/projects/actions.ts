@@ -2,11 +2,11 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createProjectSchema, updateProjectSchema } from "@/lib/validations/project";
+import { createProjectSchema, updateProjectSchema, type ProjectData } from "@/lib/validations/project";
 
-export type ProjectActionSuccess = {
+export type ProjectActionSuccess<T = unknown> = {
   success: true;
-  data: unknown;
+  data: T;
 };
 
 export type ProjectActionError = {
@@ -14,9 +14,9 @@ export type ProjectActionError = {
   error: string;
 };
 
-export type ProjectActionResult = ProjectActionSuccess | ProjectActionError;
+export type ProjectActionResult<T = unknown> = ProjectActionSuccess<T> | ProjectActionError;
 
-export async function getProjects(): Promise<ProjectActionResult> {
+export async function getProjects(): Promise<ProjectActionResult<ProjectData[]>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -40,7 +40,7 @@ export async function getProjects(): Promise<ProjectActionResult> {
   }
 }
 
-export async function getProject(id: string): Promise<ProjectActionResult> {
+export async function getProject(id: string): Promise<ProjectActionResult<ProjectData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -71,7 +71,7 @@ export async function getProject(id: string): Promise<ProjectActionResult> {
 export async function createProject(
   _prevState: ProjectActionResult,
   formData: FormData,
-): Promise<ProjectActionResult> {
+): Promise<ProjectActionResult<ProjectData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -114,7 +114,7 @@ export async function updateProject(
   id: string,
   _prevState: ProjectActionResult,
   formData: FormData,
-): Promise<ProjectActionResult> {
+): Promise<ProjectActionResult<ProjectData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -161,7 +161,7 @@ export async function updateProject(
   }
 }
 
-export async function deleteProject(id: string): Promise<ProjectActionResult> {
+export async function deleteProject(id: string): Promise<ProjectActionResult<{ id: string }>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -181,6 +181,25 @@ export async function deleteProject(id: string): Promise<ProjectActionResult> {
     return { success: true, data: { id } };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to delete project";
+    return { success: false, error: message };
+  }
+}
+
+export type ProjectOption = { id: string; name: string };
+
+export async function getProjectOptions(): Promise<ProjectActionResult<ProjectOption[]>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const projects = await prisma.project.findMany({
+      where: { userId, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+
+    return { success: true, data: projects };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to fetch projects";
     return { success: false, error: message };
   }
 }

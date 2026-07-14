@@ -17,7 +17,7 @@ export default async function ClientDetailPage({
 
   return (
     <PageContainer>
-      <ClientDetail client={result.data as never} />
+      <ClientDetail client={result.data} />
     </PageContainer>
   )
 }

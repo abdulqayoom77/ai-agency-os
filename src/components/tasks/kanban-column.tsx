@@ -3,13 +3,14 @@
 import { useDroppable } from "@dnd-kit/core"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { KanbanCard } from "@/components/tasks/kanban-card"
+import { TASK_STATUS_CONFIG } from "@/lib/validations/task"
 import type { TaskStatus, TaskData } from "@/lib/validations/task"
 
-const columnStyles: Record<TaskStatus, { dot: string; label: string }> = {
-  TODO: { dot: "bg-muted-foreground/50", label: "To Do" },
-  IN_PROGRESS: { dot: "bg-info", label: "In Progress" },
-  REVIEW: { dot: "bg-warning", label: "Review" },
-  DONE: { dot: "bg-success", label: "Done" },
+const dotStyles: Record<TaskStatus, string> = {
+  TODO: "bg-muted-foreground/50",
+  IN_PROGRESS: "bg-info",
+  REVIEW: "bg-warning",
+  DONE: "bg-success",
 }
 
 function KanbanColumn({
@@ -21,7 +22,8 @@ function KanbanColumn({
   tasks: TaskData[]
   isOver?: boolean
 }) {
-  const config = columnStyles[status]
+  const config = TASK_STATUS_CONFIG[status]
+  const dotClass = dotStyles[status]
   const taskIds = tasks.map((t) => t.id)
 
   const { setNodeRef } = useDroppable({ id: status })
@@ -29,7 +31,7 @@ function KanbanColumn({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <span className={`size-2 rounded-full ${config.dot}`} />
+        <span className={`size-2 rounded-full ${dotClass}`} />
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {config.label}
         </h3>
