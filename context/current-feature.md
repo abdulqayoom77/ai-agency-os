@@ -1,4 +1,4 @@
-Feature: user-profile
-Phase: Planning
-Status: Draft
-Spec: context/features/user-profile/user-profile.md
+Feature: rate-limiting
+Phase: Complete
+Status: Approved
+Spec: context/features/rate-limiting/rate-limiting.md

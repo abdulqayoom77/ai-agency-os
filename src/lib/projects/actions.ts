@@ -3,6 +3,7 @@
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createProjectSchema, updateProjectSchema, type ProjectData } from "@/lib/validations/project";
+import { withRateLimit } from "@/lib/rate-limit/actions";
 
 export type ProjectActionSuccess<T = unknown> = {
   success: true;
@@ -72,7 +73,7 @@ export async function createProject(
   _prevState: ProjectActionResult,
   formData: FormData,
 ): Promise<ProjectActionResult<ProjectData>> {
-  try {
+  return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
 
     const parsed = createProjectSchema.safeParse({
@@ -83,7 +84,7 @@ export async function createProject(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -103,11 +104,8 @@ export async function createProject(
       },
     });
 
-    return { success: true, data: project };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create project";
-    return { success: false, error: message };
-  }
+    return project;
+  }) as Promise<ProjectActionResult<ProjectData>>;
 }
 
 export async function updateProject(
@@ -115,7 +113,7 @@ export async function updateProject(
   _prevState: ProjectActionResult,
   formData: FormData,
 ): Promise<ProjectActionResult<ProjectData>> {
-  try {
+  return withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.project.findFirst({
@@ -123,7 +121,7 @@ export async function updateProject(
     });
 
     if (!existing) {
-      return { success: false, error: "Project not found" };
+      throw new Error("Project not found");
     }
 
     const parsed = updateProjectSchema.safeParse({
@@ -134,7 +132,7 @@ export async function updateProject(
     });
 
     if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0].message };
+      throw new Error(parsed.error.issues[0].message);
     }
 
     const data = parsed.data;
@@ -146,7 +144,7 @@ export async function updateProject(
         ...(data.description !== undefined && { description: data.description || null }),
         ...(data.status !== undefined && { status: data.status }),
         ...(data.clientId !== undefined && { clientId: data.clientId || null }),
-         },
+      },
       include: {
         client: {
           select: { id: true, name: true },
@@ -154,15 +152,12 @@ export async function updateProject(
       },
     });
 
-    return { success: true, data: project };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to update project";
-    return { success: false, error: message };
-  }
+    return project;
+  }) as Promise<ProjectActionResult<ProjectData>>;
 }
 
 export async function deleteProject(id: string): Promise<ProjectActionResult<{ id: string }>> {
-  try {
+  return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();
 
     const existing = await prisma.project.findFirst({
@@ -170,7 +165,7 @@ export async function deleteProject(id: string): Promise<ProjectActionResult<{ i
     });
 
     if (!existing) {
-      return { success: false, error: "Project not found" };
+      throw new Error("Project not found");
     }
 
     await prisma.project.update({
@@ -178,11 +173,8 @@ export async function deleteProject(id: string): Promise<ProjectActionResult<{ i
       data: { deletedAt: new Date() },
     });
 
-    return { success: true, data: { id } };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to delete project";
-    return { success: false, error: message };
-  }
+    return { id };
+  }) as Promise<ProjectActionResult<{ id: string }>>;
 }
 
 export type ProjectOption = { id: string; name: string };

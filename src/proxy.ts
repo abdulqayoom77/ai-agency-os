@@ -1,11 +1,95 @@
 import { auth } from "@/lib/auth/auth";
 import { NextResponse } from "next/server";
+import { checkRateLimit, getAuthLimit, getClientIp, cleanupExpiredRateLimits } from "@/lib/rate-limit";
 
 const emailVerificationEnabled = !!process.env.RESEND_API_KEY;
 
-export const proxy = auth((req) => {
+let lastCleanup = 0;
+const CLEANUP_INTERVAL = 5 * 60 * 1000;
+
+export const proxy = auth(async (req) => {
   const isLoggedIn = !!req.auth;
   const { pathname } = req.nextUrl;
+
+  const isApiAuth = pathname.startsWith("/api/auth");
+  const isStatic = pathname.startsWith("/_next") || pathname.includes(".");
+
+  if (isApiAuth || isStatic) {
+    return NextResponse.next();
+  }
+
+  const now = Date.now();
+  if (now - lastCleanup > CLEANUP_INTERVAL) {
+    lastCleanup = now;
+    cleanupExpiredRateLimits().catch(() => {});
+  }
+
+  const ip = getClientIp(req as unknown as Request);
+
+  if (pathname === "/login" && (req.method === "POST")) {
+    const limit = getAuthLimit("login")
+    if (limit) {
+      const result = await checkRateLimit(`auth:login:${ip}`, limit)
+      if (!result.allowed) {
+        return NextResponse.json(
+          { error: "Too many login attempts. Please try again later.", retryAfter: result.retryAfter },
+          { status: 429, headers: { "Retry-After": String(result.retryAfter) } }
+        )
+      }
+    }
+  }
+
+  if (pathname === "/register" && req.method === "POST") {
+    const limit = getAuthLimit("register")
+    if (limit) {
+      const result = await checkRateLimit(`auth:register:${ip}`, limit)
+      if (!result.allowed) {
+        return NextResponse.json(
+          { error: "Too many registration attempts. Please try again later.", retryAfter: result.retryAfter },
+          { status: 429, headers: { "Retry-After": String(result.retryAfter) } }
+        )
+      }
+    }
+  }
+
+  if (pathname === "/forgot-password" && req.method === "POST") {
+    const limit = getAuthLimit("forgot-password")
+    if (limit) {
+      const result = await checkRateLimit(`auth:forgot-password:${ip}`, limit)
+      if (!result.allowed) {
+        return NextResponse.json(
+          { error: "Too many password reset attempts. Please try again later.", retryAfter: result.retryAfter },
+          { status: 429, headers: { "Retry-After": String(result.retryAfter) } }
+        )
+      }
+    }
+  }
+
+  if (pathname === "/reset-password" && req.method === "POST") {
+    const limit = getAuthLimit("reset-password")
+    if (limit) {
+      const result = await checkRateLimit(`auth:reset-password:${ip}`, limit)
+      if (!result.allowed) {
+        return NextResponse.json(
+          { error: "Too many password reset attempts. Please try again later.", retryAfter: result.retryAfter },
+          { status: 429, headers: { "Retry-After": String(result.retryAfter) } }
+        )
+      }
+    }
+  }
+
+  if (pathname === "/verify-email" && req.method === "POST") {
+    const limit = getAuthLimit("verify-email-resend")
+    if (limit) {
+      const result = await checkRateLimit(`auth:verify-email-resend:${ip}`, limit)
+      if (!result.allowed) {
+        return NextResponse.json(
+          { error: "Too many verification attempts. Please try again later.", retryAfter: result.retryAfter },
+          { status: 429, headers: { "Retry-After": String(result.retryAfter) } }
+        )
+      }
+    }
+  }
 
   const isAuthPage =
     pathname.startsWith("/login") ||
@@ -13,12 +97,6 @@ export const proxy = auth((req) => {
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password") ||
     pathname.startsWith("/verify-email");
-  const isApiAuth = pathname.startsWith("/api/auth");
-  const isStatic = pathname.startsWith("/_next") || pathname.includes(".");
-
-  if (isApiAuth || isStatic) {
-    return NextResponse.next();
-  }
 
   if (isAuthPage) {
     const isVerified = !!req.auth?.user?.emailVerified;
