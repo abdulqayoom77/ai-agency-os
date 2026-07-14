@@ -20,6 +20,7 @@ model User {
   clients                 Client[]
   projects                Project[]
   tasks                   Task[]
+  notes                   Note[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
   createdAt               DateTime                 @default(now())
@@ -117,6 +118,7 @@ model Project {
   clientId    String?
   client      Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
   tasks       Task[]
+  notes       Note[]
   userId      String
   user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   deletedAt   DateTime?
@@ -174,4 +176,24 @@ model EmailVerificationToken {
 
   @@index([token])
   @@index([userId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?  @db.Text
+  isPinned  Boolean  @default(false)
+  template  String?
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([isPinned])
+  @@index([createdAt])
 }

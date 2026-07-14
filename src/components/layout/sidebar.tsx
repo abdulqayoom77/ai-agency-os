@@ -15,6 +15,14 @@ import { QuickActions } from "@/components/layout/quick-actions"
 import { RecentProjects } from "@/components/layout/recent-projects"
 import { mainNavigation } from "@/config/navigation"
 
+function SidebarSectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <h4 className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30 group-data-[collapsible=icon]:hidden">
+      {children}
+    </h4>
+  )
+}
+
 function DashboardSidebar({
   projects,
   clients,
@@ -31,17 +39,22 @@ function DashboardSidebar({
       <div className="mx-3 h-px bg-gradient-to-r from-transparent via-sidebar-border/50 to-transparent" />
 
       <SidebarContent className="gap-0 flex flex-col">
-        <div className="flex flex-col gap-2 mt-1">
+        <div className="flex flex-col mt-1">
+          <SidebarSectionLabel>Menu</SidebarSectionLabel>
           <SidebarMenu>
             {mainNavigation.map((item) => (
               <NavItem key={item.href} item={item} />
             ))}
           </SidebarMenu>
 
-          <SidebarSeparator className="mx-3" />
+          <SidebarSeparator className="mx-3 my-1" />
 
+          <SidebarSectionLabel>Projects</SidebarSectionLabel>
           <RecentProjects projects={projects} />
 
+          <SidebarSeparator className="mx-3 my-1" />
+
+          <SidebarSectionLabel>Quick Actions</SidebarSectionLabel>
           <QuickActions projects={projects} clients={clients} />
         </div>
       </SidebarContent>
