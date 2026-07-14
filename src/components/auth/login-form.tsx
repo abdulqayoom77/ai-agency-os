@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldLabel, FormFieldError } from "@/components/shared/form-field";
 import { Alert } from "@/components/shared/alert";
+import Link from "next/link";
 
 export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +84,11 @@ export function LoginForm() {
           >
             {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
           </button>
+        </div>
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground">
+            Forgot password?
+          </Link>
         </div>
         {fieldErrors.password && <FormFieldError>{fieldErrors.password}</FormFieldError>}
       </FormField>

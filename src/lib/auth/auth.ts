@@ -21,6 +21,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.name = user.name ?? token.name;
         token.email = user.email ?? token.email;
         token.image = user.image ?? token.image;
+        const adapterUser = user as typeof user & { emailVerified?: Date | null };
+        token.emailVerified = adapterUser.emailVerified ?? null;
       }
       return token;
     },
@@ -29,6 +31,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.user.name = String(token.name ?? "");
       session.user.email = String(token.email ?? "");
       session.user.image = token.image ? String(token.image) : null;
+      session.user.emailVerified = token.emailVerified
+        ? new Date(String(token.emailVerified))
+        : null;
       return session;
     },
   },

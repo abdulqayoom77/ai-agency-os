@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.10.0 — Forgot Password + Email Verification
+
+### Added
+- Password reset flow: `/forgot-password` → email with token → `/reset-password`
+- Email verification flow: register → email with token → `/verify-email` → verified
+- `/verify-email/pending` page with resend verification + sign-out
+- `PasswordResetToken` and `EmailVerificationToken` Prisma models with 1-hour expiry, single-use tokens
+- Server actions: `requestPasswordReset`, `resetPassword`, `verifyEmail`, `resendVerificationEmail`
+- Auth helpers: `generateToken`, `createPasswordResetToken`, `validatePasswordResetToken`, `createEmailVerificationToken`, `validateEmailVerificationToken`, token invalidation functions
+- Resend email integration with dev console fallback (logs clickable link to server console)
+- Email templates for password reset and email verification
+- Proxy email verification guard — unverified users blocked from protected routes
+- "Forgot password?" link on login page
+- "Sign out" button on verify-email/pending page
+- `emailVerified` in JWT/session callbacks (Edge-compatible, no DB query in proxy)
+- `NEXT_PUBLIC_SITE_URL` env var for email links
+- `RESEND_API_KEY` env var — verification guard activates only when configured
+- `resend` npm dependency
+
+### Changed
+- `authorize` in `auth.config.ts` now returns `emailVerified` from DB user
+- `register` action always sets `emailVerified: null` (no skip), sends verification email
+- `register` action uses `prisma.user.create({ select: { id: true } })` — single query
+- Proxy allows unverified logged-in users to access auth pages (sign out)
+- Proxy passes email param to `/verify-email/pending` redirect URL
+- `sendEmail` lazy-initializes Resend client — no crash when `RESEND_API_KEY` is missing
+
+### Fixed
+- Login loop for unverified users (stuck on `/verify-email/pending` with no way to sign out)
+- `authorize` not returning `emailVerified` — JWT always had null regardless of DB state
+- Resend constructor crashing at module load when API key is undefined
+
 ## v0.9.1 — Drag and Drop + Repo Cleanup
 
 ### Added
