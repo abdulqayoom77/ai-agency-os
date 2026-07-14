@@ -29,7 +29,7 @@ function KanbanCard({ task }: { task: TaskData }) {
     <div
       ref={setNodeRef}
       style={style}
-      className={`group rounded-lg bg-surface-elevated shadow-md ring-1 ring-border/50 p-4 transition-all duration-150 hover:shadow-lg hover:ring-border/70 ${
+      className={`group rounded-lg bg-surface-elevated shadow-md shadow-black/25 ring-1 ring-border/50 p-4 transition-all duration-150 hover:shadow-lg hover:ring-border/70 dark:shadow-black/50 dark:ring-white/8 dark:hover:ring-white/12 ${
         isDragging ? "opacity-50 shadow-xl ring-primary/30" : ""
       }`}
     >
