@@ -24,9 +24,9 @@ export const proxy = auth(async (req) => {
     cleanupExpiredRateLimits().catch(() => {});
   }
 
-  const ip = getClientIp(req as unknown as Request);
+  const ip = getClientIp(req.headers);
 
-  if (pathname === "/login" && (req.method === "POST")) {
+  if (pathname === "/login" && req.method === "POST") {
     const limit = getAuthLimit("login")
     if (limit) {
       const result = await checkRateLimit(`auth:login:${ip}`, limit)

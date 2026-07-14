@@ -3,14 +3,13 @@
 import { getAuthenticatedUserId } from "@/lib/auth/helpers"
 import { checkRateLimit, getActionLimit } from "@/lib/rate-limit"
 
-export type RateLimitActionResult<T = unknown> =
-  | { success: true; data: T }
-  | { success: false; error: string; retryAfter: number }
-
 export async function withRateLimit<T>(
   action: "create" | "update" | "delete",
   fn: () => Promise<T>
-): Promise<RateLimitActionResult<T>> {
+): Promise<
+  | { success: true; data: T }
+  | { success: false; error: string; retryAfter: number }
+> {
   try {
     const userId = await getAuthenticatedUserId()
     const config = getActionLimit(action)
