@@ -1,4 +1,4 @@
-Feature: rate-limiting
+Feature: knowledge-base
 Phase: Complete
 Status: Approved
-Spec: context/features/rate-limiting/rate-limiting.md
+Spec: context/features/knowledge-base/knowledge-base.md

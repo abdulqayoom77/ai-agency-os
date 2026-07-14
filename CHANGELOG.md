@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.14.0 — Knowledge Base
+
+### Added
+- Knowledge Base page at `/knowledge-base` with responsive grid layout (1/2/3 columns)
+- `KnowledgeBase` Prisma model with title, content (markdown), category, tags, attachments (JSON), isPinned, soft delete
+- `ProjectKnowledgeBase` junction table for many-to-many project linking
+- 9 server actions: getItems, getItem, createItem, updateItem, deleteItem, togglePin, getCategories, linkToProject, unlinkFromProject
+- Zod validation schemas with category enum and attachment limits
+- Category filter chips with color-coded categories: Brand Guidelines (blue), API Documentation (green), Style Guide (purple), Client Reference (amber), Process (rose), General (gray)
+- Tag input with autocomplete, keyboard support, and duplicate prevention
+- Image attachment upload with drag-and-drop, preview thumbnails, 5MB limit, max 10 images
+- Slide-over panel for reading full articles with markdown rendering and image gallery
+- Pin/unpin articles with dedicated pinned section
+- Search across title, content, and tags (debounced 300ms)
+- Empty state and no-results state with clear filters button
+- Loading skeleton grid
+- Knowledge Base navigation link with BookOpenIcon
+
+### Changed
+- Proxy updated to protect `/knowledge-base` route
+- Navigation updated with Knowledge Base entry
+
+### Security
+- All actions rate-limited via withRateLimit wrapper
+- Owner-only access via getAuthenticatedUserId
+
 ## v0.13.0 — Rate Limiting
 
 ### Added

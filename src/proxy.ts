@@ -111,7 +111,8 @@ export const proxy = auth(async (req) => {
     pathname.startsWith("/settings") ||
     pathname.startsWith("/clients") ||
     pathname.startsWith("/projects") ||
-    pathname.startsWith("/tasks");
+    pathname.startsWith("/tasks") ||
+    pathname.startsWith("/knowledge-base");
 
   if (isProtected && !isLoggedIn) {
     const signInUrl = new URL("/login", req.nextUrl.origin);
