@@ -1,3 +1,3 @@
-Feature: landing-page
+Feature: drag-and-drop
 Phase: Complete
 Status: Done

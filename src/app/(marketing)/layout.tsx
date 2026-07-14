@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { siteConfig } from "@/config/site"
 
 export const metadata: Metadata = {
   title: "AI Agency OS — The Operating System for AI-Powered Agencies",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AI Agency OS",
     description: "The operating system for AI-powered agencies.",
-    url: "https://aiagencyos.com",
+    url: siteConfig.url,
     siteName: "AI Agency OS",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },

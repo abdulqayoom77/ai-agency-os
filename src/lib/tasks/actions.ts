@@ -2,11 +2,11 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema } from "@/lib/validations/task";
+import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema, type TaskData } from "@/lib/validations/task";
 
-export type TaskActionSuccess = {
+export type TaskActionSuccess<T = unknown> = {
   success: true;
-  data: unknown;
+  data: T;
 };
 
 export type TaskActionError = {
@@ -14,9 +14,9 @@ export type TaskActionError = {
   error: string;
 };
 
-export type TaskActionResult = TaskActionSuccess | TaskActionError;
+export type TaskActionResult<T = unknown> = TaskActionSuccess<T> | TaskActionError;
 
-export async function getTasks(): Promise<TaskActionResult> {
+export async function getTasks(): Promise<TaskActionResult<TaskData[]>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -40,7 +40,7 @@ export async function getTasks(): Promise<TaskActionResult> {
   }
 }
 
-export async function getTask(id: string): Promise<TaskActionResult> {
+export async function getTask(id: string): Promise<TaskActionResult<TaskData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -71,7 +71,7 @@ export async function getTask(id: string): Promise<TaskActionResult> {
 export async function createTask(
   _prevState: TaskActionResult,
   formData: FormData,
-): Promise<TaskActionResult> {
+): Promise<TaskActionResult<TaskData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -118,7 +118,7 @@ export async function updateTask(
   id: string,
   _prevState: TaskActionResult,
   formData: FormData,
-): Promise<TaskActionResult> {
+): Promise<TaskActionResult<TaskData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -172,7 +172,7 @@ export async function updateTask(
 export async function updateTaskStatus(
   id: string,
   status: string,
-): Promise<TaskActionResult> {
+): Promise<TaskActionResult<TaskData>> {
   try {
     const userId = await getAuthenticatedUserId();
 
@@ -206,7 +206,7 @@ export async function updateTaskStatus(
   }
 }
 
-export async function deleteTask(id: string): Promise<TaskActionResult> {
+export async function deleteTask(id: string): Promise<TaskActionResult<{ id: string }>> {
   try {
     const userId = await getAuthenticatedUserId();
 
