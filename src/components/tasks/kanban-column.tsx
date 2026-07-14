@@ -1,5 +1,7 @@
 "use client"
 
+import { useDroppable } from "@dnd-kit/core"
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { KanbanCard } from "@/components/tasks/kanban-card"
 import type { TaskStatus, TaskData } from "@/lib/validations/task"
 
@@ -13,11 +15,16 @@ const columnStyles: Record<TaskStatus, { dot: string; label: string }> = {
 function KanbanColumn({
   status,
   tasks,
+  isOver,
 }: {
   status: TaskStatus
   tasks: TaskData[]
+  isOver?: boolean
 }) {
   const config = columnStyles[status]
+  const taskIds = tasks.map((t) => t.id)
+
+  const { setNodeRef } = useDroppable({ id: status })
 
   return (
     <div className="flex flex-col gap-3">
@@ -29,17 +36,24 @@ function KanbanColumn({
         <span className="ml-auto text-xs text-muted-foreground/70">{tasks.length}</span>
       </div>
 
-      <div className={`flex flex-col gap-2.5 rounded-xl bg-card border p-3 min-h-[calc(100vh-280px)] ${tasks.length === 0 ? "border-dashed border-border/40" : "border-border/80"}`}>
-        {tasks.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/30 p-6">
-            <p className="text-xs text-muted-foreground/60 italic">Drop tasks here</p>
-          </div>
-        ) : (
-          tasks.map((task) => (
-            <KanbanCard key={task.id} task={task} />
-          ))
-        )}
-      </div>
+      <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+        <div
+          ref={setNodeRef}
+          className={`flex flex-col gap-2.5 rounded-xl border p-3 min-h-[calc(100vh-280px)] transition-colors duration-150 ${
+            tasks.length === 0 ? "border-dashed border-border/40" : "border-border/80"
+          } ${isOver ? "bg-primary/5 ring-2 ring-primary/20 border-primary/30" : "bg-card"}`}
+        >
+          {tasks.length === 0 && !isOver ? (
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/30 p-6">
+              <p className="text-xs text-muted-foreground/60 italic">Drop tasks here</p>
+            </div>
+          ) : (
+            tasks.map((task) => (
+              <KanbanCard key={task.id} task={task} />
+            ))
+          )}
+        </div>
+      </SortableContext>
     </div>
   )
 }
