@@ -1,4 +1,6 @@
 import { v2 as cloudinary } from "cloudinary"
+import { getResourceType, FILE_CONFIG } from "@/lib/config/files"
+import type { CloudinaryResourceType } from "@/lib/config/files"
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -7,29 +9,31 @@ cloudinary.config({
   secure: true,
 })
 
+export { cloudinary }
+
 export type CloudinaryUploadResult = {
   url: string
   publicId: string
   format: string
-  resourceType: string
+  resourceType: CloudinaryResourceType
   bytes: number
 }
 
 export async function uploadToCloudinary(
   fileBuffer: Buffer,
   folder: string,
-  filename: string,
+  publicId: string,
   mimeType: string
 ): Promise<CloudinaryUploadResult> {
-  const resourceType = mimeType.startsWith("image/") ? "image" : "raw"
+  const resourceType = getResourceType(mimeType)
 
   const result = await new Promise<CloudinaryUploadResult>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
-        folder: `ai-agency-os/${folder}`,
-        public_id: filename.replace(/\.[^.]+$/, ""),
+        folder: `${FILE_CONFIG.cloudinaryFolder}/${folder}`,
+        public_id: publicId,
         resource_type: resourceType,
-        format: mimeType.split("/")[1]?.split("+")[0],
+        access_control: [{ access_type: "anonymous" }],
       },
       (error, result) => {
         if (error) return reject(error)
@@ -38,7 +42,7 @@ export async function uploadToCloudinary(
           url: result.secure_url,
           publicId: result.public_id,
           format: result.format,
-          resourceType: result.resource_type,
+          resourceType: result.resource_type as CloudinaryResourceType,
           bytes: result.bytes,
         })
       }
@@ -51,7 +55,7 @@ export async function uploadToCloudinary(
 
 export async function deleteFromCloudinary(
   publicId: string,
-  resourceType: "image" | "raw" = "image"
+  resourceType: CloudinaryResourceType = "image"
 ): Promise<void> {
   await cloudinary.uploader.destroy(publicId, {
     resource_type: resourceType,

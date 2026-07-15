@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { UploadIcon, Loader2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { uploadFile } from "@/lib/files/actions"
-import { ALLOWED_FILE_TYPES } from "@/lib/validations/files"
+import { ALLOWED_MIME_TYPES, FILE_CONFIG } from "@/lib/config/files"
 import type { FileData } from "@/lib/files/actions"
 
 function FileUploadZone({
@@ -64,7 +64,7 @@ function FileUploadZone({
     handleUpload(e.dataTransfer.files)
   }
 
-  const accept = ALLOWED_FILE_TYPES.join(",")
+  const accept = ALLOWED_MIME_TYPES.join(",")
 
   return (
     <div
@@ -97,7 +97,7 @@ function FileUploadZone({
           {isUploading ? "Uploading..." : "Drop files here or click to upload"}
         </p>
         <p className="text-xs text-muted-foreground/50 mt-1">
-          Images and documents up to 10MB
+          All file types up to {FILE_CONFIG.maxUploadSize / (1024 * 1024)}MB
         </p>
       </div>
 

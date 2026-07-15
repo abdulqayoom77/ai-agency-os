@@ -4,7 +4,12 @@ import { getAuthenticatedUserId } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/upload/cloudinary"
 import { withRateLimit } from "@/lib/rate-limit/actions"
-import { getFileCategory } from "@/lib/validations/files"
+import {
+  getFileCategory,
+  FILE_CONFIG,
+  ALLOWED_MIME_TYPES,
+} from "@/lib/config/files"
+import type { CloudinaryResourceType } from "@/lib/config/files"
 
 export type FileActionResult<T = unknown> =
   | { success: true; data: T }
@@ -16,6 +21,8 @@ export type FileData = {
   url: string
   publicId: string
   type: string
+  resourceType: string
+  format: string
   mimeType: string
   size: number
   folder: string
@@ -59,6 +66,8 @@ export async function getFiles(
       url: f.url,
       publicId: f.publicId,
       type: f.type,
+      resourceType: f.resourceType,
+      format: f.format,
       mimeType: f.mimeType,
       size: f.size,
       folder: f.folder,
@@ -72,17 +81,10 @@ export async function getFiles(
   }
 }
 
-const ALLOWED_TYPES = [
-  "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
-  "application/pdf", "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "text/plain", "text/csv",
-]
-
 export async function uploadFile(
   formData: FormData
 ): Promise<FileActionResult<FileData>> {
-  return withRateLimit("create", async () => {
+  try {
     const userId = await getAuthenticatedUserId()
 
     const file = formData.get("file") as File | null
@@ -92,22 +94,23 @@ export async function uploadFile(
       throw new Error("No file provided")
     }
 
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      throw new Error("File type not allowed")
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      throw new Error(`File type not allowed: ${file.type}`)
     }
 
-    const maxSize = 10 * 1024 * 1024
-    if (file.size > maxSize) {
-      throw new Error("File must be less than 10MB")
+    if (file.size > FILE_CONFIG.maxUploadSize) {
+      throw new Error(`File must be less than ${FILE_CONFIG.maxUploadSize / (1024 * 1024)}MB`)
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
     const category = getFileCategory(file.type)
-    const timestamp = Date.now()
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
-    const filename = `${safeName.replace(/\.[^.]+$/, "")}_${timestamp}`
+    const publicId = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
 
-    const result = await uploadToCloudinary(buffer, folder, filename, file.type)
+    const result = await uploadToCloudinary(buffer, folder, publicId, file.type)
+
+    if (!result.url || !result.publicId) {
+      throw new Error("Cloudinary upload returned incomplete data: " + JSON.stringify(result))
+    }
 
     const dbFile = await prisma.file.create({
       data: {
@@ -115,6 +118,8 @@ export async function uploadFile(
         url: result.url,
         publicId: result.publicId,
         type: category,
+        resourceType: result.resourceType,
+        format: result.format,
         mimeType: file.type,
         size: file.size,
         folder,
@@ -123,17 +128,31 @@ export async function uploadFile(
     })
 
     return {
-      id: dbFile.id,
-      name: dbFile.name,
-      url: dbFile.url,
-      publicId: dbFile.publicId,
-      type: dbFile.type,
-      mimeType: dbFile.mimeType,
-      size: dbFile.size,
-      folder: dbFile.folder,
-      createdAt: dbFile.createdAt.toISOString(),
+      success: true,
+      data: {
+        id: dbFile.id,
+        name: dbFile.name,
+        url: dbFile.url,
+        publicId: dbFile.publicId,
+        type: dbFile.type,
+        resourceType: dbFile.resourceType,
+        format: dbFile.format,
+        mimeType: dbFile.mimeType,
+        size: dbFile.size,
+        folder: dbFile.folder,
+        createdAt: dbFile.createdAt.toISOString(),
+      },
     }
-  })
+  } catch (error) {
+    console.error("[uploadFile] failed:", error)
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === "string"
+          ? error
+          : JSON.stringify(error)
+    return { success: false, error: message }
+  }
 }
 
 export async function deleteFile(
@@ -150,8 +169,10 @@ export async function deleteFile(
       throw new Error("File not found")
     }
 
-    const resourceType = file.type === "image" ? "image" : "raw"
-    await deleteFromCloudinary(file.publicId, resourceType as "image" | "raw")
+    await deleteFromCloudinary(
+      file.publicId,
+      file.resourceType as CloudinaryResourceType
+    )
 
     await prisma.file.delete({ where: { id } })
   })
