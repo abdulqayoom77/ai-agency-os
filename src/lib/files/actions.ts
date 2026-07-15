@@ -2,7 +2,7 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
-import { uploadToCloudinary, deleteFromCloudinary, generateCloudinaryDownloadUrl } from "@/lib/upload/cloudinary"
+import { uploadToCloudinary, deleteFromCloudinary, generateCloudinaryDownloadUrl, generateCloudinaryPreviewUrl } from "@/lib/upload/cloudinary"
 import { withRateLimit } from "@/lib/rate-limit/actions"
 import {
   getFileCategory,
@@ -21,6 +21,7 @@ export type FileData = {
   id: string
   name: string
   url: string
+  previewUrl: string
   publicId: string
   type: string
   resourceType: string
@@ -67,6 +68,11 @@ export async function getFiles(
       id: f.id,
       name: f.name,
       url: f.url,
+      previewUrl: generateCloudinaryPreviewUrl(
+        f.publicId,
+        f.resourceType as CloudinaryResourceType,
+        f.format
+      ),
       publicId: f.publicId,
       type: f.type,
       resourceType: f.resourceType,
@@ -164,6 +170,11 @@ export async function uploadFile(
         id: dbFile.id,
         name: dbFile.name,
         url: dbFile.url,
+        previewUrl: generateCloudinaryPreviewUrl(
+          dbFile.publicId,
+          dbFile.resourceType as CloudinaryResourceType,
+          dbFile.format
+        ),
         publicId: dbFile.publicId,
         type: dbFile.type,
         resourceType: dbFile.resourceType,
@@ -226,6 +237,11 @@ export async function registerUploadedFile(data: {
         id: dbFile.id,
         name: dbFile.name,
         url: dbFile.url,
+        previewUrl: generateCloudinaryPreviewUrl(
+          dbFile.publicId,
+          dbFile.resourceType as CloudinaryResourceType,
+          dbFile.format
+        ),
         publicId: dbFile.publicId,
         type: dbFile.type,
         resourceType: dbFile.resourceType,

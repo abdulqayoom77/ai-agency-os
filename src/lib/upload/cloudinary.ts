@@ -75,3 +75,17 @@ export function generateCloudinaryDownloadUrl(
     transformation: [{ flags: "attachment" }],
   })
 }
+
+export function generateCloudinaryPreviewUrl(
+  publicId: string,
+  resourceType: CloudinaryResourceType,
+  format: string
+): string {
+  return cloudinary.url(publicId, {
+    resource_type: resourceType,
+    type: "upload",
+    format: format || undefined,
+    secure: true,
+    sign_url: false,
+  })
+}

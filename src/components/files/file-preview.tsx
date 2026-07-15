@@ -725,7 +725,7 @@ function FilePreview({
   const isAudio = file.mimeType.startsWith("audio/")
   const isText = file.mimeType.startsWith("text/") || file.mimeType === "application/json" || file.mimeType === "application/xml"
 
-  const previewUrl = file.url
+  const previewUrl = file.previewUrl || file.url
   const downloadUrl = file.downloadUrl
   const cleanName = normalizeFileName(file.name)
 
@@ -852,11 +852,11 @@ function FilePreview({
               ) : isPdf ? (
                 <PdfViewer url={previewUrl} onOpenExternal={handleOpenExternal} zoom={zoom} fitMode={fitMode} onZoomChange={setZoom} />
               ) : isVideo ? (
-                <VideoViewer url={file.url} />
+                <VideoViewer url={previewUrl} />
               ) : isAudio ? (
-                <AudioViewer url={file.url} name={file.name} />
+                <AudioViewer url={previewUrl} name={file.name} />
               ) : isText ? (
-                <TextViewer url={file.url} mimeType={file.mimeType} />
+                <TextViewer url={previewUrl} mimeType={file.mimeType} />
               ) : null
             ) : (
               <UnsupportedPreview
