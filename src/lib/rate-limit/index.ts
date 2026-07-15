@@ -41,28 +41,33 @@ export async function checkRateLimit(
   const windowStart = new Date(now.getTime() - config.windowMs)
   const expiresAt = new Date(now.getTime() + config.windowMs)
 
-  const existing = await prisma.rateLimit.findUnique({
+  // Atomic upsert: create or increment in a single DB operation
+  await prisma.rateLimit.upsert({
+    where: { key_windowStart: { key, windowStart } },
+    create: { key, count: 1, windowStart: now, expiresAt },
+    update: { count: { increment: 1 } },
+  })
+
+  // Read the current count after atomic increment
+  const record = await prisma.rateLimit.findUnique({
     where: { key_windowStart: { key, windowStart } },
   })
 
-  if (!existing) {
-    await prisma.rateLimit.create({
-      data: { key, count: 1, windowStart: now, expiresAt },
-    })
+  if (!record) {
     return { allowed: true, remaining: config.limit - 1, retryAfter: 0 }
   }
 
-  if (existing.count >= config.limit) {
-    const retryAfter = Math.ceil((existing.expiresAt.getTime() - now.getTime()) / 1000)
+  if (record.count > config.limit) {
+    // Over limit — decrement back to boundary
+    await prisma.rateLimit.update({
+      where: { id: record.id },
+      data: { count: { decrement: 1 } },
+    })
+    const retryAfter = Math.ceil((record.expiresAt.getTime() - now.getTime()) / 1000)
     return { allowed: false, remaining: 0, retryAfter }
   }
 
-  await prisma.rateLimit.update({
-    where: { id: existing.id },
-    data: { count: { increment: 1 } },
-  })
-
-  return { allowed: true, remaining: config.limit - existing.count - 1, retryAfter: 0 }
+  return { allowed: true, remaining: config.limit - record.count, retryAfter: 0 }
 }
 
 export async function cleanupExpiredRateLimits(): Promise<number> {

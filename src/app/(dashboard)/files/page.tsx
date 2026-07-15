@@ -31,6 +31,7 @@ import { useUpload } from "@/hooks/use-upload"
 import {
   getFiles,
   deleteFile,
+  renameFile,
   type FileData,
 } from "@/lib/files/actions"
 import {
@@ -170,6 +171,16 @@ function FilesPage() {
     }
   }
 
+  async function handleRename(id: string, newName: string) {
+    const result = await renameFile(id, newName)
+    if (result.success) {
+      setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, name: result.data.name } : f)))
+      toast.success("File renamed")
+    } else {
+      toast.error(result.error)
+    }
+  }
+
   const activeFilters = search || filterType !== "all"
 
   function renderFileList(fileList: FileData[], isImageSection = false) {
@@ -182,6 +193,7 @@ function FilesPage() {
               file={file}
               onPreview={() => setPreviewingFile(file)}
               onDelete={() => setDeletingFile(file)}
+              onRename={(name) => handleRename(file.id, name)}
             />
           ))}
         </div>
@@ -193,8 +205,8 @@ function FilesPage() {
           <FileRow
             key={file.id}
             file={file}
-            onPreview={() => setPreviewingFile(file)}
             onDelete={() => setDeletingFile(file)}
+            onRename={(name) => handleRename(file.id, name)}
           />
         ))}
       </div>

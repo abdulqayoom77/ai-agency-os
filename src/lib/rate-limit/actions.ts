@@ -8,23 +8,24 @@ export async function withRateLimit<T>(
   fn: () => Promise<T>
 ): Promise<
   | { success: true; data: T }
-  | { success: false; error: string; retryAfter: number }
+  | { success: false; error: string; retryAfter?: number }
 > {
-  try {
-    const userId = await getAuthenticatedUserId()
-    const config = getActionLimit(action)
-    const key = `action:${action}:${userId}`
+  const userId = await getAuthenticatedUserId()
 
-    const result = await checkRateLimit(key, config)
-    if (!result.allowed) {
-      const retryMinutes = Math.ceil(result.retryAfter / 60)
-      return {
-        success: false,
-        error: `Too many ${action} operations. Please try again in ${retryMinutes} minute${retryMinutes > 1 ? "s" : ""}.`,
-        retryAfter: result.retryAfter,
-      }
+  const config = getActionLimit(action)
+  const key = `action:${action}:${userId}`
+
+  const result = await checkRateLimit(key, config)
+  if (!result.allowed) {
+    const retryMinutes = Math.ceil(result.retryAfter / 60)
+    return {
+      success: false,
+      error: `Too many ${action} operations. Please try again in ${retryMinutes} minute${retryMinutes > 1 ? "s" : ""}.`,
+      retryAfter: result.retryAfter,
     }
+  }
 
+  try {
     const data = await fn()
     return { success: true, data }
   } catch (error) {
@@ -35,6 +36,6 @@ export async function withRateLimit<T>(
         : typeof error === "string"
           ? error
           : String(error)
-    return { success: false, error: message, retryAfter: 0 }
+    return { success: false, error: message }
   }
 }

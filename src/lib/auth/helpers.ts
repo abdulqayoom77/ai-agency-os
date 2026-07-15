@@ -37,12 +37,19 @@ export async function createPasswordResetToken(userId: string): Promise<string> 
 }
 
 export async function validatePasswordResetToken(token: string): Promise<{ userId: string } | null> {
-  const record = await prisma.passwordResetToken.findUnique({ where: { token } });
-  if (!record || record.expiresAt < new Date()) {
-    if (record) await prisma.passwordResetToken.delete({ where: { id: record.id } });
-    return null;
+  // Atomic: delete valid token and return userId in one operation
+  const now = new Date()
+  const result = await prisma.$queryRaw<{ userId: string }[]>`
+    DELETE FROM "PasswordResetToken"
+    WHERE token = ${token} AND "expiresAt" > ${now}
+    RETURNING "userId"
+  `
+  if (result.length > 0) {
+    return { userId: result[0].userId }
   }
-  return { userId: record.userId };
+  // Clean up expired token if present
+  await prisma.passwordResetToken.deleteMany({ where: { token } })
+  return null
 }
 
 export async function invalidatePasswordResetTokens(userId: string): Promise<void> {
@@ -63,12 +70,17 @@ export async function createEmailVerificationToken(userId: string): Promise<stri
 }
 
 export async function validateEmailVerificationToken(token: string): Promise<{ userId: string } | null> {
-  const record = await prisma.emailVerificationToken.findUnique({ where: { token } });
-  if (!record || record.expiresAt < new Date()) {
-    if (record) await prisma.emailVerificationToken.delete({ where: { id: record.id } });
-    return null;
+  const now = new Date()
+  const result = await prisma.$queryRaw<{ userId: string }[]>`
+    DELETE FROM "EmailVerificationToken"
+    WHERE token = ${token} AND "expiresAt" > ${now}
+    RETURNING "userId"
+  `
+  if (result.length > 0) {
+    return { userId: result[0].userId }
   }
-  return { userId: record.userId };
+  await prisma.emailVerificationToken.deleteMany({ where: { token } })
+  return null
 }
 
 export async function invalidateEmailVerificationTokens(userId: string): Promise<void> {

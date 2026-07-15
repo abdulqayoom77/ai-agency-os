@@ -16,20 +16,8 @@ interface SendEmailOptions {
   url?: string;
 }
 
-export async function sendEmail({ to, subject, html, url }: SendEmailOptions) {
-  if (process.env.NODE_ENV !== "production") {
-    console.log(`\n[DEV EMAIL] To: ${to}`);
-    console.log(`[DEV EMAIL] Subject: ${subject}`);
-    if (url) console.log(`[DEV EMAIL] Link: ${url}`);
-    console.log(`[DEV EMAIL] Body: ${html}\n`);
-    return { success: true };
-  }
-
-  if (!process.env.RESEND_API_KEY) {
-    console.log(`\n[DEV EMAIL] To: ${to}`);
-    console.log(`[DEV EMAIL] Subject: ${subject}`);
-    if (url) console.log(`[DEV EMAIL] Link: ${url}`);
-    console.log(`[DEV EMAIL] Body: ${html}\n`);
+export async function sendEmail({ to, subject, html }: SendEmailOptions) {
+  if (process.env.NODE_ENV !== "production" || !process.env.RESEND_API_KEY) {
     return { success: true };
   }
 

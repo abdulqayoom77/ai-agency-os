@@ -15,10 +15,20 @@
 - User avatars now upload to Cloudinary (replaced base64 storage)
 - Old Cloudinary avatars auto-deleted on replacement
 - Files navigation link with FolderOpenIcon and shortcut G F
+- File preview modal split into focused sub-components (ImageViewer, PdfViewer, TextViewer, VideoViewer, AudioViewer)
+- Inline file rename (pencil icon → input → confirm/cancel)
+- File rename server action with validation
 
 ### Changed
 - Knowledge Base attachment type now includes `publicId` for Cloudinary deletion
 - Avatar upload no longer uses canvas resize — Cloudinary handles transformations
+- File preview modal refactored from single 1450-line file to 12 focused modules
+- File card now uses shared utilities from `file-preview-utils.ts` (eliminated duplication)
+
+### Removed
+- `console.log` debug statements from production code (uploadFile, email client)
+- Root-level debug scripts (`test-debug.mjs`, `test-cloudinary-audit.mjs`)
+- Empty `scripts/` directory
 
 ---
 

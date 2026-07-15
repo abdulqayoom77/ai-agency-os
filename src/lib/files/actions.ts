@@ -142,13 +142,6 @@ export async function uploadFile(
       throw new Error("Cloudinary upload returned incomplete data: " + JSON.stringify(result))
     }
 
-    console.log("[uploadFile] Cloudinary response:", {
-      public_id: result.publicId,
-      resource_type: result.resourceType,
-      format: result.format,
-      secure_url: result.url,
-    })
-
     const dbFile = await prisma.file.create({
       data: {
         name: file.name,
@@ -283,5 +276,56 @@ export async function deleteFile(
     )
 
     await prisma.file.delete({ where: { id } })
+  })
+}
+
+export async function renameFile(
+  id: string,
+  newName: string
+): Promise<FileActionResult<FileData>> {
+  return withRateLimit("update", async () => {
+    const userId = await getAuthenticatedUserId()
+
+    const trimmed = newName.trim()
+    if (!trimmed) {
+      throw new Error("File name cannot be empty")
+    }
+
+    const file = await prisma.file.findFirst({
+      where: { id, userId, deletedAt: null },
+    })
+
+    if (!file) {
+      throw new Error("File not found")
+    }
+
+    const updated = await prisma.file.update({
+      where: { id },
+      data: { name: trimmed },
+    })
+
+    return {
+      id: updated.id,
+      name: updated.name,
+      url: updated.url,
+      previewUrl: generateCloudinaryPreviewUrl(
+        updated.publicId,
+        updated.resourceType as CloudinaryResourceType,
+        updated.format
+      ),
+      publicId: updated.publicId,
+      type: updated.type,
+      resourceType: updated.resourceType,
+      format: updated.format,
+      mimeType: updated.mimeType,
+      size: updated.size,
+      folder: updated.folder,
+      createdAt: updated.createdAt.toISOString(),
+      downloadUrl: generateCloudinaryDownloadUrl(
+        updated.publicId,
+        updated.resourceType as CloudinaryResourceType,
+        updated.format
+      ),
+    }
   })
 }

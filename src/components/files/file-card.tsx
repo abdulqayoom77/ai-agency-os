@@ -1,11 +1,15 @@
 "use client"
 
+import { useState, useRef, useEffect } from "react"
 import {
   ImageIcon,
   FileTextIcon,
   Trash2Icon,
-  EyeIcon,
+  ExternalLinkIcon,
   DownloadIcon,
+  PencilIcon,
+  CheckIcon,
+  XIcon,
   FilmIcon,
   MusicIcon,
   ArchiveIcon,
@@ -19,40 +23,7 @@ import {
   getFileTypeStyle,
 } from "@/lib/upload/cloudinary-helpers"
 import type { FileMetadata } from "@/lib/upload/cloudinary-helpers"
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-function normalizeFileName(name: string): string {
-  return name.replace(/\.[^.]+$/, "")
-}
-
-function triggerDownload(url: string, filename: string) {
-  fetch(url)
-    .then((r) => {
-      if (!r.ok) throw new Error(`Download failed: ${r.status}`)
-      return r.blob()
-    })
-    .then((blob) => {
-      const blobUrl = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = blobUrl
-      a.download = filename
-      a.style.display = "none"
-      document.body.appendChild(a)
-      a.click()
-      setTimeout(() => {
-        document.body.removeChild(a)
-        URL.revokeObjectURL(blobUrl)
-      }, 100)
-    })
-    .catch(() => {
-      window.open(url, "_blank")
-    })
-}
+import { formatFileSize, normalizeFileName, triggerDownload } from "./file-preview-utils"
 
 const ICON_MAP = {
   image: ImageIcon,
@@ -71,21 +42,39 @@ function FileImageCard({
   file,
   onDelete,
   onPreview,
+  onRename,
 }: {
   file: FileData
   onDelete: () => void
   onPreview: () => void
+  onRename: (newName: string) => void
 }) {
-  const metadata: FileMetadata = {
-    publicId: file.publicId,
-    resourceType: file.resourceType as FileMetadata["resourceType"],
-    format: file.format,
-    name: file.name,
-    mimeType: file.mimeType,
-  }
-
-  const thumbnailUrl = file.type === "image" ? file.url : null
+  const thumbnailUrl = file.type === "image" ? file.previewUrl : null
   const cleanName = normalizeFileName(file.name)
+  const [editing, setEditing] = useState(false)
+  const [editValue, setEditValue] = useState(cleanName)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const committedRef = useRef(false)
+
+  useEffect(() => {
+    if (editing) {
+      committedRef.current = false
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    }
+  }, [editing])
+
+  function commit() {
+    if (committedRef.current) return
+    committedRef.current = true
+    const trimmed = editValue.trim()
+    if (trimmed && trimmed !== cleanName) {
+      onRename(trimmed)
+    } else {
+      setEditValue(cleanName)
+    }
+    setEditing(false)
+  }
 
   return (
     <div className="group relative rounded-xl border border-border/50 border-l-[3px] border-l-transparent dark:border-l-transparent bg-card overflow-hidden shadow-sm shadow-black/20 dark:shadow-black/40 transition-all hover:ring-1 hover:ring-border/30 dark:hover:ring-white/12">
@@ -110,9 +99,31 @@ function FileImageCard({
       </button>
 
       <div className="p-2 space-y-1">
-        <p className="text-xs font-medium truncate" title={cleanName}>
-          {cleanName}
-        </p>
+        {editing ? (
+          <div className="flex items-center gap-1">
+            <input
+              ref={inputRef}
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onBlur={commit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commit()
+                if (e.key === "Escape") { setEditValue(cleanName); setEditing(false) }
+              }}
+              className="flex-1 min-w-0 rounded border border-border bg-background px-1.5 py-0.5 text-xs font-medium outline-none focus:ring-1 focus:ring-ring"
+            />
+            <button type="button" onClick={commit} className="rounded p-0.5 hover:bg-muted transition-colors" title="Save">
+              <CheckIcon className="size-3 text-green-600" />
+            </button>
+            <button type="button" onClick={() => { setEditValue(cleanName); setEditing(false) }} className="rounded p-0.5 hover:bg-muted transition-colors" title="Cancel">
+              <XIcon className="size-3 text-muted-foreground" />
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs font-medium truncate" title={cleanName}>
+            {cleanName}
+          </p>
+        )}
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-muted-foreground/50">
             {formatFileSize(file.size)}
@@ -120,21 +131,23 @@ function FileImageCard({
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onPreview()
-              }}
+              onClick={(e) => { e.stopPropagation(); setEditValue(cleanName); setEditing(true) }}
               className="rounded p-0.5 hover:bg-muted transition-colors"
-              title="Preview"
+              title="Rename"
             >
-              <EyeIcon className="size-3 text-muted-foreground" />
+              <PencilIcon className="size-3 text-muted-foreground" />
             </button>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                triggerDownload(file.downloadUrl, file.name)
-              }}
+              onClick={(e) => { e.stopPropagation(); window.open(file.previewUrl, "_blank") }}
+              className="rounded p-0.5 hover:bg-muted transition-colors"
+              title="Open in new tab"
+            >
+              <ExternalLinkIcon className="size-3 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); triggerDownload(file.downloadUrl, file.name) }}
               className="rounded p-0.5 hover:bg-muted transition-colors"
               title="Download"
             >
@@ -142,10 +155,7 @@ function FileImageCard({
             </button>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete()
-              }}
+              onClick={(e) => { e.stopPropagation(); onDelete() }}
               className="rounded p-0.5 hover:bg-destructive/10 transition-colors"
               title="Delete"
             >
@@ -161,11 +171,11 @@ function FileImageCard({
 function FileRow({
   file,
   onDelete,
-  onPreview,
+  onRename,
 }: {
   file: FileData
   onDelete: () => void
-  onPreview: () => void
+  onRename: (newName: string) => void
 }) {
   const metadata: FileMetadata = {
     publicId: file.publicId,
@@ -179,6 +189,30 @@ function FileRow({
   const style = getFileTypeStyle(iconType)
   const IconComponent = ICON_MAP[iconType as keyof typeof ICON_MAP] ?? FileIcon
   const cleanName = normalizeFileName(file.name)
+  const [editing, setEditing] = useState(false)
+  const [editValue, setEditValue] = useState(cleanName)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const committedRef = useRef(false)
+
+  useEffect(() => {
+    if (editing) {
+      committedRef.current = false
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    }
+  }, [editing])
+
+  function commit() {
+    if (committedRef.current) return
+    committedRef.current = true
+    const trimmed = editValue.trim()
+    if (trimmed && trimmed !== cleanName) {
+      onRename(trimmed)
+    } else {
+      setEditValue(cleanName)
+    }
+    setEditing(false)
+  }
 
   return (
     <div className={`group flex items-center gap-3 rounded-lg border border-border/50 border-l-[3px] ${style.border} ${style.darkBorder} bg-card px-3 py-2.5 sm:px-4 sm:py-3 transition-colors hover:bg-muted/30`}>
@@ -189,9 +223,31 @@ function FileRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium truncate" title={cleanName}>
-          {cleanName}
-        </p>
+        {editing ? (
+          <div className="flex items-center gap-1.5">
+            <input
+              ref={inputRef}
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onBlur={commit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commit()
+                if (e.key === "Escape") { setEditValue(cleanName); setEditing(false) }
+              }}
+              className="flex-1 min-w-0 rounded border border-border bg-background px-2 py-1 text-sm font-medium outline-none focus:ring-1 focus:ring-ring"
+            />
+            <button type="button" onClick={commit} className="rounded p-1 hover:bg-muted transition-colors" title="Save">
+              <CheckIcon className="size-3.5 text-green-600" />
+            </button>
+            <button type="button" onClick={() => { setEditValue(cleanName); setEditing(false) }} className="rounded p-1 hover:bg-muted transition-colors" title="Cancel">
+              <XIcon className="size-3.5 text-muted-foreground" />
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm font-medium truncate" title={cleanName}>
+            {cleanName}
+          </p>
+        )}
         <div className="flex items-center gap-2 mt-0.5">
           <span
             className={`rounded-[4px] ${style.badge} ${style.darkBadge} px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wider`}
@@ -211,11 +267,19 @@ function FileRow({
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
-          onClick={() => onPreview()}
+          onClick={() => { setEditValue(cleanName); setEditing(true) }}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          title="Preview"
+          title="Rename"
         >
-          <EyeIcon className="size-4" />
+          <PencilIcon className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => window.open(file.previewUrl, "_blank")}
+          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          title="Open in new tab"
+        >
+          <ExternalLinkIcon className="size-4" />
         </button>
         <button
           type="button"

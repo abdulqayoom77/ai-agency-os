@@ -17,6 +17,27 @@ Currently all images are stored as base64 strings in PostgreSQL, which bloats th
 
 ---
 
+# Prerequisites
+
+## Cloudinary Setup
+
+Required for Free Cloudinary accounts:
+
+Settings → Security
+
+Allow delivery of PDF and ZIP files
+
+Without this:
+
+- PDF uploads succeed
+- Assets appear in Media Library
+- All PDF URLs return HTTP 401
+- Preview and download both fail
+
+Images continue to work, making the issue appear like an application bug.
+
+---
+
 # User Story
 
 As an agency user, I want to upload images and documents to Cloudinary so that my files are served via CDN, don't bloat the database, and can be reused across projects, articles, and my profile.

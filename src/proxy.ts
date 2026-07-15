@@ -13,7 +13,8 @@ export const proxy = auth(async (req) => {
   const { pathname } = req.nextUrl;
 
   const isApiAuth = pathname.startsWith("/api/auth");
-  const isStatic = pathname.startsWith("/_next") || pathname.includes(".");
+  const lastSegment = pathname.split("/").pop() ?? "";
+  const isStatic = pathname.startsWith("/_next") || lastSegment.includes(".");
 
   if (isApiAuth || isStatic) {
     return NextResponse.next();

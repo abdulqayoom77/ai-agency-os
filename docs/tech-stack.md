@@ -20,7 +20,9 @@
 
 ## Storage
 
-- Cloudflare R2
+- Cloudinary (CDN + object storage)
+
+> **Free accounts:** Enable "Allow delivery of PDF and ZIP files" in Settings → Security. Without this, PDF uploads succeed but all PDF URLs return HTTP 401. See `context/features/files/files.md` for details.
 
 ## Email
 
