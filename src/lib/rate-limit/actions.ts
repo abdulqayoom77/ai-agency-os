@@ -28,7 +28,13 @@ export async function withRateLimit<T>(
     const data = await fn()
     return { success: true, data }
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Action failed"
+    console.error(`[withRateLimit] ${action} action failed:`, error)
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === "string"
+          ? error
+          : String(error)
     return { success: false, error: message, retryAfter: 0 }
   }
 }

@@ -1,10 +1,11 @@
 "use client"
 
 import { useRef, useState, useCallback } from "react"
+import { toast } from "sonner"
 import { UploadIcon, Loader2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { uploadFile } from "@/lib/files/actions"
-import { ALLOWED_FILE_TYPES } from "@/lib/validations/files"
+import { ALLOWED_MIME_TYPES, FILE_CONFIG } from "@/lib/config/files"
 import type { FileData } from "@/lib/files/actions"
 
 function FileUploadZone({
@@ -34,9 +35,11 @@ function FileUploadZone({
 
         if (result.success) {
           onUploadComplete(result.data)
+        } else {
+          toast.error(result.error || "Upload failed")
         }
       } catch {
-        // error handled by server action toast
+        toast.error("Upload failed. Please try again.")
       } finally {
         setIsUploading(false)
         if (inputRef.current) inputRef.current.value = ""
@@ -61,14 +64,14 @@ function FileUploadZone({
     handleUpload(e.dataTransfer.files)
   }
 
-  const accept = ALLOWED_FILE_TYPES.join(",")
+  const accept = ALLOWED_MIME_TYPES.join(",")
 
   return (
     <div
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onClick={() => inputRef.current?.click()}
+      onClick={() => !isUploading && inputRef.current?.click()}
       className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 transition-all cursor-pointer ${
         isDragOver
           ? "border-primary bg-primary/5"
@@ -94,7 +97,7 @@ function FileUploadZone({
           {isUploading ? "Uploading..." : "Drop files here or click to upload"}
         </p>
         <p className="text-xs text-muted-foreground/50 mt-1">
-          Images and documents up to 10MB
+          All file types up to {FILE_CONFIG.maxUploadSize / (1024 * 1024)}MB
         </p>
       </div>
 

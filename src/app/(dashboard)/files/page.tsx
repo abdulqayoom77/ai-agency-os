@@ -2,9 +2,21 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { toast } from "sonner"
-import { SearchIcon, FolderOpenIcon, ImageIcon, FileTextIcon } from "lucide-react"
+import {
+  SearchIcon,
+  FolderOpenIcon,
+  ImageIcon,
+  FileTextIcon,
+  UploadIcon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
 import { PageContainer } from "@/components/shared/page-container"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
@@ -24,7 +36,7 @@ function FilesPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [filterType, setFilterType] = useState<FilterType>("all")
-  const [showUpload, setShowUpload] = useState(false)
+  const [uploadOpen, setUploadOpen] = useState(false)
   const [previewingFile, setPreviewingFile] = useState<FileData | null>(null)
   const [deletingFile, setDeletingFile] = useState<FileData | null>(null)
 
@@ -36,6 +48,8 @@ function FilesPage() {
     )
     if (result.success) {
       setFiles(result.data)
+    } else {
+      toast.error(result.error)
     }
     setLoading(false)
   }, [search, filterType])
@@ -78,23 +92,11 @@ function FilesPage() {
             className="pl-9"
           />
         </div>
-        <Button onClick={() => setShowUpload(!showUpload)} className="shrink-0">
-          {showUpload ? "Hide upload" : "Upload file"}
+        <Button onClick={() => setUploadOpen(true)} className="shrink-0 gap-1.5">
+          <UploadIcon className="size-4" />
+          Upload file
         </Button>
       </div>
-
-      {showUpload && (
-        <div className="mt-4">
-          <FileUploadZone
-            folder="general"
-            onUploadComplete={(file) => {
-              setFiles((prev) => [file, ...prev])
-              setShowUpload(false)
-              toast.success("File uploaded")
-            }}
-          />
-        </div>
-      )}
 
       <div className="flex gap-2 mt-4">
         {([
@@ -149,7 +151,7 @@ function FilesPage() {
                 Clear filters
               </Button>
             ) : (
-              <Button onClick={() => setShowUpload(true)}>
+              <Button onClick={() => setUploadOpen(true)}>
                 Upload file
               </Button>
             )
@@ -167,6 +169,24 @@ function FilesPage() {
           ))}
         </div>
       )}
+
+      <Sheet open={uploadOpen} onOpenChange={setUploadOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle>Upload file</SheetTitle>
+          </SheetHeader>
+          <div className="mt-6">
+            <FileUploadZone
+              folder="general"
+              onUploadComplete={(file) => {
+                setFiles((prev) => [file, ...prev])
+                setUploadOpen(false)
+                toast.success("File uploaded")
+              }}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <FilePreview
         file={previewingFile}

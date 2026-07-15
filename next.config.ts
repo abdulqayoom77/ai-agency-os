@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "50mb",
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/dszvergc3/**",
+      },
+    ],
+  },
   allowedDevOrigins: ["192.168.80.77"],
 };
 
