@@ -37,7 +37,7 @@ As an agency user, I want to upload images and documents to Cloudinary so that m
 - FR1: Cloudinary integration for all file uploads (server-side, no client SDK)
 - FR2: Global Files page at `/files` with grid/list view
 - FR3: Upload images (jpg, png, gif, webp, svg) and documents (pdf, doc, txt, csv)
-- FR4: Max 10MB per file
+- FR4: Max 50MB per file
 - FR5: Search files by name
 - FR6: Filter by type (images / documents / all)
 - FR7: Delete file from Cloudinary + DB
@@ -166,7 +166,7 @@ Migration Actions:
 // src/lib/validations/files.ts
 import { z } from "zod/v4"
 
-export const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
+export const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
 
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",

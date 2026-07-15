@@ -346,9 +346,9 @@ export async function uploadKBAttachment(
       return { success: false, error: "Only images are allowed" }
     }
 
-    const maxSize = 10 * 1024 * 1024
+    const maxSize = 50 * 1024 * 1024
     if (file.size > maxSize) {
-      return { success: false, error: "File must be less than 10MB" }
+      return { success: false, error: "File must be less than 50MB" }
     }
 
     const { uploadToCloudinary } = await import("@/lib/upload/cloudinary")

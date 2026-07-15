@@ -123,7 +123,7 @@ function AttachmentUpload({
             {isProcessing ? "Uploading..." : "Add images"}
           </Button>
           <span className="text-[10px] text-muted-foreground/50">
-            {attachments.length}/{MAX_IMAGES} images. Max 10MB each.
+            {attachments.length}/{MAX_IMAGES} images. Max 50MB each.
           </span>
         </div>
       )}

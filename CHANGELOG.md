@@ -6,7 +6,7 @@
 - Cloudinary integration for all file uploads (server-side, API secret never exposed to client)
 - `/files` page with responsive grid (1-4 columns), search, and type filters (All / Images / Documents)
 - `File` Prisma model with url, publicId, type, mimeType, size, folder, soft delete
-- File upload zone with drag-and-drop, 10MB limit
+- File upload zone with drag-and-drop, 50MB limit
 - File cards with image previews, document icons, hover actions (open, delete)
 - File preview slide-over with full-size image view and document download
 - Type filter chips (All, Images, Documents) with counts

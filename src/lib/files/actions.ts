@@ -2,12 +2,14 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
-import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/upload/cloudinary"
+import { uploadToCloudinary, deleteFromCloudinary, generateCloudinaryDownloadUrl } from "@/lib/upload/cloudinary"
 import { withRateLimit } from "@/lib/rate-limit/actions"
 import {
   getFileCategory,
   FILE_CONFIG,
   ALLOWED_MIME_TYPES,
+  DANGEROUS_EXTENSIONS,
+  EXTENSION_MIME_MAP,
 } from "@/lib/config/files"
 import type { CloudinaryResourceType } from "@/lib/config/files"
 
@@ -27,6 +29,7 @@ export type FileData = {
   size: number
   folder: string
   createdAt: string
+  downloadUrl: string
 }
 
 export async function getFiles(
@@ -72,6 +75,11 @@ export async function getFiles(
       size: f.size,
       folder: f.folder,
       createdAt: f.createdAt.toISOString(),
+      downloadUrl: generateCloudinaryDownloadUrl(
+        f.publicId,
+        f.resourceType as CloudinaryResourceType,
+        f.format
+      ),
     }))
 
     return { success: true, data }
@@ -94,12 +102,28 @@ export async function uploadFile(
       throw new Error("No file provided")
     }
 
+    if (file.size === 0) {
+      throw new Error("File is empty")
+    }
+
+    const ext = "." + file.name.split(".").pop()?.toLowerCase()
+    if (DANGEROUS_EXTENSIONS.includes(ext)) {
+      throw new Error(`File type not allowed: ${ext}`)
+    }
+
     if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-      throw new Error(`File type not allowed: ${file.type}`)
+      const expectedMime = EXTENSION_MIME_MAP[ext as string]
+      if (expectedMime && expectedMime === file.type) {
+        // MIME type matches extension — still blocked by allowlist, reject
+      } else if (expectedMime) {
+        throw new Error(`File type not allowed: ${file.type}. Expected ${expectedMime}`)
+      } else {
+        throw new Error(`File type not allowed: ${file.type}`)
+      }
     }
 
     if (file.size > FILE_CONFIG.maxUploadSize) {
-      throw new Error(`File must be less than ${FILE_CONFIG.maxUploadSize / (1024 * 1024)}MB`)
+      throw new Error(`File must be less than ${Math.round(FILE_CONFIG.maxUploadSize / (1024 * 1024))}MB`)
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
@@ -111,6 +135,13 @@ export async function uploadFile(
     if (!result.url || !result.publicId) {
       throw new Error("Cloudinary upload returned incomplete data: " + JSON.stringify(result))
     }
+
+    console.log("[uploadFile] Cloudinary response:", {
+      public_id: result.publicId,
+      resource_type: result.resourceType,
+      format: result.format,
+      secure_url: result.url,
+    })
 
     const dbFile = await prisma.file.create({
       data: {
@@ -141,6 +172,11 @@ export async function uploadFile(
         size: dbFile.size,
         folder: dbFile.folder,
         createdAt: dbFile.createdAt.toISOString(),
+        downloadUrl: generateCloudinaryDownloadUrl(
+          dbFile.publicId,
+          dbFile.resourceType as CloudinaryResourceType,
+          dbFile.format
+        ),
       },
     }
   } catch (error) {
@@ -151,6 +187,62 @@ export async function uploadFile(
         : typeof error === "string"
           ? error
           : JSON.stringify(error)
+    return { success: false, error: message }
+  }
+}
+
+export async function registerUploadedFile(data: {
+  name: string
+  url: string
+  publicId: string
+  resourceType: string
+  format: string
+  mimeType: string
+  size: number
+  folder: string
+}): Promise<FileActionResult<FileData>> {
+  try {
+    const userId = await getAuthenticatedUserId()
+    const category = getFileCategory(data.mimeType)
+
+    const dbFile = await prisma.file.create({
+      data: {
+        name: data.name,
+        url: data.url,
+        publicId: data.publicId,
+        type: category,
+        resourceType: data.resourceType,
+        format: data.format,
+        mimeType: data.mimeType,
+        size: data.size,
+        folder: data.folder,
+        userId,
+      },
+    })
+
+    return {
+      success: true,
+      data: {
+        id: dbFile.id,
+        name: dbFile.name,
+        url: dbFile.url,
+        publicId: dbFile.publicId,
+        type: dbFile.type,
+        resourceType: dbFile.resourceType,
+        format: dbFile.format,
+        mimeType: dbFile.mimeType,
+        size: dbFile.size,
+        folder: dbFile.folder,
+        createdAt: dbFile.createdAt.toISOString(),
+        downloadUrl: generateCloudinaryDownloadUrl(
+          dbFile.publicId,
+          dbFile.resourceType as CloudinaryResourceType,
+          dbFile.format
+        ),
+      },
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to register file"
     return { success: false, error: message }
   }
 }

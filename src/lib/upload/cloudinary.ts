@@ -33,7 +33,6 @@ export async function uploadToCloudinary(
         folder: `${FILE_CONFIG.cloudinaryFolder}/${folder}`,
         public_id: publicId,
         resource_type: resourceType,
-        access_control: [{ access_type: "anonymous" }],
       },
       (error, result) => {
         if (error) return reject(error)
@@ -59,5 +58,20 @@ export async function deleteFromCloudinary(
 ): Promise<void> {
   await cloudinary.uploader.destroy(publicId, {
     resource_type: resourceType,
+  })
+}
+
+export function generateCloudinaryDownloadUrl(
+  publicId: string,
+  resourceType: CloudinaryResourceType,
+  format: string
+): string {
+  return cloudinary.url(publicId, {
+    resource_type: resourceType,
+    type: "upload",
+    format: format || undefined,
+    secure: true,
+    sign_url: false,
+    transformation: [{ flags: "attachment" }],
   })
 }

@@ -56,6 +56,7 @@ const test = base.extend<{ authedPage: Page }>({
 
     await page.goto(FILES_URL, { waitUntil: "networkidle", timeout: 60_000 })
     await page.waitForTimeout(2000)
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(page)
   },
 })
@@ -135,7 +136,7 @@ test.describe("Files Page", () => {
     await uploadBtn.click()
     const sheet = page.locator('[data-slot="sheet-content"]')
     await expect(sheet).toBeVisible({ timeout: 5000 })
-    await expect(sheet.getByText("Images and documents up to 10MB")).toBeVisible()
+    await expect(sheet.getByText("Images and documents up to 50MB")).toBeVisible()
   })
 
   test("11. empty state upload button opens sheet", async ({ authedPage: page }) => {
