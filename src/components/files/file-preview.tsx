@@ -43,13 +43,27 @@ function formatFileSize(bytes: number): string {
 }
 
 function triggerDownload(url: string, filename: string) {
-  const a = document.createElement("a")
-  a.href = url
-  a.download = filename
-  a.style.display = "none"
-  document.body.appendChild(a)
-  a.click()
-  setTimeout(() => document.body.removeChild(a), 100)
+  fetch(url)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Download failed: ${r.status}`)
+      return r.blob()
+    })
+    .then((blob) => {
+      const blobUrl = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = blobUrl
+      a.download = filename
+      a.style.display = "none"
+      document.body.appendChild(a)
+      a.click()
+      setTimeout(() => {
+        document.body.removeChild(a)
+        URL.revokeObjectURL(blobUrl)
+      }, 100)
+    })
+    .catch(() => {
+      window.open(url, "_blank")
+    })
 }
 
 const FILE_TYPE_ICONS = {
@@ -727,6 +741,7 @@ function FilePreview({
   }
 
   function handleDownload() {
+    if (!file) return
     triggerDownload(downloadUrl, file.name)
   }
 

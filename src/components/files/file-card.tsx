@@ -30,6 +30,30 @@ function normalizeFileName(name: string): string {
   return name.replace(/\.[^.]+$/, "")
 }
 
+function triggerDownload(url: string, filename: string) {
+  fetch(url)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Download failed: ${r.status}`)
+      return r.blob()
+    })
+    .then((blob) => {
+      const blobUrl = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = blobUrl
+      a.download = filename
+      a.style.display = "none"
+      document.body.appendChild(a)
+      a.click()
+      setTimeout(() => {
+        document.body.removeChild(a)
+        URL.revokeObjectURL(blobUrl)
+      }, 100)
+    })
+    .catch(() => {
+      window.open(url, "_blank")
+    })
+}
+
 const ICON_MAP = {
   image: ImageIcon,
   video: FilmIcon,
@@ -105,15 +129,17 @@ function FileImageCard({
             >
               <EyeIcon className="size-3 text-muted-foreground" />
             </button>
-            <a
-              href={file.downloadUrl}
-              download={file.name}
-              onClick={(e) => e.stopPropagation()}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                triggerDownload(file.downloadUrl, file.name)
+              }}
               className="rounded p-0.5 hover:bg-muted transition-colors"
               title="Download"
             >
               <DownloadIcon className="size-3 text-muted-foreground" />
-            </a>
+            </button>
             <button
               type="button"
               onClick={(e) => {
@@ -191,14 +217,14 @@ function FileRow({
         >
           <EyeIcon className="size-4" />
         </button>
-        <a
-          href={file.downloadUrl}
-          download={file.name}
+        <button
+          type="button"
+          onClick={() => triggerDownload(file.downloadUrl, file.name)}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           title="Download"
         >
           <DownloadIcon className="size-4" />
-        </a>
+        </button>
         <button
           type="button"
           onClick={() => onDelete()}
