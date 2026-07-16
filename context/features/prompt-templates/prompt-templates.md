@@ -1,7 +1,7 @@
 # Feature Specification
 
 Version: v0.16.0
-Status: Draft
+Status: Approved
 
 ---
 

@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.16.0 — Prompt Templates UI Improvements + Export System
+
+### Added
+- Export dropdown on AI output panel (Copy, Save to KB, Download MD/HTML/PDF)
+- Save AI output to Knowledge Base as article
+- Download as Markdown file
+- Download as styled HTML file
+- Download as PDF via browser print dialog
+- Markdown-to-HTML converter for exports
+- Skeleton loading states on list and detail pages
+- Color-coded category badges (7 colors: blue, emerald, purple, amber, rose, cyan, gray)
+- Edit button on template detail page toolbar
+- Pin/Duplicate/Edit/Delete toolbar on detail page
+- "No executions yet" empty state on detail page
+- Token count and model badges on execution history items
+- Variable panel header with progress counter (2/4 filled)
+- Toast notifications for all actions (create, delete, duplicate, update, copy, export)
+- ConfirmDialog for delete confirmation (replaced custom modal)
+
+### Changed
+- Template cards: hover scale + shadow animation + purple glow
+- Template cards: click name/icon to navigate to detail
+- Execution history: hover effect + token/model badges
+- Variable panel: card wrapper with border and header bar
+- Category filter: color-coded badges instead of plain text
+
+### Fixed
+- React Strict Mode bug: removed `cancelled` flag from detail page useEffect that prevented data loading in dev mode
+- Prisma client stale cache: regenerated and cleared .next cache
+
+---
+
 ## v0.15.0 — Files + Cloudinary Storage
 
 ### Added
