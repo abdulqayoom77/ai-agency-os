@@ -6,7 +6,7 @@
 - Cloudinary integration for all file uploads (server-side, API secret never exposed to client)
 - `/files` page with responsive grid (1-4 columns), search, and type filters (All / Images / Documents)
 - `File` Prisma model with url, publicId, type, mimeType, size, folder, soft delete
-- File upload zone with drag-and-drop, 50MB limit
+- File upload zone with drag-and-drop, 200MB limit
 - File cards with image previews, document icons, hover actions (open, delete)
 - File preview slide-over with full-size image view and document download
 - Type filter chips (All, Images, Documents) with counts
@@ -18,17 +18,39 @@
 - File preview modal split into focused sub-components (ImageViewer, PdfViewer, TextViewer, VideoViewer, AudioViewer)
 - Inline file rename (pencil icon → input → confirm/cancel)
 - File rename server action with validation
+- Upload progress system with real-time XHR progress tracking, queue management, cancel, retry
+- `/api/upload/sign` endpoint for Cloudinary signed upload params
+- `registerUploadedFile` server action for client-side upload registration
+- `generateCloudinaryPreviewUrl()` using SDK `cloudinary.url()` for access-controlled assets
+- `generateCloudinaryDownloadUrl()` using SDK `cloudinary.url()` with `fl_attachment`
+- Blob-based download via `triggerDownload()` for cross-origin Cloudinary URLs
+- ImageViewer with zoom/pan/scroll/fit/mousewheel/pinch/drag
+- PdfViewer with PDF.js canvas rendering, zoom controls, page navigation
+- TextViewer with fetch→text display and JSON formatting
+- UnsupportedPreview for ZIP/Office/etc file types
+- ZIP MIME types: `application/x-zip-compressed`, `application/x-zip`, `multipart/x-zip`
+- Dangerous extensions blocklist (87 entries) in `config/files.ts`
+- `EXTENSION_MIME_MAP` for cross-validation
+- `FileData` type now includes `previewUrl`, `downloadUrl`, `resourceType`, `format`
 
 ### Changed
 - Knowledge Base attachment type now includes `publicId` for Cloudinary deletion
 - Avatar upload no longer uses canvas resize — Cloudinary handles transformations
 - File preview modal refactored from single 1450-line file to 12 focused modules
 - File card now uses shared utilities from `file-preview-utils.ts` (eliminated duplication)
+- Upload migrated from Server Action to direct Cloudinary browser upload for real progress
+- `useUpload` hook returns `{ xhr, promise }` for cancel support
+- `uploadToCloudinaryDirect()` uses XHR with `upload.onprogress`
+- Removed `access_control` from all Cloudinary uploads (root cause of 401 errors)
+- Preview URLs now use `generateCloudinaryPreviewUrl()` instead of raw `secure_url`
+- Download uses blob-based `triggerDownload()` instead of `<a href download>`
 
 ### Removed
 - `console.log` debug statements from production code (uploadFile, email client)
 - Root-level debug scripts (`test-debug.mjs`, `test-cloudinary-audit.mjs`)
 - Empty `scripts/` directory
+- `getPreviewUrl()`, `getThumbnailUrl()`, `getOriginalUrl()`, `generateCloudinaryUrl()` from cloudinary-helpers.ts
+- `access_control` from upload params (was causing 401 errors)
 
 ---
 

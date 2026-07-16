@@ -6,6 +6,7 @@ import {
   CheckSquareIcon,
   BookOpenIcon,
   FolderOpenIcon,
+  SparklesIcon,
 } from "lucide-react"
 
 export const mainNavigation: NavigationItem[] = [
@@ -44,5 +45,11 @@ export const mainNavigation: NavigationItem[] = [
     href: "/knowledge-base",
     icon: BookOpenIcon,
     shortcut: "G K",
+  },
+  {
+    label: "Prompt Templates",
+    href: "/prompt-templates",
+    icon: SparklesIcon,
+    shortcut: "G L",
   },
 ]

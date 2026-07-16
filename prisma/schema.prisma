@@ -28,6 +28,8 @@ model User {
   projects                Project[]
   sessions                Session[]
   tasks                   Task[]
+  promptTemplates         PromptTemplate[]
+  promptExecutions        PromptExecution[]
 }
 
 model Account {
@@ -267,4 +269,41 @@ enum ClientStatus {
   ACTIVE
   INACTIVE
   LEAD
+}
+
+model PromptTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  content     String
+  category    String   @default("general")
+  tags        String[]
+  isPinned    Boolean  @default(false)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions  PromptExecution[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model PromptExecution {
+  id         String         @id @default(cuid())
+  templateId String
+  template   PromptTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  variables  Json
+  prompt     String
+  output     String
+  model      String
+  tokensUsed Int?
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+
+  @@index([templateId])
+  @@index([userId])
+  @@index([createdAt])
 }

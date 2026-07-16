@@ -39,7 +39,7 @@ function DashboardSidebar({
       <div className="mx-3 h-px bg-gradient-to-r from-transparent via-sidebar-border/50 to-transparent" />
 
       <SidebarContent className="gap-0 flex flex-col">
-        <div className="flex flex-col mt-1">
+        <div className="flex flex-col mt-1 min-h-0">
           <SidebarSectionLabel>Menu</SidebarSectionLabel>
           <SidebarMenu>
             {mainNavigation.map((item) => (
