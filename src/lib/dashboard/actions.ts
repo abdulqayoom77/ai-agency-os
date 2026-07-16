@@ -2,6 +2,9 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+const DASHBOARD_RATE_LIMIT = { limit: 30, windowMs: 60 * 1000 };
 
 export type DashboardData = {
   user: { name: string | null };
@@ -37,6 +40,12 @@ export type DashboardData = {
 
 export async function getDashboardData(): Promise<DashboardData> {
   const userId = await getAuthenticatedUserId();
+
+  const rlKey = `dashboard:${userId}`;
+  const rl = await checkRateLimit(rlKey, DASHBOARD_RATE_LIMIT);
+  if (!rl.allowed) {
+    throw new Error("Too many requests. Please try again later.");
+  }
 
   const now = new Date();
   const oneWeekAgo = new Date(now);

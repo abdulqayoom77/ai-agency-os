@@ -38,7 +38,6 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
       subject,
       html,
     });
-    console.log(`[Email] Sent to ${to}: ${subject}`);
     return { success: true };
   } catch (error) {
     console.error("Failed to send email:", error);

@@ -2,11 +2,21 @@
 
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { GripVerticalIcon } from "lucide-react"
+import Link from "next/link"
+import { GripVerticalIcon, PencilIcon, TrashIcon, AlertTriangleIcon } from "lucide-react"
 import { TaskPriorityBadge } from "@/components/tasks/task-priority-badge"
+import { isOverdue } from "@/lib/tasks/task-utils"
 import type { TaskData } from "@/lib/validations/task"
 
-function KanbanCard({ task }: { task: TaskData }) {
+function KanbanCard({
+  task,
+  onEdit,
+  onDelete,
+}: {
+  task: TaskData
+  onEdit?: (task: TaskData) => void
+  onDelete?: (task: TaskData) => void
+}) {
   const {
     attributes,
     listeners,
@@ -21,6 +31,8 @@ function KanbanCard({ task }: { task: TaskData }) {
     transition,
   }
 
+  const overdue = isOverdue(task)
+
   const dueDate = task.dueDate
     ? new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : null
@@ -29,35 +41,82 @@ function KanbanCard({ task }: { task: TaskData }) {
     <div
       ref={setNodeRef}
       style={style}
-      className={`group rounded-lg bg-surface-elevated shadow-md shadow-black/25 ring-1 ring-border/50 p-4 transition-all duration-150 hover:shadow-lg hover:ring-border/70 dark:shadow-black/50 dark:ring-white/8 dark:hover:ring-white/12 ${
-        isDragging ? "opacity-50 shadow-xl ring-primary/30" : ""
+      className={`group rounded-lg bg-surface-elevated shadow-md shadow-black/25 ring-1 p-4 transition-all duration-150 hover:shadow-lg dark:shadow-black/50 dark:hover:ring-white/12 ${
+        isDragging
+          ? "opacity-50 shadow-xl ring-primary/30"
+          : overdue
+            ? "ring-red-500/50 hover:ring-red-500/70"
+            : "ring-border/50 hover:ring-border/70 dark:ring-white/8"
       }`}
     >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <TaskPriorityBadge priority={task.priority} />
-          <button
-            type="button"
-            className="cursor-grab rounded p-0.5 text-muted-foreground/40 transition-colors hover:text-muted-foreground active:cursor-grabbing"
-            aria-label={`Drag ${task.title}`}
-            {...attributes}
-            {...listeners}
-          >
-            <GripVerticalIcon className="size-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            {overdue && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-red-600 dark:text-red-400">
+                <AlertTriangleIcon className="size-2.5" />
+                Overdue
+              </span>
+            )}
+            <button
+              type="button"
+              className="cursor-grab rounded p-0.5 text-muted-foreground/40 transition-colors hover:text-muted-foreground active:cursor-grabbing"
+              aria-label={`Drag ${task.title}`}
+              {...attributes}
+              {...listeners}
+            >
+              <GripVerticalIcon className="size-4" />
+            </button>
+          </div>
         </div>
 
-        <p className="text-[13px] font-medium leading-snug text-foreground">
-          {task.title}
-        </p>
+        <Link
+          href={`/tasks/${task.id}`}
+          className="block space-y-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p className="text-[13px] font-medium leading-snug text-foreground">
+            {task.title}
+          </p>
 
-        {task.project && (
-          <p className="text-xs text-muted-foreground">{task.project.name}</p>
-        )}
+          {task.project && (
+            <p className="text-xs text-muted-foreground">{task.project.name}</p>
+          )}
 
-        {dueDate && (
-          <p className="text-xs text-muted-foreground/70">{dueDate}</p>
-        )}
+          {dueDate && (
+            <p className={`text-xs ${overdue ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground/70"}`}>
+              {dueDate}
+            </p>
+          )}
+        </Link>
+
+        <div className="flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+          <button
+            type="button"
+            className="rounded-md p-1 text-muted-foreground/40 transition-colors hover:bg-muted/50 hover:text-foreground"
+            aria-label={`Edit ${task.title}`}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onEdit?.(task)
+            }}
+          >
+            <PencilIcon className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            className="rounded-md p-1 text-muted-foreground/40 transition-colors hover:bg-destructive/10 hover:text-destructive"
+            aria-label={`Delete ${task.title}`}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onDelete?.(task)
+            }}
+          >
+            <TrashIcon className="size-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { getAuthenticatedUserId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
-import { createClientSchema, updateClientSchema, type ClientData } from "@/lib/validations/client";
+import { createClientSchema, updateClientSchema, type ClientData, type ClientStatus } from "@/lib/validations/client";
 import { withRateLimit } from "@/lib/rate-limit/actions";
 
 export type ClientActionSuccess<T = unknown> = {
@@ -184,6 +184,71 @@ export async function deleteClient(id: string): Promise<ClientActionResult<{ id:
 }
 
 export type ClientOption = { id: string; name: string };
+
+export type ClientWithRelations = ClientData & {
+  projects: {
+    id: string
+    name: string
+    status: string
+    createdAt: Date
+    tasks: { id: string; status: string }[]
+  }[]
+}
+
+export async function getClientWithRelations(id: string): Promise<ClientActionResult<ClientWithRelations>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const client = await prisma.client.findFirst({
+      where: { id, userId, deletedAt: null },
+      include: {
+        projects: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: "desc" },
+          include: {
+            tasks: {
+              where: { deletedAt: null },
+              select: { id: true, status: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!client) {
+      return { success: false, error: "Client not found" };
+    }
+
+    return { success: true, data: client };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to fetch client";
+    return { success: false, error: message };
+  }
+}
+
+export async function updateClientStatus(
+  id: string,
+  status: ClientStatus,
+): Promise<ClientActionResult<ClientData>> {
+  return withRateLimit("update", async () => {
+    const userId = await getAuthenticatedUserId();
+
+    const existing = await prisma.client.findFirst({
+      where: { id, userId, deletedAt: null },
+    });
+
+    if (!existing) {
+      throw new Error("Client not found");
+    }
+
+    const client = await prisma.client.update({
+      where: { id },
+      data: { status },
+    });
+
+    return client;
+  }) as Promise<ClientActionResult<ClientData>>;
+}
 
 export async function getClientOptions(): Promise<ClientActionResult<ClientOption[]>> {
   try {

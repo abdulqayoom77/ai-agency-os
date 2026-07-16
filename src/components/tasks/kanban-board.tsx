@@ -28,10 +28,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { KanbanColumn } from "@/components/tasks/kanban-column"
 import { KanbanCardOverlay } from "@/components/tasks/kanban-card"
 import { TaskForm } from "@/components/tasks/task-form"
-import { updateTaskStatus } from "@/lib/tasks/actions"
+import { TaskStats } from "@/components/tasks/task-stats"
+import { TaskPriorityFilter, type PriorityFilterValue } from "@/components/tasks/task-priority-filter"
+import { updateTaskStatus, deleteTask } from "@/lib/tasks/actions"
 import type { TaskStatus as TaskStatusType, TaskData } from "@/lib/validations/task"
 
 type ProjectOption = { id: string; name: string }
@@ -47,9 +50,13 @@ function KanbanBoard({
 }) {
   const [tasks, setTasks] = useState<TaskData[]>(initialTasks)
   const [search, setSearch] = useState("")
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilterValue>("ALL")
   const [showForm, setShowForm] = useState(false)
   const [activeTask, setActiveTask] = useState<TaskData | null>(null)
   const [overColumn, setOverColumn] = useState<string | null>(null)
+  const [editingTask, setEditingTask] = useState<TaskData | null>(null)
+  const [deletingTask, setDeletingTask] = useState<TaskData | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -59,14 +66,20 @@ function KanbanBoard({
   )
 
   const filtered = useMemo(() => {
-    if (!search) return tasks
-    const q = search.toLowerCase()
-    return tasks.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.project?.name?.toLowerCase().includes(q)
-    )
-  }, [tasks, search])
+    let result = tasks
+    if (search) {
+      const q = search.toLowerCase()
+      result = result.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.project?.name?.toLowerCase().includes(q)
+      )
+    }
+    if (priorityFilter !== "ALL") {
+      result = result.filter((t) => t.priority === priorityFilter)
+    }
+    return result
+  }, [tasks, search, priorityFilter])
 
   const grouped = useMemo(() => {
     const map: Record<TaskStatusType, TaskData[]> = {
@@ -81,11 +94,6 @@ function KanbanBoard({
     return map
   }, [filtered])
 
-  const stats = useMemo(() => {
-    const open = tasks.filter((t) => t.status !== "DONE").length
-    return { total: tasks.length, open }
-  }, [tasks])
-
   const handleDragStart = useCallback((event: DragStartEvent) => {
     const { active } = event
     const task = (active.data.current?.task as TaskData) ?? tasks.find((t) => t.id === active.id)
@@ -99,11 +107,9 @@ function KanbanBoard({
       return
     }
 
-    // over.id is either a TaskStatus (column) or a task ID
     if (columns.includes(over.id as TaskStatusType)) {
       setOverColumn(over.id as string)
     } else {
-      // Find which column this task belongs to
       const overTask = tasks.find((t) => t.id === over.id)
       if (overTask) setOverColumn(overTask.status)
     }
@@ -116,7 +122,6 @@ function KanbanBoard({
 
     if (!over) return
 
-    // Determine target column
     let targetStatus: TaskStatusType
     if (columns.includes(over.id as TaskStatusType)) {
       targetStatus = over.id as TaskStatusType
@@ -130,7 +135,6 @@ function KanbanBoard({
     const task = tasks.find((t) => t.id === taskId)
     if (!task || task.status === targetStatus) return
 
-    // Optimistic update
     const previousTasks = tasks
     setTasks((prev) =>
       prev.map((t) =>
@@ -138,17 +142,14 @@ function KanbanBoard({
       )
     )
 
-    // Server action
     const result = await updateTaskStatus(taskId, targetStatus)
 
     if (!result.success) {
-      // Revert on failure
       setTasks(previousTasks)
       toast.error("Failed to move task", {
         description: result.error,
       })
     } else {
-      // Sync with server response
       setTasks((prev) =>
         prev.map((t) =>
           t.id === taskId ? { ...t, status: targetStatus } : t
@@ -156,6 +157,26 @@ function KanbanBoard({
       )
     }
   }, [tasks])
+
+  async function handleDelete() {
+    if (!deletingTask) return
+    setIsDeleting(true)
+    const result = await deleteTask(deletingTask.id)
+    setIsDeleting(false)
+
+    if (result.success) {
+      setTasks((prev) => prev.filter((t) => t.id !== deletingTask.id))
+      toast.success("Task deleted")
+      setDeletingTask(null)
+    } else {
+      toast.error(result.error)
+    }
+  }
+
+  function handleEditSave() {
+    setEditingTask(null)
+    toast.success("Task updated")
+  }
 
   if (initialTasks.length === 0) {
     return (
@@ -185,29 +206,21 @@ function KanbanBoard({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-6 text-sm">
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium text-foreground">{stats.total}</span>
-          <span className="text-muted-foreground/80">tasks</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium text-blue-600 dark:text-blue-400">{stats.open}</span>
-          <span className="text-muted-foreground/80">open</span>
-        </div>
-      </div>
+      <TaskStats tasks={tasks} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-sm">
-          <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
-          <Input
-            placeholder="Filter tasks..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-            aria-label="Filter tasks"
-          />
-        </div>
-        <div className="flex items-center gap-2">
+        <TaskPriorityFilter value={priorityFilter} onChange={setPriorityFilter} />
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1 sm:w-64">
+            <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
+            <Input
+              placeholder="Filter tasks..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+              aria-label="Filter tasks"
+            />
+          </div>
           <Button size="sm" onClick={() => setShowForm(true)}>
             <PlusIcon className="size-4" />
             New Task
@@ -229,6 +242,8 @@ function KanbanBoard({
               status={status}
               tasks={grouped[status]}
               isOver={overColumn === status}
+              onEdit={setEditingTask}
+              onDelete={setDeletingTask}
             />
           ))}
         </div>
@@ -246,6 +261,30 @@ function KanbanBoard({
           <TaskForm projects={projects} onClose={() => setShowForm(false)} />
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!editingTask} onOpenChange={(open) => !open && setEditingTask(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Task</DialogTitle>
+          </DialogHeader>
+          {editingTask && (
+            <TaskForm
+              task={editingTask}
+              projects={projects}
+              onClose={handleEditSave}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={!!deletingTask}
+        onOpenChange={(open) => !open && setDeletingTask(null)}
+        onConfirm={handleDelete}
+        title="Delete task"
+        description={`Are you sure you want to delete "${deletingTask?.title}"? This action cannot be undone.`}
+        confirmLabel={isDeleting ? "Deleting..." : "Delete"}
+      />
     </div>
   )
 }

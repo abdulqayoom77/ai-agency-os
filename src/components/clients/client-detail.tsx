@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
@@ -24,15 +24,51 @@ import {
 import { StatusBadge } from "@/components/clients/status-badge"
 import { ClientAvatar } from "@/components/clients/client-avatar"
 import { ClientForm } from "@/components/clients/client-form"
+import { ClientProjectList } from "@/components/clients/client-project-list"
+import { ClientTaskSummary } from "@/components/clients/client-task-summary"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
-import { deleteClient } from "@/lib/clients/actions"
-import type { ClientData } from "@/lib/validations/client"
+import { deleteClient, updateClientStatus } from "@/lib/clients/actions"
+import {
+  CLIENT_STATUS_CONFIG,
+  type ClientStatus,
+  type ClientData,
+} from "@/lib/validations/client"
 
-function ClientDetail({ client }: { client: ClientData }) {
+type ClientProject = {
+  id: string
+  name: string
+  status: string
+  createdAt: Date
+  tasks: { id: string; status: string }[]
+}
+
+const STATUS_BUTTON_STYLES: Record<ClientStatus, string> = {
+  ACTIVE: "border-emerald-500 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950",
+  INACTIVE: "border-slate-500 text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-950",
+  LEAD: "border-violet-500 text-violet-600 hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950",
+}
+
+const STATUS_BUTTON_ACTIVE_STYLES: Record<ClientStatus, string> = {
+  ACTIVE: "bg-emerald-500 text-white border-emerald-500",
+  INACTIVE: "bg-slate-500 text-white border-slate-500",
+  LEAD: "bg-violet-500 text-white border-violet-500",
+}
+
+function ClientDetail({
+  client,
+  projects,
+  tasks,
+}: {
+  client: ClientData
+  projects: ClientProject[]
+  tasks: { id: string; status: string }[]
+}) {
   const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const [isEditing, setIsEditing] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [currentStatus, setCurrentStatus] = useState<ClientStatus>(client.status)
 
   async function handleDelete() {
     setIsDeleting(true)
@@ -44,6 +80,28 @@ function ClientDetail({ client }: { client: ClientData }) {
       router.push("/clients")
     } else {
       toast.error(result.error)
+    }
+  }
+
+  function handleEditSave() {
+    setIsEditing(false)
+    toast.success("Client updated")
+  }
+
+  async function handleStatusChange(status: ClientStatus) {
+    if (status === currentStatus) return
+
+    const previousStatus = currentStatus
+    setCurrentStatus(status)
+
+    const result = await updateClientStatus(client.id, status)
+
+    if (!result.success) {
+      setCurrentStatus(previousStatus)
+      toast.error("Failed to update status", { description: result.error })
+    } else {
+      toast.success(`Status changed to ${CLIENT_STATUS_CONFIG[status].label}`)
+      startTransition(() => router.refresh())
     }
   }
 
@@ -76,7 +134,7 @@ function ClientDetail({ client }: { client: ClientData }) {
               {client.name}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <StatusBadge status={client.status} />
+              <StatusBadge status={currentStatus} />
               {client.company && (
                 <span className="flex items-center gap-1 text-sm text-muted-foreground/80">
                   <BuildingIcon className="size-3.5" />
@@ -127,6 +185,30 @@ function ClientDetail({ client }: { client: ClientData }) {
           </Button>
         </div>
       </div>
+
+      <Card variant="glass" size="sm">
+        <CardContent className="py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-xs font-medium text-muted-foreground/70">Status:</span>
+            {(Object.keys(CLIENT_STATUS_CONFIG) as ClientStatus[]).map((status) => {
+              const isActive = currentStatus === status
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  disabled={isPending || isActive}
+                  onClick={() => handleStatusChange(status)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-150 disabled:cursor-default ${
+                    isActive ? STATUS_BUTTON_ACTIVE_STYLES[status] : STATUS_BUTTON_STYLES[status]
+                  }`}
+                >
+                  {CLIENT_STATUS_CONFIG[status].label}
+                </button>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Content grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -260,6 +342,12 @@ function ClientDetail({ client }: { client: ClientData }) {
         </Card>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ClientTaskSummary tasks={tasks} />
+
+        <ClientProjectList projects={projects} />
+      </div>
+
       {/* Edit dialog */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>
@@ -268,7 +356,7 @@ function ClientDetail({ client }: { client: ClientData }) {
           </DialogHeader>
           <ClientForm
             client={client}
-            onClose={() => setIsEditing(false)}
+            onClose={handleEditSave}
           />
         </DialogContent>
       </Dialog>

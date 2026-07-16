@@ -17,10 +17,14 @@ function KanbanColumn({
   status,
   tasks,
   isOver,
+  onEdit,
+  onDelete,
 }: {
   status: TaskStatus
   tasks: TaskData[]
   isOver?: boolean
+  onEdit?: (task: TaskData) => void
+  onDelete?: (task: TaskData) => void
 }) {
   const config = TASK_STATUS_CONFIG[status]
   const dotClass = dotStyles[status]
@@ -51,7 +55,12 @@ function KanbanColumn({
             </div>
           ) : (
             tasks.map((task) => (
-              <KanbanCard key={task.id} task={task} />
+              <KanbanCard
+                key={task.id}
+                task={task}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             ))
           )}
         </div>
