@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { PlusIcon, SearchIcon, SparklesIcon, Loader2Icon } from "lucide-react"
+import { PlusIcon, SearchIcon, SparklesIcon } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TemplateCard } from "@/components/prompt-templates/template-card"
 import { CategoryFilter } from "@/components/prompt-templates/category-filter"
 import { TemplateForm } from "@/components/prompt-templates/template-form"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import {
   getTemplates,
   createTemplate,
@@ -24,7 +26,8 @@ export default function PromptTemplatesPage() {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
-  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [editData, setEditData] = useState<PromptTemplateData | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<PromptTemplateData | null>(null)
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true)
@@ -35,7 +38,7 @@ export default function PromptTemplatesPage() {
       })
       setTemplates(data)
     } catch {
-      console.error("Failed to fetch templates")
+      toast.error("Failed to load templates")
     } finally {
       setLoading(false)
     }
@@ -63,29 +66,32 @@ export default function PromptTemplatesPage() {
   }) {
     try {
       await createTemplate(data)
+      toast.success("Template created")
       fetchTemplates()
     } catch {
-      console.error("Failed to create template")
+      toast.error("Failed to create template")
     }
   }
 
   async function handleDelete() {
-    if (!deleteId) return
+    if (!deleteTarget) return
     try {
-      await deleteTemplate(deleteId)
-      setDeleteId(null)
+      await deleteTemplate(deleteTarget.id)
+      toast.success("Template deleted")
+      setDeleteTarget(null)
       fetchTemplates()
     } catch {
-      console.error("Failed to delete template")
+      toast.error("Failed to delete template")
     }
   }
 
   async function handleDuplicate(id: string) {
     try {
       await duplicateTemplate(id)
+      toast.success("Template duplicated")
       fetchTemplates()
     } catch {
-      console.error("Failed to duplicate template")
+      toast.error("Failed to duplicate template")
     }
   }
 
@@ -94,7 +100,7 @@ export default function PromptTemplatesPage() {
       await togglePin(id)
       fetchTemplates()
     } catch {
-      console.error("Failed to toggle pin")
+      toast.error("Failed to update pin")
     }
   }
 
@@ -111,7 +117,7 @@ export default function PromptTemplatesPage() {
               Create, manage, and execute AI prompt templates
             </p>
           </div>
-          <Button onClick={() => setFormOpen(true)}>
+          <Button onClick={() => { setEditData(null); setFormOpen(true) }}>
             <PlusIcon className="size-4 mr-2" />
             New Template
           </Button>
@@ -137,8 +143,26 @@ export default function PromptTemplatesPage() {
 
       <div className="flex-1 overflow-auto p-4 sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <Loader2Icon className="size-6 animate-spin text-muted-foreground/40" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-border/50 bg-card p-4 space-y-3 animate-pulse"
+              >
+                <div className="flex items-start gap-2">
+                  <div className="size-8 rounded-lg bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                    <div className="h-3 bg-muted rounded w-1/2" />
+                  </div>
+                </div>
+                <div className="flex gap-1.5">
+                  <div className="h-5 bg-muted rounded w-16" />
+                  <div className="h-5 bg-muted rounded w-12" />
+                </div>
+                <div className="h-8 bg-muted rounded w-full" />
+              </div>
+            ))}
           </div>
         ) : templates.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 gap-4">
@@ -151,7 +175,7 @@ export default function PromptTemplatesPage() {
                 Create your first prompt template to get started
               </p>
             </div>
-            <Button onClick={() => setFormOpen(true)} size="sm">
+            <Button onClick={() => { setEditData(null); setFormOpen(true) }} size="sm">
               <PlusIcon className="size-4 mr-2" />
               Create Template
             </Button>
@@ -165,9 +189,13 @@ export default function PromptTemplatesPage() {
                 onExecute={() =>
                   router.push(`/prompt-templates/${template.id}`)
                 }
+                onEdit={() => {
+                  setEditData(template)
+                  setFormOpen(true)
+                }}
                 onDuplicate={() => handleDuplicate(template.id)}
                 onTogglePin={() => handleTogglePin(template.id)}
-                onDelete={() => setDeleteId(template.id)}
+                onDelete={() => setDeleteTarget(template)}
               />
             ))}
           </div>
@@ -177,27 +205,32 @@ export default function PromptTemplatesPage() {
       <TemplateForm
         open={formOpen}
         onOpenChange={setFormOpen}
-        onSubmit={handleCreate}
+        onSubmit={editData ? async (data) => {
+          try {
+            const { updateTemplate } = await import("@/lib/prompt-templates/actions")
+            await updateTemplate(editData.id, data)
+            toast.success("Template updated")
+            fetchTemplates()
+          } catch {
+            toast.error("Failed to update template")
+          }
+        } : handleCreate}
+        initialData={editData ? {
+          name: editData.name,
+          description: editData.description,
+          content: editData.content,
+          category: editData.category,
+          tags: editData.tags,
+        } : undefined}
       />
 
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="rounded-xl border bg-background p-6 shadow-lg max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold">Delete Template?</h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              This will permanently delete this template and all its execution history. This action cannot be undone.
-            </p>
-            <div className="flex justify-end gap-2 mt-6">
-              <Button variant="outline" onClick={() => setDeleteId(null)}>
-                Cancel
-              </Button>
-              <Button variant="destructive" onClick={handleDelete}>
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        onConfirm={handleDelete}
+        title="Delete Template?"
+        description={`This will permanently delete "${deleteTarget?.name}" and all its execution history. This action cannot be undone.`}
+      />
     </div>
   )
 }
