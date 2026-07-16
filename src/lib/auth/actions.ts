@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { signIn } from "@/lib/auth/auth";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -17,16 +18,39 @@ import {
 } from "@/lib/auth/helpers";
 import { sendEmail } from "@/lib/email/client";
 import { passwordResetEmail, emailVerificationEmail } from "@/lib/email/templates";
+import { getAuthLimit, checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export type AuthState = {
   error: string | null;
   success: boolean;
 };
 
+async function checkAuthRateLimit(endpoint: string): Promise<{ allowed: boolean; error?: string }> {
+  const config = getAuthLimit(endpoint);
+  if (!config) return { allowed: true };
+
+  const hdrs = await headers();
+  const ip = getClientIp(hdrs);
+  const key = `auth:${endpoint}:${ip}`;
+  const result = await checkRateLimit(key, config);
+
+  if (!result.allowed) {
+    const retryMinutes = Math.ceil(result.retryAfter / 60);
+    return {
+      allowed: false,
+      error: `Too many attempts. Please try again in ${retryMinutes} minute${retryMinutes > 1 ? "s" : ""}.`,
+    };
+  }
+  return { allowed: true };
+}
+
 export async function register(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const rl = await checkAuthRateLimit("register");
+  if (!rl.allowed) return { error: rl.error!, success: false };
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -71,6 +95,9 @@ export async function requestPasswordReset(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const rl = await checkAuthRateLimit("forgot-password");
+  if (!rl.allowed) return { error: rl.error!, success: false };
+
   const parsed = forgotPasswordSchema.safeParse({
     email: formData.get("email"),
   });
@@ -95,6 +122,9 @@ export async function resetPassword(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const rl = await checkAuthRateLimit("reset-password");
+  if (!rl.allowed) return { error: rl.error!, success: false };
+
   const parsed = resetPasswordSchema.safeParse({
     token: formData.get("token"),
     password: formData.get("password"),
@@ -152,6 +182,9 @@ export async function resendVerificationEmail(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const rl = await checkAuthRateLimit("verify-email-resend");
+  if (!rl.allowed) return { error: rl.error!, success: false };
+
   const email = formData.get("email") as string;
 
   if (!email) {

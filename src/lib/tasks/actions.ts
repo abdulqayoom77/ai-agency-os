@@ -198,6 +198,31 @@ export async function updateTaskStatus(
   }) as Promise<TaskActionResult<TaskData>>;
 }
 
+export async function getTasksByProject(projectId: string): Promise<TaskActionResult<TaskData[]>> {
+  try {
+    const userId = await getAuthenticatedUserId();
+
+    const tasks = await prisma.task.findMany({
+      where: {
+        userId,
+        projectId,
+        deletedAt: null,
+      },
+      include: {
+        project: {
+          select: { id: true, name: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return { success: true, data: tasks };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to fetch tasks";
+    return { success: false, error: message };
+  }
+}
+
 export async function deleteTask(id: string): Promise<TaskActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
     const userId = await getAuthenticatedUserId();

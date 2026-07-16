@@ -1,6 +1,5 @@
-Feature: email-nodemailer
+Feature: client-detail-ui
 Phase: Complete
-Status: Done
-Tasks: All completed
-Spec: context/features/email-nodemailer/email-nodemailer.md
-Completed: 2026-07-16
+Status: Complete — ready for /feature git
+Tasks: 5/5 complete
+Spec: context/features/client-detail-ui/client-detail-ui.md

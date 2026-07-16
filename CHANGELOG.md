@@ -1,5 +1,61 @@
 # Changelog
 
+## v0.20.1 — Repo Cleanup
+
+### Added
+- Rate limiting to auth server actions (register, requestPasswordReset, resetPassword, resendVerificationEmail) — IP-based
+- Rate limiting to dashboard server actions (getDashboardData) — user-based
+- Rate limiting to prompt-templates server actions (all 10 functions) — user-based
+
+### Fixed
+- Removed `console.log` from `src/lib/email/client.ts`
+- Set `metadataBase` in `src/app/layout.tsx` — eliminates build warning
+
+## v0.20.0 — Client Detail UI
+
+### Added
+- Quick status changer on client detail page (Active / Inactive / Lead pills)
+- Projects card showing client's projects with status badges and links
+- Tasks summary card with aggregate counts by status
+- `getClientWithRelations()` server action for fetching client with projects + tasks
+- `updateClientStatus()` server action for lightweight status-only updates
+- `client-project-list.tsx` — new component
+- `client-task-summary.tsx` — new component
+
+## v0.19.0 — Project Detail UI
+
+### Added
+- Project detail page now fetches and displays tasks linked to the project
+- Task statistics card with per-status counts and completion percentage bar
+- Project task list card showing first 10 tasks with status dots and priority badges
+- Empty state for project task list when no tasks exist
+- "View all X tasks" link when more than 10 tasks
+
+### Changed
+- `TaskStats` component now accepts pre-computed `{ counts, total }` in addition to raw tasks array
+- Project detail page server-fetches tasks via `getTasksByProject()`
+- Project form save now uses `handleEditSave` directly
+
+## v0.18.0 — Task Module UI Overhaul
+
+### Added
+- Kanban cards now link to `/tasks/[id]` detail page
+- Edit/delete action buttons on kanban cards (hover reveal)
+- Status stat cards with per-status counts and colored left borders
+- Completion percentage bar with animated fill
+- Priority filter tabs (All, Urgent, High, Medium, Low)
+- Overdue task highlighting (red ring border + "Overdue" badge on past-due cards)
+- Quick status changer button row on task detail page
+- Overdue warning banner on task detail ("This task is X days overdue")
+- Related tasks sidebar showing sibling tasks in same project
+- `getTasksByProject` server action for related tasks
+- `task-utils.ts` — shared `isOverdue()`, `getDaysOverdue()`, status button styles
+
+### Changed
+- Task detail page: revised layout with better Details/Timeline cards
+- Kanban board: stat cards + priority filter below header
+- Kanban cards: edit/delete buttons appear on hover
+
 ## v0.17.0 — Email Delivery: Resend → Nodemailer (SMTP)
 
 ### Added

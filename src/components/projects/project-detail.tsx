@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
@@ -24,24 +24,49 @@ import {
 import { ClientAvatar } from "@/components/clients/client-avatar"
 import { ProjectStatusBadge } from "@/components/projects/project-status-badge"
 import { ProjectForm } from "@/components/projects/project-form"
+import { ProjectTaskList } from "@/components/projects/project-task-list"
+import { TaskStats } from "@/components/tasks/task-stats"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { NoteList } from "@/components/notes/note-list"
-import { deleteProject } from "@/lib/projects/actions"
-import type { ProjectData } from "@/lib/validations/project"
+import { deleteProject, updateProject } from "@/lib/projects/actions"
+import {
+  PROJECT_STATUS_CONFIG,
+  type ProjectStatus,
+  type ProjectData,
+} from "@/lib/validations/project"
+import type { TaskData } from "@/lib/validations/task"
 
 type ClientOption = { id: string; name: string }
+
+const STATUS_BUTTON_STYLES: Record<ProjectStatus, string> = {
+  ACTIVE: "border-emerald-500 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950",
+  COMPLETED: "border-blue-500 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950",
+  ON_HOLD: "border-amber-500 text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950",
+  CANCELLED: "border-rose-500 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950",
+}
+
+const STATUS_BUTTON_ACTIVE_STYLES: Record<ProjectStatus, string> = {
+  ACTIVE: "bg-emerald-500 text-white border-emerald-500",
+  COMPLETED: "bg-blue-500 text-white border-blue-500",
+  ON_HOLD: "bg-amber-500 text-white border-amber-500",
+  CANCELLED: "bg-rose-500 text-white border-rose-500",
+}
 
 function ProjectDetail({
   project,
   clients,
+  tasks,
 }: {
   project: ProjectData
   clients: ClientOption[]
+  tasks: TaskData[]
 }) {
   const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const [isEditing, setIsEditing] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [currentStatus, setCurrentStatus] = useState<ProjectStatus>(project.status)
 
   async function handleDelete() {
     setIsDeleting(true)
@@ -56,6 +81,31 @@ function ProjectDetail({
     }
   }
 
+  function handleEditSave() {
+    setIsEditing(false)
+    toast.success("Project updated")
+  }
+
+  async function handleStatusChange(status: ProjectStatus) {
+    if (status === currentStatus) return
+
+    const previousStatus = currentStatus
+    setCurrentStatus(status)
+
+    const formData = new FormData()
+    formData.append("status", status)
+
+    const result = await updateProject(project.id, { success: false, error: "" }, formData)
+
+    if (!result.success) {
+      setCurrentStatus(previousStatus)
+      toast.error("Failed to update status", { description: result.error })
+    } else {
+      toast.success(`Status changed to ${PROJECT_STATUS_CONFIG[status].label}`)
+      startTransition(() => router.refresh())
+    }
+  }
+
   const createdDate = new Date(project.createdAt).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
@@ -64,7 +114,6 @@ function ProjectDetail({
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumbs */}
       <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <button
           onClick={() => router.push("/projects")}
@@ -92,7 +141,7 @@ function ProjectDetail({
               </h1>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <ProjectStatusBadge status={project.status} />
+              <ProjectStatusBadge status={currentStatus} />
               {project.client && (
                 <span className="text-sm text-muted-foreground/80">
                   {project.client.name}
@@ -122,6 +171,32 @@ function ProjectDetail({
           </Button>
         </div>
       </div>
+
+      <Card variant="glass" size="sm">
+        <CardContent className="py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-xs font-medium text-muted-foreground/70">Status:</span>
+            {(Object.keys(PROJECT_STATUS_CONFIG) as ProjectStatus[]).map((status) => {
+              const isActive = currentStatus === status
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  disabled={isPending || isActive}
+                  onClick={() => handleStatusChange(status)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-150 disabled:cursor-default ${
+                    isActive ? STATUS_BUTTON_ACTIVE_STYLES[status] : STATUS_BUTTON_STYLES[status]
+                  }`}
+                >
+                  {PROJECT_STATUS_CONFIG[status].label}
+                </button>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <TaskStats tasks={tasks} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="sm:col-span-2">
@@ -184,7 +259,8 @@ function ProjectDetail({
         </Card>
       </div>
 
-      {/* Notes Section */}
+      <ProjectTaskList tasks={tasks} projectId={project.id} />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -205,7 +281,7 @@ function ProjectDetail({
           <ProjectForm
             project={project}
             clients={clients}
-            onClose={() => setIsEditing(false)}
+            onClose={handleEditSave}
           />
         </DialogContent>
       </Dialog>

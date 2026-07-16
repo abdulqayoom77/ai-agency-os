@@ -14,6 +14,28 @@ import {
 } from "@/lib/validations/prompt-templates"
 import { executePromptSync } from "@/lib/ai/groq"
 import { DEFAULT_MODEL } from "@/config/prompt-templates"
+import { checkRateLimit } from "@/lib/rate-limit"
+
+const TEMPLATE_RATE_LIMITS = {
+  read: { limit: 60, windowMs: 60 * 1000 },
+  create: { limit: 30, windowMs: 60 * 1000 },
+  update: { limit: 60, windowMs: 60 * 1000 },
+  delete: { limit: 10, windowMs: 60 * 1000 },
+} as const
+
+async function checkTemplateRateLimit(
+  userId: string,
+  action: keyof typeof TEMPLATE_RATE_LIMITS,
+): Promise<void> {
+  const key = `template:${action}:${userId}`
+  const result = await checkRateLimit(key, TEMPLATE_RATE_LIMITS[action])
+  if (!result.allowed) {
+    const retryMinutes = Math.ceil(result.retryAfter / 60)
+    throw new Error(
+      `Too many ${action} operations. Please try again in ${retryMinutes} minute${retryMinutes > 1 ? "s" : ""}.`,
+    )
+  }
+}
 
 function detectVariables(content: string): string[] {
   const regex = /\{\{(\w+)\}\}/g
@@ -54,6 +76,7 @@ export async function getTemplates(
 ): Promise<PromptTemplateData[]> {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "read")
 
   const parsed = templateFilterSchema.safeParse(filters ?? {})
   const f = parsed.success ? parsed.data : {}
@@ -107,6 +130,7 @@ export async function getTemplates(
 export async function getTemplate(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "read")
 
   const template = await prisma.promptTemplate.findFirst({
     where: { id, userId: session.user.id },
@@ -129,6 +153,7 @@ export async function getTemplate(id: string) {
 export async function createTemplate(input: CreateTemplateInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "create")
 
   const parsed = createTemplateSchema.safeParse(input)
   if (!parsed.success) throw new Error("Invalid input")
@@ -146,6 +171,7 @@ export async function createTemplate(input: CreateTemplateInput) {
 export async function updateTemplate(id: string, input: UpdateTemplateInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "update")
 
   const existing = await prisma.promptTemplate.findFirst({
     where: { id, userId: session.user.id },
@@ -166,6 +192,7 @@ export async function updateTemplate(id: string, input: UpdateTemplateInput) {
 export async function deleteTemplate(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "delete")
 
   const existing = await prisma.promptTemplate.findFirst({
     where: { id, userId: session.user.id },
@@ -178,6 +205,7 @@ export async function deleteTemplate(id: string) {
 export async function duplicateTemplate(id: string, newName?: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "create")
 
   const existing = await prisma.promptTemplate.findFirst({
     where: { id, userId: session.user.id },
@@ -201,6 +229,7 @@ export async function duplicateTemplate(id: string, newName?: string) {
 export async function togglePin(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "update")
 
   const existing = await prisma.promptTemplate.findFirst({
     where: { id, userId: session.user.id },
@@ -218,6 +247,7 @@ export async function togglePin(id: string) {
 export async function executePrompt(input: ExecutePromptInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "create")
 
   const parsed = executePromptSchema.safeParse(input)
   if (!parsed.success) throw new Error("Invalid input")
@@ -264,6 +294,7 @@ export async function executePrompt(input: ExecutePromptInput) {
 export async function getExecutions(templateId: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "read")
 
   const template = await prisma.promptTemplate.findFirst({
     where: { id: templateId, userId: session.user.id },
@@ -282,6 +313,7 @@ export async function getExecutions(templateId: string) {
 export async function deleteExecution(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await checkTemplateRateLimit(session.user.id, "delete")
 
   const execution = await prisma.promptExecution.findFirst({
     where: { id, userId: session.user.id },
