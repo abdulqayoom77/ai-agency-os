@@ -170,3 +170,26 @@ export async function resendVerificationEmail(
 
   return { error: null, success: true };
 }
+
+export async function checkEmailStatus(email: string): Promise<{ exists: boolean; verified: boolean }> {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { emailVerified: true },
+  });
+
+  if (!user) return { exists: false, verified: false };
+  return { exists: true, verified: !!user.emailVerified };
+}
+
+export async function validateLogin(email: string, password: string): Promise<{ valid: boolean }> {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { password: true },
+  });
+
+  if (!user || !user.password) return { valid: false };
+
+  const bcrypt = await import("bcryptjs");
+  const valid = await bcrypt.compare(password, user.password);
+  return { valid };
+}

@@ -1,6 +1,6 @@
-Feature: prompt-templates
+Feature: email-nodemailer
 Phase: Complete
 Status: Done
 Tasks: All completed
-Spec: context/features/prompt-templates/prompt-templates.md
+Spec: context/features/email-nodemailer/email-nodemailer.md
 Completed: 2026-07-16

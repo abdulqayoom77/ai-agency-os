@@ -1,12 +1,21 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
+import type { Transporter } from "nodemailer";
 
-let resend: Resend | null = null;
+let transporter: Transporter | null = null;
 
-function getResendClient(): Resend {
-  if (!resend) {
-    resend = new Resend(process.env.RESEND_API_KEY);
+function getTransporter(): Transporter {
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: Number(process.env.SMTP_PORT) === 465,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
   }
-  return resend;
+  return transporter;
 }
 
 interface SendEmailOptions {
@@ -17,17 +26,19 @@ interface SendEmailOptions {
 }
 
 export async function sendEmail({ to, subject, html }: SendEmailOptions) {
-  if (process.env.NODE_ENV !== "production" || !process.env.RESEND_API_KEY) {
-    return { success: true };
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn("[Email] SMTP not configured — skipping send");
+    return { success: false, error: "SMTP not configured" };
   }
 
   try {
-    await getResendClient().emails.send({
-      from: "AI Agency OS <onboarding@resend.dev>",
+    await getTransporter().sendMail({
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to,
       subject,
       html,
     });
+    console.log(`[Email] Sent to ${to}: ${subject}`);
     return { success: true };
   } catch (error) {
     console.error("Failed to send email:", error);

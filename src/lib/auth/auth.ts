@@ -31,9 +31,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.name = user.name ?? token.name;
         token.email = user.email ?? token.email;
-        token.image = user.image ?? token.image;
-        const adapterUser = user as typeof user & { emailVerified?: Date | null };
-        token.emailVerified = adapterUser.emailVerified ?? null;
         token.fetchedAt = Date.now();
       } else if (token.id) {
         const lastFetched = typeof token.fetchedAt === "number" ? token.fetchedAt : 0;
@@ -62,7 +59,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.user.id = String(token.id ?? "");
       session.user.name = String(token.name ?? "");
       session.user.email = String(token.email ?? "");
-      session.user.image = token.image ? String(token.image) : null;
+      session.user.image = null;
       session.user.emailVerified = null;
       return session;
     },
