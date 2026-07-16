@@ -193,7 +193,7 @@ export default function TemplateDetailPage({
                   Recent Executions
                 </h3>
                 <div className="space-y-2">
-                  {template.executions.slice(0, 5).map((exec) => (
+                  {template.executions.slice(0, 5).map((exec: { id: string; createdAt: Date; model: string; output: string; tokensUsed: number | null }) => (
                     <div
                       key={exec.id}
                       className="rounded-lg border p-3 text-xs"

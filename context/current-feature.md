@@ -1,5 +1,6 @@
-Feature: prompt-templates
-Phase: Implementation
-Status: In Progress
-Tasks: 24
-Spec: context/features/prompt-templates/prompt-templates.md
+Feature: files
+Phase: Complete
+Status: Done
+Tasks: All completed
+Spec: context/features/files/files.md
+Completed: 2026-07-16
