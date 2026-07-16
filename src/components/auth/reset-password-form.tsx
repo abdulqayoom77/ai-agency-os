@@ -3,12 +3,13 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { useState } from "react";
-import { EyeIcon, EyeOffIcon, Loader2Icon, CheckIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon, CheckCircle2Icon } from "lucide-react";
 import { resetPassword, type AuthState } from "@/lib/auth/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldLabel } from "@/components/shared/form-field";
 import { Alert } from "@/components/shared/alert";
+import { cn } from "@/lib/utils";
 
 const initialState: AuthState = { error: null, success: false };
 
@@ -18,13 +19,16 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (state.success) {
     return (
-      <div className="space-y-4">
-        <Alert variant="success">
-          <CheckIcon className="h-4 w-4" />
-          <span>Your password has been reset successfully.</span>
-        </Alert>
-        <Link href="/login" className="block text-center text-sm text-muted-foreground hover:text-foreground">
-          Sign in with your new password
+      <div className="flex flex-col items-center text-center">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+          <CheckCircle2Icon className="h-8 w-8 text-primary" />
+        </div>
+        <h2 className="text-xl font-semibold text-foreground">Password reset complete</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your password has been updated. You can now sign in with your new password.
+        </p>
+        <Link href="/login" className={cn(buttonVariants(), "mt-6 w-full")}>
+          Sign in to your account
         </Link>
       </div>
     );

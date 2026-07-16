@@ -64,7 +64,7 @@ Every feature must follow these principles:
 
 ## Email
 
-- Resend
+- Nodemailer (SMTP)
 
 ## Rate Limiting
 

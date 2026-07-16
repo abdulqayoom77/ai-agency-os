@@ -2,12 +2,13 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Loader2Icon, CheckIcon } from "lucide-react";
+import { Loader2Icon, MailIcon } from "lucide-react";
 import { requestPasswordReset, type AuthState } from "@/lib/auth/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldLabel } from "@/components/shared/form-field";
 import { Alert } from "@/components/shared/alert";
+import { cn } from "@/lib/utils";
 
 const initialState: AuthState = { error: null, success: false };
 
@@ -16,12 +17,18 @@ export function ForgotPasswordForm() {
 
   if (state.success) {
     return (
-      <div className="space-y-4">
-        <Alert variant="success">
-          <CheckIcon className="h-4 w-4" />
-          <span>If an account exists with that email, you&apos;ll receive a password reset link shortly.</span>
-        </Alert>
-        <Link href="/login" className="block text-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="flex flex-col items-center text-center">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+          <MailIcon className="h-8 w-8 text-primary" />
+        </div>
+        <h2 className="text-xl font-semibold text-foreground">Check your email</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          We&apos;ve sent a password reset link to your email address. Click the link in the email to reset your password.
+        </p>
+        <p className="mt-3 text-xs text-muted-foreground/60">
+          Didn&apos;t receive the email? Check your spam folder or try again.
+        </p>
+        <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-full")}>
           Back to sign in
         </Link>
       </div>

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { NextResponse } from "next/server";
 import { checkRateLimit, getAuthLimit, getClientIp, cleanupExpiredRateLimits } from "@/lib/rate-limit";
 
-const emailVerificationEnabled = !!process.env.RESEND_API_KEY;
+const emailVerificationEnabled = !!process.env.SMTP_USER;
 
 let lastCleanup = 0;
 const CLEANUP_INTERVAL = 5 * 60 * 1000;

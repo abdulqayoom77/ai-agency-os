@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.17.0 — Email Delivery: Resend → Nodemailer (SMTP)
+
+### Added
+- Nodemailer SMTP transporter for email delivery (`src/lib/email/client.ts`)
+- `validateLogin` server action — bcrypt password check without signIn crash
+- `checkEmailStatus` server action — returns exists/verified status
+- Resend verification email link in login warning alert
+- Distinct login error messages: "No account found" / "Please verify email" / "Invalid password"
+- Auth success screens redesigned: centered layout, icon, heading, description, full-width button
+- Cursor pointer globally for buttons, links, and interactive elements
+- Alert component: border, flex layout with icon spacing
+
+### Changed
+- Email delivery: Resend API → Nodemailer SMTP (Gmail/Outlook/etc.)
+- Login flow: validates password via DB before creating session (avoids signIn 431 crash)
+- JWT payload: removed `image` and `emailVerified` to keep cookie small
+- Proxy email verification gate: `RESEND_API_KEY` → `SMTP_USER`
+
+### Fixed
+- Email verification enforcement: unverified users blocked from login
+- Login shows correct error for each scenario (not found / unverified / wrong password)
+- HTTP 431 error from oversized JWT cookie
+- `signIn` crash with ClientFetchError on unverified emails
+- Duplicate Cloudinary config in upload/sign route (now imports from shared module)
+
+### Removed
+- `resend` package (replaced by `nodemailer`)
+- `motion-dom` unused dependency
+- `@types/nodemailer` moved to devDependencies
+
+---
+
 ## v0.16.0 — Prompt Templates UI Improvements + Export System
 
 ### Added

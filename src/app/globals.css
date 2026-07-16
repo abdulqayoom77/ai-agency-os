@@ -163,6 +163,9 @@
     @apply font-sans;
     scroll-behavior: smooth;
     }
+  button, a, [role="button"], input[type="submit"] {
+    cursor: pointer;
+    }
 }
 
 @keyframes accordion-down {
