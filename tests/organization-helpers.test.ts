@@ -1,27 +1,15 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest"
-import { PrismaClient } from "../src/generated/prisma/client"
-import { PrismaPg } from "@prisma/adapter-pg"
+import { prisma } from "../src/lib/db/prisma"
 
-// Mock the auth function
 vi.mock("../src/lib/auth/auth", () => ({
   auth: vi.fn(),
 }))
-
-function createTestPrismaClient() {
-  const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!,
-  })
-  return new PrismaClient({ adapter })
-}
-
-const prisma = createTestPrismaClient()
 
 describe("Organization Auth Helpers", () => {
   let testUserId: string
   let testOrgId: string
 
   beforeAll(async () => {
-    // Clean up test data
     await prisma.promptExecution.deleteMany()
     await prisma.promptTemplate.deleteMany()
     await prisma.file.deleteMany()
@@ -35,7 +23,6 @@ describe("Organization Auth Helpers", () => {
     await prisma.organization.deleteMany()
     await prisma.user.deleteMany()
 
-    // Create test user
     const user = await prisma.user.create({
       data: {
         name: "Helper Test User",
@@ -45,7 +32,6 @@ describe("Organization Auth Helpers", () => {
     })
     testUserId = user.id
 
-    // Create test organization
     const org = await prisma.organization.create({
       data: {
         name: "Helper Test Organization",
@@ -62,7 +48,6 @@ describe("Organization Auth Helpers", () => {
   })
 
   afterAll(async () => {
-    // Cleanup
     await prisma.membership.deleteMany({ where: { userId: testUserId } })
     await prisma.organization.deleteMany({ where: { id: testOrgId } })
     await prisma.user.delete({ where: { id: testUserId } })
@@ -89,7 +74,6 @@ describe("Organization Auth Helpers", () => {
       "No organization found for user"
     )
 
-    // Cleanup
     await prisma.user.delete({ where: { id: userWithoutOrg.id } })
   })
 

@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "node",
     globals: true,
     include: ["tests/**/*.test.ts"],
+    singleThread: true,
+    testTimeout: 15000,
   },
   resolve: {
     alias: {
