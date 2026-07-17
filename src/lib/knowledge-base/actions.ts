@@ -1,7 +1,7 @@
 "use server"
 
 import { type Prisma } from "@/generated/prisma/client"
-import { getAuthenticatedUserId } from "@/lib/auth/helpers"
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
 import {
   createKnowledgeBaseSchema,
@@ -34,10 +34,10 @@ export async function getKnowledgeBaseItems(
   tag?: string
 ): Promise<KnowledgeBaseActionResult<KnowledgeBaseData[]>> {
   try {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const where: Prisma.KnowledgeBaseWhereInput = {
-      userId,
+      organizationId,
       deletedAt: null,
     }
 
@@ -100,10 +100,10 @@ export async function getKnowledgeBaseItem(
   id: string
 ): Promise<KnowledgeBaseActionResult<KnowledgeBaseData>> {
   try {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const item = await prisma.knowledgeBase.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: {
         id: true,
         title: true,
@@ -149,6 +149,7 @@ export async function createKnowledgeBaseItem(
 ): Promise<KnowledgeBaseActionResult<{ id: string }>> {
   return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const parsed = createKnowledgeBaseSchema.safeParse(input)
     if (!parsed.success) {
@@ -163,6 +164,7 @@ export async function createKnowledgeBaseItem(
         tags: parsed.data.tags ?? [],
         attachments: parsed.data.attachments ?? undefined,
         userId,
+        organizationId,
       },
       select: { id: true },
     })
@@ -176,10 +178,10 @@ export async function updateKnowledgeBaseItem(
   input: UpdateKnowledgeBaseInput
 ): Promise<KnowledgeBaseActionResult<{ id: string }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const existing = await prisma.knowledgeBase.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true },
     })
 
@@ -212,10 +214,10 @@ export async function deleteKnowledgeBaseItem(
   id: string
 ): Promise<KnowledgeBaseActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const existing = await prisma.knowledgeBase.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true },
     })
 
@@ -236,10 +238,10 @@ export async function toggleKnowledgeBasePin(
   id: string
 ): Promise<KnowledgeBaseActionResult<{ id: string; isPinned: boolean }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const existing = await prisma.knowledgeBase.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true, isPinned: true },
     })
 
@@ -262,10 +264,10 @@ export async function linkToProject(
   projectId: string
 ): Promise<KnowledgeBaseActionResult<{ id: string }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const item = await prisma.knowledgeBase.findFirst({
-      where: { id: knowledgeBaseId, userId, deletedAt: null },
+      where: { id: knowledgeBaseId, organizationId, deletedAt: null },
       select: { id: true },
     })
 
@@ -274,7 +276,7 @@ export async function linkToProject(
     }
 
     const project = await prisma.project.findFirst({
-      where: { id: projectId, userId, deletedAt: null },
+      where: { id: projectId, organizationId, deletedAt: null },
       select: { id: true },
     })
 
@@ -304,10 +306,10 @@ export async function unlinkFromProject(
   projectId: string
 ): Promise<KnowledgeBaseActionResult<{ id: string }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const item = await prisma.knowledgeBase.findFirst({
-      where: { id: knowledgeBaseId, userId, deletedAt: null },
+      where: { id: knowledgeBaseId, organizationId, deletedAt: null },
       select: { id: true },
     })
 

@@ -7,6 +7,48 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+model Organization {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String       @unique
+  plan      String       @default("free")
+  settings  Json?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  memberships Membership[]
+  clients   Client[]
+  projects  Project[]
+  tasks     Task[]
+  notes     Note[]
+  files     File[]
+  knowledgeBase KnowledgeBase[]
+  promptTemplates PromptTemplate[]
+  promptExecutions PromptExecution[]
+
+  @@index([slug])
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  role           Role         @default(MEMBER)
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([userId])
+  @@index([organizationId])
+}
+
 model User {
   id                      String                   @id @default(cuid())
   name                    String?
@@ -23,6 +65,7 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   files                   File[]
   knowledgeBase           KnowledgeBase[]
+  memberships             Membership[]
   notes                   Note[]
   passwordResetTokens     PasswordResetToken[]
   projects                Project[]
@@ -67,21 +110,24 @@ model VerificationToken {
 }
 
 model Task {
-  id          String       @id @default(cuid())
-  title       String
-  description String?
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
-  dueDate     DateTime?
-  projectId   String
-  userId      String
-  deletedAt   DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String       @id @default(cuid())
+  title          String
+  description    String?
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  dueDate        DateTime?
+  projectId      String
+  userId         String
+  organizationId String
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([organizationId])
   @@index([projectId])
   @@index([status])
   @@index([priority])
@@ -89,44 +135,50 @@ model Task {
 }
 
 model Project {
-  id            String                 @id @default(cuid())
-  name          String
-  description   String?
-  status        ProjectStatus          @default(ACTIVE)
-  clientId      String?
-  userId        String
-  deletedAt     DateTime?
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
-  notes         Note[]
-  client        Client?                @relation(fields: [clientId], references: [id])
-  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  knowledgeBase ProjectKnowledgeBase[]
-  tasks         Task[]
+  id             String                 @id @default(cuid())
+  name           String
+  description    String?
+  status         ProjectStatus          @default(ACTIVE)
+  clientId       String?
+  userId         String
+  organizationId String
+  deletedAt      DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  notes          Note[]
+  client         Client?                @relation(fields: [clientId], references: [id])
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  knowledgeBase  ProjectKnowledgeBase[]
+  tasks          Task[]
 
   @@index([userId])
+  @@index([organizationId])
   @@index([status])
   @@index([clientId])
   @@index([name])
 }
 
 model Client {
-  id        String       @id @default(cuid())
-  name      String
-  email     String?
-  phone     String?
-  company   String?
-  status    ClientStatus @default(ACTIVE)
-  notes     String?
-  userId    String
-  deletedAt DateTime?
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  projects  Project[]
+  id             String       @id @default(cuid())
+  name           String
+  email          String?
+  phone          String?
+  company        String?
+  status         ClientStatus @default(ACTIVE)
+  notes          String?
+  userId         String
+  organizationId String
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projects       Project[]
 
-  @@unique([userId, email])
+  @@unique([organizationId, email])
   @@index([userId])
+  @@index([organizationId])
   @@index([name])
   @@index([email])
   @@index([company])
@@ -158,20 +210,23 @@ model EmailVerificationToken {
 }
 
 model Note {
-  id        String    @id @default(cuid())
-  title     String
-  content   String?
-  isPinned  Boolean   @default(false)
-  template  String?
-  projectId String
-  userId    String
-  deletedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String    @id @default(cuid())
+  title          String
+  content        String?
+  isPinned       Boolean   @default(false)
+  template       String?
+  projectId      String
+  userId         String
+  organizationId String
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([organizationId])
   @@index([projectId])
   @@index([isPinned])
   @@index([createdAt])
@@ -189,21 +244,24 @@ model RateLimit {
 }
 
 model KnowledgeBase {
-  id          String                 @id @default(cuid())
-  title       String
-  content     String?
-  category    String                 @default("General")
-  tags        String[]
-  attachments Json?
-  isPinned    Boolean                @default(false)
-  userId      String
-  deletedAt   DateTime?
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
-  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  projects    ProjectKnowledgeBase[]
+  id             String                 @id @default(cuid())
+  title          String
+  content        String?
+  category       String                 @default("General")
+  tags           String[]
+  attachments    Json?
+  isPinned       Boolean                @default(false)
+  userId         String
+  organizationId String
+  deletedAt      DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projects       ProjectKnowledgeBase[]
 
   @@index([userId])
+  @@index([organizationId])
   @@index([category])
   @@index([isPinned])
   @@index([createdAt])
@@ -222,23 +280,26 @@ model ProjectKnowledgeBase {
 }
 
 model File {
-  id           String    @id @default(cuid())
-  name         String
-  url          String
-  publicId     String
-  type         String
-  mimeType     String
-  size         Int
-  folder       String    @default("general")
-  userId       String
-  createdAt    DateTime  @default(now())
-  deletedAt    DateTime?
-  resourceType String    @default("raw")
-  format       String    @default("")
-  updatedAt    DateTime  @default(now()) @updatedAt
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String    @id @default(cuid())
+  name           String
+  url            String
+  publicId       String
+  type           String
+  mimeType       String
+  size           Int
+  folder         String    @default("general")
+  userId         String
+  organizationId String
+  createdAt      DateTime  @default(now())
+  deletedAt      DateTime?
+  resourceType   String    @default("raw")
+  format         String    @default("")
+  updatedAt      DateTime  @default(now()) @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([organizationId])
   @@index([type])
   @@index([resourceType])
   @@index([createdAt])
@@ -272,38 +333,44 @@ enum ClientStatus {
 }
 
 model PromptTemplate {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  content     String
-  category    String   @default("general")
-  tags        String[]
-  isPinned    Boolean  @default(false)
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  executions  PromptExecution[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String           @id @default(cuid())
+  name           String
+  description    String?
+  content        String
+  category       String           @default("general")
+  tags           String[]
+  isPinned       Boolean          @default(false)
+  userId         String
+  organizationId String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  executions     PromptExecution[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([userId])
+  @@index([organizationId])
   @@index([category])
   @@index([createdAt])
 }
 
 model PromptExecution {
-  id         String         @id @default(cuid())
-  templateId String
-  template   PromptTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  variables  Json
-  prompt     String
-  output     String
-  model      String
-  tokensUsed Int?
-  userId     String
-  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt  DateTime       @default(now())
+  id             String         @id @default(cuid())
+  templateId     String
+  template       PromptTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  variables      Json
+  prompt         String
+  output         String
+  model          String
+  tokensUsed     Int?
+  userId         String
+  organizationId String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
 
   @@index([templateId])
   @@index([userId])
+  @@index([organizationId])
   @@index([createdAt])
 }

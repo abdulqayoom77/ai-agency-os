@@ -1,6 +1,6 @@
 "use server";
 
-import { getAuthenticatedUserId } from "@/lib/auth/helpers";
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createClientSchema, updateClientSchema, type ClientData, type ClientStatus } from "@/lib/validations/client";
 import { withRateLimit } from "@/lib/rate-limit/actions";
@@ -19,11 +19,11 @@ export type ClientActionResult<T = unknown> = ClientActionSuccess<T> | ClientAct
 
 export async function getClients(): Promise<ClientActionResult<ClientData[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const clients = await prisma.client.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
       },
       orderBy: { createdAt: "desc" },
@@ -38,12 +38,12 @@ export async function getClients(): Promise<ClientActionResult<ClientData[]>> {
 
 export async function getClient(id: string): Promise<ClientActionResult<ClientData>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const client = await prisma.client.findFirst({
       where: {
         id,
-        userId,
+        organizationId,
         deletedAt: null,
       },
     });
@@ -65,6 +65,7 @@ export async function createClient(
 ): Promise<ClientActionResult<ClientData>> {
   return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const parsed = createClientSchema.safeParse({
       name: formData.get("name"),
@@ -83,7 +84,7 @@ export async function createClient(
 
     if (data.email) {
       const existing = await prisma.client.findFirst({
-        where: { userId, email: data.email, deletedAt: null },
+        where: { organizationId, email: data.email, deletedAt: null },
       });
       if (existing) {
         throw new Error("A client with this email already exists");
@@ -99,6 +100,7 @@ export async function createClient(
         status: data.status,
         notes: data.notes || null,
         userId,
+        organizationId,
       },
     });
 
@@ -112,10 +114,10 @@ export async function updateClient(
   formData: FormData,
 ): Promise<ClientActionResult<ClientData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.client.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -139,7 +141,7 @@ export async function updateClient(
 
     if (data.email && data.email !== existing.email) {
       const duplicate = await prisma.client.findFirst({
-        where: { userId, email: data.email, deletedAt: null, id: { not: id } },
+        where: { organizationId, email: data.email, deletedAt: null, id: { not: id } },
       });
       if (duplicate) {
         throw new Error("A client with this email already exists");
@@ -164,10 +166,10 @@ export async function updateClient(
 
 export async function deleteClient(id: string): Promise<ClientActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.client.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -197,10 +199,10 @@ export type ClientWithRelations = ClientData & {
 
 export async function getClientWithRelations(id: string): Promise<ClientActionResult<ClientWithRelations>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const client = await prisma.client.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       include: {
         projects: {
           where: { deletedAt: null },
@@ -231,10 +233,10 @@ export async function updateClientStatus(
   status: ClientStatus,
 ): Promise<ClientActionResult<ClientData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.client.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -252,10 +254,10 @@ export async function updateClientStatus(
 
 export async function getClientOptions(): Promise<ClientActionResult<ClientOption[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const clients = await prisma.client.findMany({
-      where: { userId, deletedAt: null },
+      where: { organizationId, deletedAt: null },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     });

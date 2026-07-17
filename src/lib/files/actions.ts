@@ -1,6 +1,6 @@
 "use server"
 
-import { getAuthenticatedUserId } from "@/lib/auth/helpers"
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
 import { uploadToCloudinary, deleteFromCloudinary, generateCloudinaryDownloadUrl, generateCloudinaryPreviewUrl } from "@/lib/upload/cloudinary"
 import { withRateLimit } from "@/lib/rate-limit/actions"
@@ -39,10 +39,10 @@ export async function getFiles(
   folder?: string
 ): Promise<FileActionResult<FileData[]>> {
   try {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const where: Record<string, unknown> = {
-      userId,
+      organizationId,
       deletedAt: null,
     }
 
@@ -100,6 +100,7 @@ export async function uploadFile(
 ): Promise<FileActionResult<FileData>> {
   try {
     const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const file = formData.get("file") as File | null
     const folder = (formData.get("folder") as string) || "general"
@@ -154,6 +155,7 @@ export async function uploadFile(
         size: file.size,
         folder,
         userId,
+        organizationId,
       },
     })
 
@@ -207,6 +209,7 @@ export async function registerUploadedFile(data: {
 }): Promise<FileActionResult<FileData>> {
   try {
     const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
     const category = getFileCategory(data.mimeType)
 
     const dbFile = await prisma.file.create({
@@ -221,6 +224,7 @@ export async function registerUploadedFile(data: {
         size: data.size,
         folder: data.folder,
         userId,
+        organizationId,
       },
     })
 
@@ -260,10 +264,10 @@ export async function deleteFile(
   id: string
 ): Promise<FileActionResult<void>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const file = await prisma.file.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     })
 
     if (!file) {
@@ -284,7 +288,7 @@ export async function renameFile(
   newName: string
 ): Promise<FileActionResult<FileData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId()
+    const organizationId = await getOrganizationId()
 
     const trimmed = newName.trim()
     if (!trimmed) {
@@ -292,7 +296,7 @@ export async function renameFile(
     }
 
     const file = await prisma.file.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     })
 
     if (!file) {

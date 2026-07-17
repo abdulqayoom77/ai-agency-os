@@ -1,6 +1,6 @@
 "use server";
 
-import { getAuthenticatedUserId } from "@/lib/auth/helpers";
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createProjectSchema, updateProjectSchema, type ProjectData } from "@/lib/validations/project";
 import { withRateLimit } from "@/lib/rate-limit/actions";
@@ -19,11 +19,11 @@ export type ProjectActionResult<T = unknown> = ProjectActionSuccess<T> | Project
 
 export async function getProjects(): Promise<ProjectActionResult<ProjectData[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const projects = await prisma.project.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
       },
       include: {
@@ -43,12 +43,12 @@ export async function getProjects(): Promise<ProjectActionResult<ProjectData[]>>
 
 export async function getProject(id: string): Promise<ProjectActionResult<ProjectData>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const project = await prisma.project.findFirst({
       where: {
         id,
-        userId,
+        organizationId,
         deletedAt: null,
       },
       include: {
@@ -75,6 +75,7 @@ export async function createProject(
 ): Promise<ProjectActionResult<ProjectData>> {
   return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const parsed = createProjectSchema.safeParse({
       name: formData.get("name"),
@@ -96,6 +97,7 @@ export async function createProject(
         status: data.status,
         clientId: data.clientId || null,
         userId,
+        organizationId,
       },
       include: {
         client: {
@@ -114,10 +116,10 @@ export async function updateProject(
   formData: FormData,
 ): Promise<ProjectActionResult<ProjectData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.project.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -158,10 +160,10 @@ export async function updateProject(
 
 export async function deleteProject(id: string): Promise<ProjectActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.project.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -181,10 +183,10 @@ export type ProjectOption = { id: string; name: string };
 
 export async function getProjectOptions(): Promise<ProjectActionResult<ProjectOption[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const projects = await prisma.project.findMany({
-      where: { userId, deletedAt: null },
+      where: { organizationId, deletedAt: null },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     });

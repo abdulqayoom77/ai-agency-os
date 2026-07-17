@@ -17,6 +17,31 @@ export async function getAuthenticatedUserId(): Promise<string> {
   return session.user.id;
 }
 
+export async function getOrganizationId(): Promise<string> {
+  const userId = await getAuthenticatedUserId();
+  const membership = await prisma.membership.findFirst({
+    where: { userId },
+    select: { organizationId: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!membership) {
+    throw new Error("No organization found for user");
+  }
+  return membership.organizationId;
+}
+
+export async function getOrganizationIdForUser(userId: string): Promise<string> {
+  const membership = await prisma.membership.findFirst({
+    where: { userId },
+    select: { organizationId: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!membership) {
+    throw new Error("No organization found for user");
+  }
+  return membership.organizationId;
+}
+
 export function generateToken(): string {
   return randomBytes(32).toString("hex");
 }

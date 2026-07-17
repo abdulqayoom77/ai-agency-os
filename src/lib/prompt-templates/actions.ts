@@ -1,6 +1,7 @@
 "use server"
 
 import { auth } from "@/lib/auth/auth"
+import { getOrganizationIdForUser } from "@/lib/auth/helpers"
 import { prisma } from "@/lib/db/prisma"
 import {
   createTemplateSchema,
@@ -76,13 +77,14 @@ export async function getTemplates(
 ): Promise<PromptTemplateData[]> {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "read")
 
   const parsed = templateFilterSchema.safeParse(filters ?? {})
   const f = parsed.success ? parsed.data : {}
 
   const where = {
-    userId: session.user.id,
+    organizationId,
     ...(f.search && {
       OR: [
         { name: { contains: f.search, mode: "insensitive" as const } },
@@ -130,10 +132,11 @@ export async function getTemplates(
 export async function getTemplate(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "read")
 
   const template = await prisma.promptTemplate.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, organizationId },
     include: {
       executions: {
         orderBy: { createdAt: "desc" },
@@ -153,6 +156,7 @@ export async function getTemplate(id: string) {
 export async function createTemplate(input: CreateTemplateInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "create")
 
   const parsed = createTemplateSchema.safeParse(input)
@@ -162,6 +166,7 @@ export async function createTemplate(input: CreateTemplateInput) {
     data: {
       ...parsed.data,
       userId: session.user.id,
+      organizationId,
     },
   })
 
@@ -171,10 +176,11 @@ export async function createTemplate(input: CreateTemplateInput) {
 export async function updateTemplate(id: string, input: UpdateTemplateInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "update")
 
   const existing = await prisma.promptTemplate.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, organizationId },
   })
   if (!existing) throw new Error("Template not found")
 
@@ -192,10 +198,11 @@ export async function updateTemplate(id: string, input: UpdateTemplateInput) {
 export async function deleteTemplate(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "delete")
 
   const existing = await prisma.promptTemplate.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, organizationId },
   })
   if (!existing) throw new Error("Template not found")
 
@@ -205,10 +212,11 @@ export async function deleteTemplate(id: string) {
 export async function duplicateTemplate(id: string, newName?: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "create")
 
   const existing = await prisma.promptTemplate.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, organizationId },
   })
   if (!existing) throw new Error("Template not found")
 
@@ -220,6 +228,7 @@ export async function duplicateTemplate(id: string, newName?: string) {
       category: existing.category,
       tags: existing.tags,
       userId: session.user.id,
+      organizationId,
     },
   })
 
@@ -229,10 +238,11 @@ export async function duplicateTemplate(id: string, newName?: string) {
 export async function togglePin(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "update")
 
   const existing = await prisma.promptTemplate.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, organizationId },
   })
   if (!existing) throw new Error("Template not found")
 
@@ -247,13 +257,14 @@ export async function togglePin(id: string) {
 export async function executePrompt(input: ExecutePromptInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "create")
 
   const parsed = executePromptSchema.safeParse(input)
   if (!parsed.success) throw new Error("Invalid input")
 
   const template = await prisma.promptTemplate.findFirst({
-    where: { id: parsed.data.templateId, userId: session.user.id },
+    where: { id: parsed.data.templateId, organizationId },
   })
   if (!template) throw new Error("Template not found")
 
@@ -281,6 +292,7 @@ export async function executePrompt(input: ExecutePromptInput) {
       model: DEFAULT_MODEL,
       tokensUsed: result.tokensUsed,
       userId: session.user.id,
+      organizationId,
     },
   })
 
@@ -294,10 +306,11 @@ export async function executePrompt(input: ExecutePromptInput) {
 export async function getExecutions(templateId: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "read")
 
   const template = await prisma.promptTemplate.findFirst({
-    where: { id: templateId, userId: session.user.id },
+    where: { id: templateId, organizationId },
   })
   if (!template) throw new Error("Template not found")
 
@@ -313,10 +326,11 @@ export async function getExecutions(templateId: string) {
 export async function deleteExecution(id: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "delete")
 
   const execution = await prisma.promptExecution.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, userId: session.user.id, organizationId },
   })
   if (!execution) throw new Error("Execution not found")
 
