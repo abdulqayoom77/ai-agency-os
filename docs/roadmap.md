@@ -1,4 +1,4 @@
-# AI Agency OS Roadmap
+# ContextOS Roadmap
 
 ## Phase 0 - Planning ✅
 
@@ -8,6 +8,8 @@
 - Coding Standards
 - Tech Stack
 - Database Design
+- AI Strategy
+- Competitive Positioning
 
 ---
 
@@ -17,6 +19,7 @@
 - Theme
 - Sidebar
 - Navigation
+- Organization-first Schema (pending)
 
 ---
 
@@ -32,70 +35,203 @@
 
 ---
 
-## Phase 3 - Core Modules
+## Phase 3 - Core Modules ✅ (mostly built)
 
 ### CRUD
-- Clients
-- Projects
-- Tasks
-- Notes
-- Files
+- Clients ✅
+- Projects ✅
+- Tasks ✅
+- Notes ⬜ (to build)
+- Files ✅
+
+### Knowledge & Prompts
+- Knowledge Base ✅
+- Prompt Templates ✅
 
 ### Detail Pages
 - Task Detail `/tasks/[id]` ✅
-- Client Detail `/clients/[id]`
-- Project Detail `/projects/[id]`
-
-### Knowledge & Prompts
-- Prompt Library
-- Knowledge Base
+- Client Detail `/clients/[id]` ✅
+- Project Detail `/projects/[id]` ✅
 
 ### Settings
-- Settings `/settings`
+- Settings `/settings` ⬜ (to build)
+- Profile Management ⬜ (to build)
 
 ---
 
-## Phase 4 - AI Features
+## Phase 4 - AI Features (Current Focus)
 
-- AI Chat
-- Prompt Templates
-- AI Documentation
-- AI Proposal Generator
-- AI Studio `/ai`
+### AI Foundation ⬜
+- Provider Abstraction Layer
+- Context Engine
+- Streaming Architecture
+- Prompt Orchestration
+
+### AI Workflows ⬜
+- AI Project → Task Breakdown
+- AI Summarization (notes, project status)
+- AI Drafting (emails, proposals, client updates)
+- AI Workspace Insights (overdue tasks, stalled projects, inactive clients)
+
+### Onboarding ⬜
+- Onboarding Wizard
+- AI-Generated Personalized Workspace
+- Guided First AI Interaction
+
+### Search ⬜
+- Global Search (clients, projects, tasks, notes, files, knowledge base)
 
 ---
 
-## Phase 5 - Production
+## Phase 5 - Production (V2+)
 
-### Billing & Finance
-- Billing
-- Invoices `/finance/invoices`
-- Payments `/finance/payments`
-- Finance Overview `/finance`
-- Reports `/reports`
-
-### Team & Permissions
+### Team & Collaboration
 - Team Management
-- Roles/Permissions `/settings/roles`
+- Roles & Permissions
+- Client Portal
 
-### Notifications & Communication
-- Notifications
-- Meetings `/meetings`
-- Inbox `/inbox`
+### Notifications
+- In-app Notifications
+- Email Notifications
 
 ### Calendar & Scheduling
 - Calendar `/calendar`
+- Meetings
 
-### Monitoring & Analytics
+### Analytics & Monitoring
+- Analytics Dashboard
 - Monitoring
-- Analytics
+
+### Billing & Finance
+- Billing & Subscriptions
+- Invoices
+- Payments
+- Finance Overview
+- Reports
 
 ### Developer & Operations
-- API/Developer Tools `/settings/api`
-- Audit Logs `/settings/audit`
-- Integrations `/settings/integrations`
-- Automation `/automation`
-- Contracts `/contracts`
+- API/Developer Tools
+- Audit Logs
+- Integrations
+- Automation
 
-### Deployment
-- Deployment
+### Enterprise
+- SSO
+- Advanced Permissions
+- Compliance
+
+---
+
+## Phase 6 - AI Evolution (V2-V3)
+
+### AI Agent/Architect
+- Autonomous Workflows
+- SOP Generation
+- Project Template Design
+- Communication Cadence
+- Agency Pattern Learning
+
+### Advanced AI
+- AI Proposal Generator
+- AI Meeting Notes
+- AI Documentation Generator
+- AI Code Review
+
+---
+
+## V1 MVP Timeline
+
+**Target:** 8-10 weeks to private beta, 12-16 weeks to public launch
+
+### Build Order
+
+| Week | Focus | Deliverable |
+|------|-------|-------------|
+| 1-2 | AI Foundation | Provider abstraction, context engine, streaming |
+| 3-4 | AI Workflows | Breakdown, summarization, drafting, insights |
+| 5-6 | Onboarding | Wizard, personalized workspace, guided tour |
+| 7-8 | Polish | Search, settings, analytics, feedback, production readiness |
+| 9-10 | Beta | Recruit users, collect feedback, iterate |
+
+### V1 Must-Have
+
+- Organization-first schema
+- Clients, Projects, Tasks, Notes
+- Knowledge Base, Files, Prompt Templates
+- AI Project → Task Breakdown
+- AI Summarization
+- AI Drafting
+- AI Workspace Insights
+- Onboarding wizard + personalized workspace
+- Global Search
+- Basic Settings & Profile Management
+
+### V1 Nice-to-Have
+
+- AI Report Generation
+- AI Next Action Recommendations
+
+### Deferred to V2+
+
+- Team collaboration & roles
+- Client portal
+- Billing & subscriptions
+- Calendar & scheduling
+- Notifications
+- Audit logs
+- Third-party integrations
+- AI Agent/Architect
+
+---
+
+## Beta Strategy
+
+### Recruitment
+
+- **Target:** 10-20 engaged beta users
+- **Channels:** LinkedIn, Reddit, Discord, founder communities
+- **Approach:** Build relationships, understand workflows, gather feedback
+
+### Success Criteria
+
+- Users return after first AI workflow
+- Users repeatedly use AI in daily workflow
+- Users would be disappointed if product disappeared
+
+### Feedback Collection
+
+- Post-AI-action thumbs (👍/👎)
+- Weekly 15-30 minute calls with power users
+- Usage analytics (AI acceptance rate, feature usage, drop-off points)
+
+### Iteration
+
+- Ship updates every few days
+- Weekly release cadence for larger improvements
+- Priority: Blockers → Core AI workflows → Multi-user requests → Nice-to-haves
+
+---
+
+## Marketing Strategy
+
+### Build in Public
+
+- **Primary:** LinkedIn (agency owners, founders, freelancers)
+- **Secondary:** X/Twitter (builder community)
+- **Launch:** Product Hunt (after beta validation)
+
+### Content
+
+- Agency productivity and workflow challenges
+- How AI eliminates repetitive work
+- Behind-the-scenes product development
+- Short demos of AI-powered workflows
+- Lessons learned building AI-native product
+
+### Launch
+
+- Landing page with clear value proposition
+- Product screenshots and demo video
+- Documentation and onboarding guides
+- Waitlist and email campaign
+- Early testimonials from beta users
