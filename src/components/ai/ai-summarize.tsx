@@ -29,6 +29,7 @@ export function AISummarize({
   const [isSaving, setIsSaving] = useState(false)
   const [editText, setEditText] = useState("")
   const [isEditing, setIsEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const { status, text, startStream, reset } = useAIStream({
     workflow: "summarization",
@@ -38,8 +39,12 @@ export function AISummarize({
   })
 
   const handleSummarize = useCallback(async () => {
+    setError(null)
     const context = await getContextForSummarization(target, targetId)
-    if (!context) return
+    if (!context) {
+      setError("Could not load content to summarize. Please try again.")
+      return
+    }
 
     const input = target === "note"
       ? `Summarize this note: ${context.content || context.title}`
@@ -101,6 +106,12 @@ export function AISummarize({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        {error && (
+          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
+
         {status === "idle" && !text && (
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">

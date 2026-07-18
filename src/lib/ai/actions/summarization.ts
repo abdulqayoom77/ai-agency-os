@@ -94,7 +94,7 @@ export async function saveSummary(
   summary: string,
   title?: string
 ): Promise<SaveSummaryResult> {
-  return withRateLimit("create", async () => {
+  const result = await withRateLimit("create", async () => {
     const userId = await import("@/lib/auth/helpers").then((m) =>
       m.getAuthenticatedUserId()
     )
@@ -106,7 +106,7 @@ export async function saveSummary(
       })
 
       if (!note) {
-        return { success: false, error: "Note not found" }
+        return { success: false as const, error: "Note not found" }
       }
 
       const updatedNote = await prisma.note.update({
@@ -114,7 +114,7 @@ export async function saveSummary(
         data: { content: summary },
       })
 
-      return { success: true, data: { noteId: updatedNote.id } }
+      return { success: true as const, data: { noteId: updatedNote.id } }
     }
 
     if (target === "project") {
@@ -123,7 +123,7 @@ export async function saveSummary(
       })
 
       if (!project) {
-        return { success: false, error: "Project not found" }
+        return { success: false as const, error: "Project not found" }
       }
 
       const note = await prisma.note.create({
@@ -136,9 +136,14 @@ export async function saveSummary(
         },
       })
 
-      return { success: true, data: { noteId: note.id } }
+      return { success: true as const, data: { noteId: note.id } }
     }
 
-    return { success: false, error: "Invalid target" }
-  }) as Promise<SaveSummaryResult>
+    return { success: false as const, error: "Invalid target" }
+  })
+
+  if (result.success) {
+    return result.data as SaveSummaryResult
+  }
+  return { success: false, error: result.error }
 }

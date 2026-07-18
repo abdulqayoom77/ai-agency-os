@@ -79,7 +79,7 @@ const AGENCY_PROJECTS: Record<string, { project: string; client: string; tasks: 
 export async function completeOnboarding(
   answers: OnboardingAnswers
 ): Promise<OnboardingResult> {
-  return withRateLimit("create", async () => {
+  const result = await withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId()
     const organizationId = await getOrganizationId()
 
@@ -139,8 +139,13 @@ Your AI assistant understands your workspace context and can help you work faste
       },
     })
 
-    return { success: true, data: { projectId: project.id, clientId: client.id } }
-  }) as Promise<OnboardingResult>
+    return { success: true as const, data: { projectId: project.id, clientId: client.id } }
+  })
+
+  if (result.success) {
+    return result.data as OnboardingResult
+  }
+  return { success: false, error: result.error }
 }
 
 export async function getOnboardingStatus(): Promise<{ completed: boolean }> {

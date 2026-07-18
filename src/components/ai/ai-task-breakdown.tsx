@@ -30,6 +30,7 @@ export function AITaskBreakdown({
   const [breakdown, setBreakdown] = useState<AITaskBreakdownResult | null>(null)
   const [selectedTasks, setSelectedTasks] = useState<Set<number>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const { status, text, startStream, reset } = useAIStream({
     workflow: "task_breakdown",
@@ -48,6 +49,7 @@ export function AITaskBreakdown({
 
   const handleGenerate = useCallback(async () => {
     if (!input.trim()) return
+    setError(null)
 
     const context = await getContextForBreakdown(projectId)
     if (context) {
@@ -66,6 +68,7 @@ export function AITaskBreakdown({
         })),
       })
     } else {
+      setError("Could not load project context. Please try again.")
       await startStream(input)
     }
   }, [input, projectId, startStream])
@@ -122,6 +125,12 @@ export function AITaskBreakdown({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        {error && (
+          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
+
         {!breakdown && (
           <>
             <Textarea

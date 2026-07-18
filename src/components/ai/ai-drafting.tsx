@@ -51,6 +51,7 @@ export function AIDrafting({
   const [isSaving, setIsSaving] = useState(false)
   const [editText, setEditText] = useState("")
   const [isEditing, setIsEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const { status, text, startStream, reset } = useAIStream({
     workflow: "drafting",
@@ -67,10 +68,18 @@ export function AIDrafting({
   }, [draftType, customRequest])
 
   const handleDraft = useCallback(async () => {
+    setError(null)
     const context = await getContextForDrafting(target, targetId)
-    if (!context) return
+    if (!context) {
+      setError("Could not load project context. Make sure you have a valid project selected.")
+      return
+    }
 
     const prompt = getDraftPrompt()
+    if (!prompt) {
+      setError("Please select a draft type or enter a custom request.")
+      return
+    }
 
     await startStream(prompt, {
       project: {
@@ -128,6 +137,12 @@ export function AIDrafting({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        {error && (
+          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
+
         {status === "idle" && !text && (
           <div className="space-y-3">
             <div className="space-y-2">

@@ -10,6 +10,7 @@ export default defineConfig({
     globals: true,
     include: ["tests/**/*.test.ts"],
     pool: "forks",
+    // @ts-ignore - vitest 4.x type mismatch, works at runtime
     poolOptions: {
       forks: {
         singleFork: true,

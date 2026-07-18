@@ -98,11 +98,11 @@ export async function getUserSettings(): Promise<UserSettings | null> {
 export async function updateProfile(
   name: string
 ): Promise<UpdateProfileResult> {
-  return withRateLimit("update", async () => {
+  const result = await withRateLimit("update", async () => {
     const userId = await getAuthenticatedUserId()
 
     if (!name || name.trim().length === 0) {
-      return { success: false, error: "Name is required" }
+      return { success: false as const, error: "Name is required" }
     }
 
     const updatedUser = await prisma.user.update({
@@ -110,18 +110,23 @@ export async function updateProfile(
       data: { name: name.trim() },
     })
 
-    return { success: true, data: { name: updatedUser.name } }
-  }) as Promise<UpdateProfileResult>
+    return { success: true as const, data: { name: updatedUser.name || "" } }
+  })
+
+  if (result.success) {
+    return result.data as UpdateProfileResult
+  }
+  return { success: false, error: result.error }
 }
 
 export async function updateOrganization(
   name: string
 ): Promise<UpdateOrganizationResult> {
-  return withRateLimit("update", async () => {
+  const result = await withRateLimit("update", async () => {
     const organizationId = await getOrganizationId()
 
     if (!name || name.trim().length === 0) {
-      return { success: false, error: "Organization name is required" }
+      return { success: false as const, error: "Organization name is required" }
     }
 
     const updatedOrg = await prisma.organization.update({
@@ -129,6 +134,11 @@ export async function updateOrganization(
       data: { name: name.trim() },
     })
 
-    return { success: true, data: { name: updatedOrg.name } }
-  }) as Promise<UpdateOrganizationResult>
+    return { success: true as const, data: { name: updatedOrg.name } }
+  })
+
+  if (result.success) {
+    return result.data as UpdateOrganizationResult
+  }
+  return { success: false, error: result.error }
 }

@@ -122,7 +122,7 @@ export async function saveDraft(
   draft: string,
   title: string
 ): Promise<SaveDraftResult> {
-  return withRateLimit("create", async () => {
+  const result = await withRateLimit("create", async () => {
     const userId = await import("@/lib/auth/helpers").then((m) =>
       m.getAuthenticatedUserId()
     )
@@ -134,7 +134,7 @@ export async function saveDraft(
       })
 
       if (!project) {
-        return { success: false, error: "Project not found" }
+        return { success: false as const, error: "Project not found" }
       }
 
       const note = await prisma.note.create({
@@ -147,7 +147,7 @@ export async function saveDraft(
         },
       })
 
-      return { success: true, data: { noteId: note.id } }
+      return { success: true as const, data: { noteId: note.id } }
     }
 
     if (target === "client") {
@@ -162,13 +162,13 @@ export async function saveDraft(
       })
 
       if (!client) {
-        return { success: false, error: "Client not found" }
+        return { success: false as const, error: "Client not found" }
       }
 
       const projectId = client.projects?.[0]?.id
 
       if (!projectId) {
-        return { success: false, error: "Client has no projects" }
+        return { success: false as const, error: "Client has no projects" }
       }
 
       const note = await prisma.note.create({
@@ -181,9 +181,14 @@ export async function saveDraft(
         },
       })
 
-      return { success: true, data: { noteId: note.id } }
+      return { success: true as const, data: { noteId: note.id } }
     }
 
-    return { success: false, error: "Invalid target" }
-  }) as Promise<SaveDraftResult>
+    return { success: false as const, error: "Invalid target" }
+  })
+
+  if (result.success) {
+    return result.data as SaveDraftResult
+  }
+  return { success: false, error: result.error }
 }
