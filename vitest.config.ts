@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     pool: "forks",
     // @ts-ignore - vitest 4.x type mismatch, works at runtime
     poolOptions: {
