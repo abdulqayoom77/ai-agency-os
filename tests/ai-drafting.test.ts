@@ -8,7 +8,14 @@ vi.mock("../src/lib/auth/helpers", () => ({
 }))
 
 vi.mock("../src/lib/rate-limit/actions", () => ({
-  withRateLimit: vi.fn((_action: string, fn: () => Promise<unknown>) => fn()),
+  withRateLimit: vi.fn(async (_action: string, fn: () => Promise<unknown>) => {
+    try {
+      const data = await fn()
+      return { success: true, data }
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : String(error) }
+    }
+  }),
 }))
 
 describe("AI Drafting Actions", () => {
