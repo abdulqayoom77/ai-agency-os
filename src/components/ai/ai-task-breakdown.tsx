@@ -50,7 +50,24 @@ export function AITaskBreakdown({
     if (!input.trim()) return
 
     const context = await getContextForBreakdown(projectId)
-    await startStream(input, context || undefined)
+    if (context) {
+      await startStream(input, {
+        project: {
+          id: projectId,
+          name: context.project.name,
+          description: context.project.description,
+          status: "ACTIVE",
+        },
+        tasks: context.existingTasks.map((t) => ({
+          id: "",
+          title: t.title,
+          status: t.status,
+          priority: t.priority,
+        })),
+      })
+    } else {
+      await startStream(input)
+    }
   }, [input, projectId, startStream])
 
   const handleToggleTask = (milestoneIndex: number, taskIndex: number) => {
@@ -105,7 +122,7 @@ export function AITaskBreakdown({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {!breakdown && status !== "streaming" && (
+        {!breakdown && (
           <>
             <Textarea
               placeholder={`Describe what needs to be done for "${projectName}"...`}

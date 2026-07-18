@@ -76,7 +76,9 @@ export async function getUserSettings(): Promise<UserSettings | null> {
 
     return {
       profile: {
-        ...user,
+        id: user.id,
+        name: user.name || "",
+        email: user.email || "",
         createdAt: user.createdAt.toISOString(),
       },
       organization: {

@@ -75,8 +75,9 @@ export async function getContextForSummarization(
         content: project.description || undefined,
         tasks: project.tasks,
         notes: project.notes.map((n) => ({
-          ...n,
+          title: n.title,
           content: n.content || "",
+          createdAt: n.createdAt.toISOString(),
         })),
       }
     }

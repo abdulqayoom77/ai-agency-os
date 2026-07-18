@@ -31,7 +31,7 @@ export async function saveTaskBreakdown(
   projectId: string,
   breakdown: AITaskBreakdownResult
 ): Promise<SaveBreakdownResult> {
-  return withRateLimit("create", async () => {
+  const result = await withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId()
     const organizationId = await getOrganizationId()
 
@@ -64,6 +64,11 @@ export async function saveTaskBreakdown(
 
     return { success: true, data: { taskCount, project_id: projectId } }
   })
+
+  if (result.success) {
+    return result.data as SaveBreakdownResult
+  }
+  return { success: false, error: result.error }
 }
 
 export async function getContextForBreakdown(
@@ -97,14 +102,22 @@ export async function getContextForBreakdown(
     })
 
     return {
-      client: project.client || undefined,
+      client: project.client
+        ? {
+            name: project.client.name,
+            company: project.client.company || undefined,
+          }
+        : undefined,
       project: {
         name: project.name,
         description: project.description || undefined,
         organizationId: project.organizationId,
       },
       existingTasks,
-      knowledgeBase,
+      knowledgeBase: knowledgeBase.map((kb) => ({
+        title: kb.title,
+        content: kb.content || "",
+      })),
     }
   } catch {
     return null

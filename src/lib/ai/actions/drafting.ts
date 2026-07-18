@@ -58,9 +58,18 @@ export async function getContextForDrafting(
       return {
         title: project.name,
         description: project.description || undefined,
-        client: project.client || undefined,
+        client: project.client
+          ? {
+              name: project.client.name,
+              company: project.client.company || undefined,
+              email: project.client.email || undefined,
+            }
+          : undefined,
         tasks,
-        knowledgeBase,
+        knowledgeBase: knowledgeBase.map((kb) => ({
+          title: kb.title,
+          content: kb.content || "",
+        })),
       }
     }
 
@@ -88,13 +97,16 @@ export async function getContextForDrafting(
 
       return {
         title: client.name || client.company || "Client",
-        description: client.projects?.[0]?.description,
+        description: client.projects?.[0]?.description || undefined,
         client: {
           name: client.name,
           company: client.company || undefined,
           email: client.email || undefined,
         },
-        knowledgeBase,
+        knowledgeBase: knowledgeBase.map((kb) => ({
+          title: kb.title,
+          content: kb.content || "",
+        })),
       }
     }
 

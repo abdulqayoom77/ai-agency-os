@@ -38,7 +38,6 @@ export default async function ProjectDetailPage({
           <AITaskBreakdown
             projectId={projectId}
             projectName={result.data.name}
-            projectDescription={result.data.description || ""}
           />
           <AISummarize
             target="project"

@@ -40,7 +40,6 @@ export function AIInsights() {
 
       await startStream("Analyze my workspace and provide insights", {
         tasks: [],
-        projects: [],
       })
     } finally {
       setIsLoadingContext(false)

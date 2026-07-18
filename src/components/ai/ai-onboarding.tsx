@@ -87,7 +87,7 @@ export function AIOnboarding() {
         <CardContent className="space-y-4">
           <RadioGroup
             value={answers.agencyType}
-            onValueChange={(v) => setAnswers((prev) => ({ ...prev, agencyType: v }))}
+            onValueChange={(v: string) => setAnswers((prev) => ({ ...prev, agencyType: v }))}
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="marketing" id="marketing" />
@@ -128,7 +128,7 @@ export function AIOnboarding() {
         <CardContent className="space-y-4">
           <RadioGroup
             value={answers.teamSize}
-            onValueChange={(v) => setAnswers((prev) => ({ ...prev, teamSize: v }))}
+            onValueChange={(v: string) => setAnswers((prev) => ({ ...prev, teamSize: v }))}
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="solo" id="solo" />
@@ -165,7 +165,7 @@ export function AIOnboarding() {
         <CardContent className="space-y-4">
           <RadioGroup
             value={answers.mainUseCase}
-            onValueChange={(v) => setAnswers((prev) => ({ ...prev, mainUseCase: v }))}
+            onValueChange={(v: string) => setAnswers((prev) => ({ ...prev, mainUseCase: v }))}
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="project-management" id="pm" />

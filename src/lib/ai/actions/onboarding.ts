@@ -158,7 +158,7 @@ export async function getOnboardingStatus(): Promise<{ completed: boolean }> {
       },
     })
 
-    const hasProjects = membership?.organization?.projects?.length > 0
+    const hasProjects = (membership?.organization?.projects?.length ?? 0) > 0
 
     return { completed: !!hasProjects }
   } catch {
