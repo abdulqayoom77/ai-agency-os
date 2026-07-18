@@ -201,3 +201,39 @@ describe("Design Tokens — Elevation & Shadows", () => {
     expect(globalsContent).toContain("--shadow-flat: none")
   })
 })
+
+describe("Design Tokens — Gradients & Charts", () => {
+  it("should define gradient tokens", () => {
+    const gradientTokens = [
+      "--gradient-brand",
+      "--gradient-surface",
+      "--gradient-success",
+      "--gradient-warning",
+      "--gradient-ai",
+      "--gradient-hero",
+    ]
+
+    for (const token of gradientTokens) {
+      expect(globalsContent).toContain(token)
+    }
+  })
+
+  it("should expand chart palette to 8 colors", () => {
+    for (let i = 1; i <= 8; i++) {
+      expect(globalsContent).toContain(`--chart-${i}`)
+    }
+  })
+
+  it("should map chart colors to Tailwind utilities", () => {
+    for (let i = 1; i <= 8; i++) {
+      expect(globalsContent).toContain(`--color-chart-${i}`)
+    }
+  })
+
+  it("should define dark mode chart colors", () => {
+    const darkSection = globalsContent.split(".dark {")[1]
+    for (let i = 1; i <= 8; i++) {
+      expect(darkSection).toContain(`--chart-${i}`)
+    }
+  })
+})
