@@ -9,8 +9,8 @@ import {
 } from "./provider"
 
 export const GROQ_MODELS = {
-  fast: "llama-3.3-70b-versatile",
-  balanced: "mixtral-8x7b-32768",
+  fast: "llama-3.1-8b-instant",
+  balanced: "llama-3.3-70b-versatile",
 } as const
 
 export type GroqModelTier = keyof typeof GROQ_MODELS
