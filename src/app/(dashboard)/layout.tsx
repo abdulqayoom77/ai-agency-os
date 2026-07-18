@@ -1,4 +1,5 @@
-import { getAuthenticatedUserId } from "@/lib/auth/helpers"
+import { redirect } from "next/navigation"
+import { auth } from "@/lib/auth/auth"
 import { prisma } from "@/lib/db/prisma"
 import { DashboardLayout } from "@/components/layout/dashboard-layout"
 
@@ -7,7 +8,22 @@ export default async function DashboardGroupLayout({
 }: {
   children: React.ReactNode
 }) {
-  const userId = await getAuthenticatedUserId()
+  const session = await auth()
+
+  if (!session?.user?.id) {
+    redirect("/login")
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true },
+  })
+
+  if (!user) {
+    redirect("/login")
+  }
+
+  const userId = user.id
 
   const [projects, clients] = await Promise.all([
     prisma.project.findMany({
