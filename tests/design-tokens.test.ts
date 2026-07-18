@@ -84,3 +84,77 @@ describe("Design Tokens — Typography", () => {
     expect(darkSection).toContain("--text-disabled-val")
   })
 })
+
+describe("Design Tokens — Spacing", () => {
+  it("should define numeric spacing scale tokens", () => {
+    const spacingTokens = [
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-8",
+      "--space-10",
+      "--space-12",
+      "--space-16",
+      "--space-20",
+      "--space-24",
+      "--space-32",
+      "--space-40",
+      "--space-48",
+      "--space-64",
+    ]
+
+    for (const token of spacingTokens) {
+      expect(globalsContent).toContain(token)
+    }
+  })
+
+  it("should define semantic spacing aliases", () => {
+    const semanticTokens = [
+      "--space-none",
+      "--space-xxs",
+      "--space-xs",
+      "--space-sm",
+      "--space-md",
+      "--space-lg",
+      "--space-xl",
+      "--space-2xl",
+      "--space-3xl",
+      "--space-4xl",
+    ]
+
+    for (const token of semanticTokens) {
+      expect(globalsContent).toContain(token)
+    }
+  })
+
+  it("should have correct spacing values (8px base)", () => {
+    expect(globalsContent).toContain("--space-1: 0.25rem")
+    expect(globalsContent).toContain("--space-2: 0.5rem")
+    expect(globalsContent).toContain("--space-3: 0.75rem")
+    expect(globalsContent).toContain("--space-4: 1rem")
+    expect(globalsContent).toContain("--space-6: 1.5rem")
+    expect(globalsContent).toContain("--space-8: 2rem")
+    expect(globalsContent).toContain("--space-12: 3rem")
+    expect(globalsContent).toContain("--space-16: 4rem")
+    expect(globalsContent).toContain("--space-24: 6rem")
+    expect(globalsContent).toContain("--space-32: 8rem")
+    expect(globalsContent).toContain("--space-48: 12rem")
+    expect(globalsContent).toContain("--space-64: 16rem")
+  })
+
+  it("should map semantic aliases to numeric tokens", () => {
+    expect(globalsContent).toContain("--space-none: 0")
+    expect(globalsContent).toContain("--space-xxs: var(--space-1)")
+    expect(globalsContent).toContain("--space-xs: var(--space-2)")
+    expect(globalsContent).toContain("--space-sm: var(--space-3)")
+    expect(globalsContent).toContain("--space-md: var(--space-4)")
+    expect(globalsContent).toContain("--space-lg: var(--space-6)")
+    expect(globalsContent).toContain("--space-xl: var(--space-8)")
+    expect(globalsContent).toContain("--space-2xl: var(--space-12)")
+    expect(globalsContent).toContain("--space-3xl: var(--space-16)")
+    expect(globalsContent).toContain("--space-4xl: var(--space-24)")
+  })
+})
