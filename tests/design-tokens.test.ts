@@ -158,3 +158,46 @@ describe("Design Tokens — Spacing", () => {
     expect(globalsContent).toContain("--space-4xl: var(--space-24)")
   })
 })
+
+describe("Design Tokens — Elevation & Shadows", () => {
+  it("should define 6-tier shadow scale", () => {
+    const shadowTokens = [
+      "--shadow-flat",
+      "--shadow-subtle",
+      "--shadow-default",
+      "--shadow-elevated",
+      "--shadow-overlay",
+      "--shadow-modal",
+    ]
+
+    for (const token of shadowTokens) {
+      expect(globalsContent).toContain(token)
+    }
+  })
+
+  it("should define shadow color tokens", () => {
+    const shadowColors = [
+      "--shadow-color-subtle",
+      "--shadow-color-default",
+      "--shadow-color-elevated",
+      "--shadow-color-overlay",
+      "--shadow-color-modal",
+    ]
+
+    for (const token of shadowColors) {
+      expect(globalsContent).toContain(token)
+    }
+  })
+
+  it("should define border width tokens", () => {
+    expect(globalsContent).toContain("--border-width-none")
+    expect(globalsContent).toContain("--border-width-thin")
+    expect(globalsContent).toContain("--border-width-default")
+    expect(globalsContent).toContain("--border-width-thick")
+    expect(globalsContent).toContain("--border-width-emphasis")
+  })
+
+  it("should have flat shadow as none", () => {
+    expect(globalsContent).toContain("--shadow-flat: none")
+  })
+})
