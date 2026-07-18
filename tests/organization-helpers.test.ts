@@ -51,7 +51,7 @@ describe("Organization Auth Helpers", () => {
     await prisma.membership.deleteMany({ where: { userId: testUserId } })
     await prisma.organization.deleteMany({ where: { id: testOrgId } })
     await prisma.user.delete({ where: { id: testUserId } })
-    await prisma.$disconnect()
+    // Note: Do not disconnect prisma here - it breaks subsequent test files
   })
 
   it("getOrganizationIdForUser should return organizationId for valid user", async () => {
