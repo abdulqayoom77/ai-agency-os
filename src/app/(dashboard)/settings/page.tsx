@@ -3,6 +3,7 @@ import { PageContainer } from "@/components/shared/page-container"
 import { ProfileForm } from "@/components/user-profile/profile-form"
 import { PasswordForm } from "@/components/user-profile/password-form"
 import { DeleteAccountForm } from "@/components/user-profile/delete-account-form"
+import { OrganizationForm } from "@/components/user-profile/organization-form"
 
 export default async function SettingsPage() {
   const result = await getUserProfile()
@@ -37,6 +38,17 @@ export default async function SettingsPage() {
               email={user.email}
               image={user.image}
             />
+          </div>
+        </section>
+
+        {/* Organization */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold">Organization</h2>
+            <p className="text-sm text-muted-foreground">Manage your workspace settings.</p>
+          </div>
+          <div className="rounded-xl border border-border/50 bg-card p-6">
+            <OrganizationForm />
           </div>
         </section>
 
