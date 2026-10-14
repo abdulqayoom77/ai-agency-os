@@ -80,7 +80,7 @@ Focus on:
 - Priority actions
 
 Be specific and actionable. Link insights to specific items when possible.`,
-  user: (context: string, _input: string) => `
+  user: (context: string) => `
 Workspace Data:
 ${context}
 

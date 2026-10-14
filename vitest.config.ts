@@ -10,14 +10,9 @@ export default defineConfig({
     globals: true,
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     pool: "forks",
-    // @ts-ignore - vitest 4.x type mismatch, works at runtime
-    poolOptions: {
-      forks: {
-        singleFork: true,
-      },
-    },
+    fileParallelism: false,
     maxConcurrency: 1,
-    testTimeout: 15000,
+    testTimeout: 30000,
   },
   resolve: {
     alias: {

@@ -1,5 +1,5 @@
 import { AIProvider, Message, ChatOptions, ChatResponse, ChatChunk } from "./provider"
-import { GroqProvider, GROQ_MODELS, GroqModelTier } from "./groq"
+import { GroqProvider, GROQ_MODELS } from "./groq"
 
 export type WorkflowType =
   | "task_breakdown"
@@ -91,15 +91,6 @@ export class ModelRouter {
       throw new Error(`Provider ${providerName} not registered`)
     }
 
-    const isAvailable = await provider.isAvailable()
-    if (!isAvailable) {
-      const fallback = this.providers.get("groq")
-      if (!fallback) {
-        throw new Error("No available providers")
-      }
-      return fallback.chat(messages, { ...options, model: GROQ_MODELS.fast })
-    }
-
     return provider.chat(messages, { ...options, model })
   }
 
@@ -114,16 +105,6 @@ export class ModelRouter {
     const provider = this.providers.get(providerName)
     if (!provider) {
       throw new Error(`Provider ${providerName} not registered`)
-    }
-
-    const isAvailable = await provider.isAvailable()
-    if (!isAvailable) {
-      const fallback = this.providers.get("groq")
-      if (!fallback) {
-        throw new Error("No available providers")
-      }
-      yield* fallback.stream(messages, { ...options, model: GROQ_MODELS.fast })
-      return
     }
 
     yield* provider.stream(messages, { ...options, model })

@@ -53,7 +53,7 @@ describe("AIProvider Interface", () => {
         }
       }
 
-      async *stream(messages: Message[], options?: ChatOptions): AsyncIterable<ChatChunk> {
+      async *stream(): AsyncIterable<ChatChunk> {
         yield { text: "mock" }
         yield { text: " stream" }
       }

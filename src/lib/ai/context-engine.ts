@@ -80,8 +80,6 @@ export function assembleContext(
   workflow: WorkflowType,
   context: WorkspaceContext
 ): string {
-  const sections: string[] = []
-
   switch (workflow) {
     case "task_breakdown":
       return assembleTaskBreakdownContext(context)

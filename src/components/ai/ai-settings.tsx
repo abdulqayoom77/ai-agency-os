@@ -11,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Loader2, Save, User, Building2 } from "lucide-react"
 import {
   getUserSettings,

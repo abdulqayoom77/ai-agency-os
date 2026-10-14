@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { ModelRouter, modelRouter, WorkflowType, ModelTier } from "../src/lib/ai/router"
+import { ModelRouter, modelRouter, WorkflowType } from "../src/lib/ai/router"
 import { GROQ_MODELS } from "../src/lib/ai/groq"
 
 describe("ModelRouter", () => {

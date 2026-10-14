@@ -68,7 +68,6 @@ function Progress({
   value = 0,
   max = 100,
   indeterminate = false,
-  className: indicatorClassName,
   ...props
 }: ProgressProps) {
   const percentage = indeterminate ? 100 : Math.min(100, Math.max(0, (value / max) * 100))

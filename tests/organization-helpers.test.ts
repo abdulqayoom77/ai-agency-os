@@ -81,7 +81,7 @@ describe("Organization Auth Helpers", () => {
     const { auth } = await import("../src/lib/auth/auth")
     vi.mocked(auth).mockResolvedValue({
       user: { id: testUserId },
-    } as any)
+    } as unknown as Awaited<ReturnType<typeof auth>>)
 
     const { getOrganizationId } = await import("../src/lib/auth/helpers")
     const organizationId = await getOrganizationId()
@@ -90,7 +90,7 @@ describe("Organization Auth Helpers", () => {
 
   it("getOrganizationId should throw for unauthorized user", async () => {
     const { auth } = await import("../src/lib/auth/auth")
-    vi.mocked(auth).mockResolvedValue(null)
+    vi.mocked(auth).mockResolvedValue(null as never)
 
     const { getOrganizationId } = await import("../src/lib/auth/helpers")
     await expect(getOrganizationId()).rejects.toThrow("Unauthorized")

@@ -3,6 +3,7 @@ import { getOrganizationId } from "@/lib/auth/helpers"
 import { modelRouter, WorkflowType } from "@/lib/ai/router"
 import { assembleContext, WorkspaceContext } from "@/lib/ai/context-engine"
 import { buildMessages } from "@/lib/ai/prompts"
+import { prisma } from "@/lib/db/prisma"
 
 export const runtime = "nodejs"
 export const maxDuration = 30
@@ -14,11 +15,22 @@ interface StreamRequest {
 }
 
 export async function POST(request: Request) {
+  let organizationId: string
   try {
-    const organizationId = await getOrganizationId()
+    organizationId = await getOrganizationId()
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
-    const body = await request.json()
-    const { workflow, input, context } = body as StreamRequest
+  try {
+    let body: StreamRequest
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
+    }
+    const { workflow, input } = body
+    let context = body.context
 
     if (!workflow || !input) {
       return NextResponse.json(
@@ -40,6 +52,10 @@ export async function POST(request: Request) {
         { error: `Invalid workflow. Must be one of: ${validWorkflows.join(", ")}` },
         { status: 400 }
       )
+    }
+
+    if (workflow === "insights") {
+      context = await loadInsightsContext(organizationId)
     }
 
     const assembledContext = assembleContext(workflow, context || {})
@@ -85,7 +101,45 @@ export async function POST(request: Request) {
       },
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unauthorized"
-    return NextResponse.json({ error: message }, { status: 401 })
+    const message = error instanceof Error ? error.message : "Internal error"
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}
+
+// Insights data is loaded server-side, scoped to the caller's organization,
+// rather than trusting client-supplied context.
+async function loadInsightsContext(
+  organizationId: string
+): Promise<WorkspaceContext> {
+  const where = { organizationId, deletedAt: null }
+  const [tasks, projects, clients] = await Promise.all([
+    prisma.task.findMany({
+      where,
+      take: 100,
+      orderBy: { createdAt: "desc" },
+      select: { id: true, title: true, status: true, priority: true, dueDate: true },
+    }),
+    prisma.project.findMany({
+      where,
+      take: 50,
+      select: { id: true, name: true, status: true },
+    }),
+    prisma.client.findMany({
+      where,
+      take: 50,
+      select: { id: true, name: true, status: true },
+    }),
+  ])
+
+  return {
+    allTasks: tasks.map((t) => ({
+      id: t.id,
+      title: t.title,
+      status: t.status,
+      priority: t.priority,
+      dueDate: t.dueDate?.toISOString().slice(0, 10),
+    })),
+    allProjects: projects,
+    allClients: clients,
   }
 }

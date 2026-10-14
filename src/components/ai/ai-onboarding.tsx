@@ -10,7 +10,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Loader2, Sparkles, ArrowRight, CheckCircle } from "lucide-react"
 import {
   completeOnboarding,
-  getOnboardingStatus,
   type OnboardingAnswers,
 } from "@/lib/ai/actions/onboarding"
 

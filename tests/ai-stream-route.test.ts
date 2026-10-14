@@ -27,7 +27,7 @@ describe("POST /api/ai/stream", () => {
   })
 
   it("should return 400 if workflow is missing", async () => {
-    const { POST } = await import("../../src/app/api/ai/stream/route")
+    const { POST } = await import("../src/app/api/ai/stream/route")
 
     const request = new Request("http://localhost/api/ai/stream", {
       method: "POST",
@@ -43,7 +43,7 @@ describe("POST /api/ai/stream", () => {
   })
 
   it("should return 400 if input is missing", async () => {
-    const { POST } = await import("../../src/app/api/ai/stream/route")
+    const { POST } = await import("../src/app/api/ai/stream/route")
 
     const request = new Request("http://localhost/api/ai/stream", {
       method: "POST",
@@ -59,7 +59,7 @@ describe("POST /api/ai/stream", () => {
   })
 
   it("should return 400 for invalid workflow", async () => {
-    const { POST } = await import("../../src/app/api/ai/stream/route")
+    const { POST } = await import("../src/app/api/ai/stream/route")
 
     const request = new Request("http://localhost/api/ai/stream", {
       method: "POST",
@@ -75,14 +75,14 @@ describe("POST /api/ai/stream", () => {
   })
 
   it("should return SSE stream for valid request", async () => {
-    const { modelRouter } = await import("../../src/lib/ai/router")
+    const { modelRouter } = await import("../src/lib/ai/router")
     const mockStream = (async function* () {
       yield { text: "Hello " }
       yield { text: "world" }
     })()
     vi.mocked(modelRouter.routeStream).mockReturnValue(mockStream)
 
-    const { POST } = await import("../../src/app/api/ai/stream/route")
+    const { POST } = await import("../src/app/api/ai/stream/route")
 
     const request = new Request("http://localhost/api/ai/stream", {
       method: "POST",
@@ -103,13 +103,13 @@ describe("POST /api/ai/stream", () => {
   })
 
   it("should include organization ID in response headers", async () => {
-    const { modelRouter } = await import("../../src/lib/ai/router")
+    const { modelRouter } = await import("../src/lib/ai/router")
     const mockStream = (async function* () {
       yield { text: "test" }
     })()
     vi.mocked(modelRouter.routeStream).mockReturnValue(mockStream)
 
-    const { POST } = await import("../../src/app/api/ai/stream/route")
+    const { POST } = await import("../src/app/api/ai/stream/route")
 
     const request = new Request("http://localhost/api/ai/stream", {
       method: "POST",

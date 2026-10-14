@@ -38,9 +38,7 @@ export function AIInsights() {
         `Knowledge: ${data.knowledge.total}`,
       ].join("\n")
 
-      await startStream("Analyze my workspace and provide insights", {
-        tasks: [],
-      })
+      await startStream("Analyze my workspace and provide insights")
     } finally {
       setIsLoadingContext(false)
     }

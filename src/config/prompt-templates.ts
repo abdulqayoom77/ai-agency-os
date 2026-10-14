@@ -116,8 +116,8 @@ Provide:
 ] as const
 
 export const GROQ_MODELS = {
-  fast: "llama-3.3-70b-versatile",
-  balanced: "mixtral-8x7b-32768",
+  fast: "openai/gpt-oss-20b",
+  balanced: "openai/gpt-oss-120b",
 } as const
 
 export const DEFAULT_MODEL = GROQ_MODELS.fast
