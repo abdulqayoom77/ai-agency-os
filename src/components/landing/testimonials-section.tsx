@@ -1,8 +1,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Card } from "@/components/ui/card"
-import { QuoteIcon, StarIcon, SparklesIcon } from "lucide-react"
+import { BadgeCheckIcon, QuoteIcon, SparklesIcon, StarIcon } from "lucide-react"
+import {
+  Reveal,
+  SectionHeader,
+  SpotlightCard,
+} from "./motion-primitives"
 
 const testimonials = [
   {
@@ -12,6 +16,9 @@ const testimonials = [
     role: "CEO at TechFlow",
     initials: "SC",
     rating: 5,
+    result: "50+ projects, one workspace",
+    accent: "#3b82f6",
+    hue: "from-blue-500 to-cyan-400",
   },
   {
     quote:
@@ -20,6 +27,9 @@ const testimonials = [
     role: "COO at Digital Edge",
     initials: "MJ",
     rating: 5,
+    result: "Clean, fast, enjoyable",
+    accent: "#8b5cf6",
+    hue: "from-violet-500 to-fuchsia-400",
   },
   {
     quote:
@@ -28,75 +38,77 @@ const testimonials = [
     role: "Founder at Creative Labs",
     initials: "PP",
     rating: 5,
+    result: "+40% productivity",
+    accent: "#10b981",
+    hue: "from-emerald-500 to-teal-400",
   },
 ]
 
 function TestimonialsSection() {
   return (
-    <section id="testimonials" className="py-24 md:py-32">
-      <div className="mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center mb-16"
-        >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <SparklesIcon className="size-3" />
-            Testimonials
-          </div>
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            Loved by{" "}
-            <span className="bg-gradient-to-r from-primary to-[#7c3aed] bg-clip-text text-transparent">
-              agencies worldwide
-            </span>
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            See what our customers have to say.
-          </p>
-        </motion.div>
+    <section id="testimonials" className="relative overflow-hidden py-24 md:py-32">
+      <div aria-hidden className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 translate-x-1/2 rounded-full bg-[#7c3aed]/10 blur-[120px]" />
+      <div className="relative mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
+        <SectionHeader
+          icon={SparklesIcon}
+          badge="Testimonials"
+          before="Loved by"
+          highlight="agencies worldwide"
+          description="See what our customers have to say."
+        />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((testimonial, i) => (
-            <motion.div
-              key={testimonial.name}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-            >
-              <Card
-                variant="glass"
-                className="group flex h-full flex-col p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/5"
+          {testimonials.map((t, i) => (
+            <Reveal key={t.name} delay={i * 0.1} className={`h-full ${i === 1 ? "lg:-translate-y-4" : ""}`}>
+              <SpotlightCard
+                accent={t.accent}
+                className="group flex flex-col gap-0 p-7 hover:shadow-2xl"
               >
-                <div className="mb-4 flex gap-1">
-                  {Array.from({ length: testimonial.rating }).map((_, j) => (
-                    <StarIcon
-                      key={j}
-                      className="size-4 fill-amber-500 text-amber-500"
-                    />
-                  ))}
+                <QuoteIcon
+                  aria-hidden
+                  className="absolute -right-2 -top-2 size-28 rotate-6 text-foreground/[0.04] transition-all duration-700 group-hover:rotate-0 group-hover:text-foreground/[0.08]"
+                />
+
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex gap-0.5">
+                    {Array.from({ length: t.rating }).map((_, j) => (
+                      <motion.span
+                        key={j}
+                        initial={{ opacity: 0, scale: 0, rotate: -40 }}
+                        whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                        viewport={{ once: true, margin: "-40px" }}
+                        transition={{ delay: 0.3 + j * 0.07, type: "spring", stiffness: 420, damping: 16 }}
+                      >
+                        <StarIcon className="size-4 fill-amber-400 text-amber-400" />
+                      </motion.span>
+                    ))}
+                  </div>
+                  <span
+                    className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+                    style={{ background: `${t.accent}1f`, color: t.accent }}
+                  >
+                    {t.result}
+                  </span>
                 </div>
-                <QuoteIcon className="mb-4 size-8 text-primary/20" />
-                <p className="flex-1 text-sm text-muted-foreground">
-                  &ldquo;{testimonial.quote}&rdquo;
+
+                <p className="flex-1 text-[15px] leading-relaxed text-foreground/85">
+                  &ldquo;{t.quote}&rdquo;
                 </p>
-                <div className="mt-6 flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                    {testimonial.initials}
+
+                <div className="mt-7 flex items-center gap-3 border-t border-border/50 pt-5">
+                  <div className={`relative flex size-11 items-center justify-center rounded-full bg-gradient-to-br ${t.hue} text-sm font-semibold text-white shadow-lg ring-2 ring-background transition-transform duration-500 group-hover:scale-110`}>
+                    {t.initials}
+                    <span className="absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-background">
+                      <BadgeCheckIcon className="size-4 fill-primary text-background" />
+                    </span>
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-foreground">
-                      {testimonial.name}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {testimonial.role}
-                    </div>
+                    <div className="text-sm font-semibold text-foreground">{t.name}</div>
+                    <div className="text-xs text-muted-foreground">{t.role}</div>
                   </div>
                 </div>
-              </Card>
-            </motion.div>
+              </SpotlightCard>
+            </Reveal>
           ))}
         </div>
       </div>
