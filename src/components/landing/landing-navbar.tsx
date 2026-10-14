@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet"
 import {
   MenuIcon,
+  PlayIcon,
   SparklesIcon,
   ArrowRightIcon,
   UsersIcon,
@@ -120,6 +121,16 @@ function LandingNavbar() {
           <Button
             variant="ghost"
             size="sm"
+            render={<a href="/demo" />}
+            nativeButton={false}
+            className="gap-1.5 text-primary hover:text-primary"
+          >
+            <PlayIcon className="size-3.5" />
+            Live Demo
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             render={<Link href="/login" />}
             nativeButton={false}
             className="hover:scale-[1.02] transition-all"
@@ -178,6 +189,15 @@ function LandingNavbar() {
             <div className="flex flex-col gap-2 p-4 pt-0">
               <Button
                 variant="outline"
+                className="w-full gap-1.5"
+                render={<a href="/demo" />}
+                nativeButton={false}
+              >
+                <PlayIcon className="size-3.5" />
+                Live Demo
+              </Button>
+              <Button
+                variant="ghost"
                 className="w-full hover:scale-[1.02] transition-all"
                 render={<Link href="/login" />}
                 nativeButton={false}

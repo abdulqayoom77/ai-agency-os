@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server"
 import { cloudinary } from "@/lib/upload/cloudinary"
 import { getAuthenticatedUserId } from "@/lib/auth/helpers"
+import { isDemoRequest } from "@/lib/demo/guard"
 import { FILE_CONFIG, getResourceType } from "@/lib/config/files"
 
 export async function POST(request: Request) {
   try {
     await getAuthenticatedUserId()
+
+    if (await isDemoRequest()) {
+      return NextResponse.json(
+        { error: "Uploads are turned off in the demo. Create a free account to upload files." },
+        { status: 403 }
+      )
+    }
 
     const body = await request.json()
     const { filename, folder, mimeType } = body as {

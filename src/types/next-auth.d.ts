@@ -6,6 +6,8 @@ declare module "next-auth" {
       id: string;
       organizationId: string;
       emailVerified: Date | null;
+      /** True for the shared, read-only demo account. */
+      isDemo: boolean;
     } & DefaultSession["user"];
   }
 }

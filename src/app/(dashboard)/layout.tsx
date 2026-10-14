@@ -41,6 +41,6 @@ export default async function DashboardGroupLayout({
   ])
 
   return (
-    <DashboardLayout projects={projects} clients={clients}>{children}</DashboardLayout>
+    <DashboardLayout projects={projects} clients={clients} demo={session.user.isDemo}>{children}</DashboardLayout>
   )
 }

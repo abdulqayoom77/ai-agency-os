@@ -12,6 +12,8 @@ export const proxy = auth(async (req) => {
   // A session without a user id is invalid (stale/foreign cookie); treat it as logged out
   // so /login and /dashboard can't redirect to each other forever.
   const isLoggedIn = !!req.auth?.user?.id;
+  // Demo visitors must still be able to reach /login and /register to create a real account.
+  const isDemo = !!req.auth?.user?.isDemo;
   const { pathname } = req.nextUrl;
 
   const isApiAuth = pathname.startsWith("/api/auth");
@@ -103,7 +105,7 @@ export const proxy = auth(async (req) => {
     pathname.startsWith("/verify-email");
 
   if (isAuthPage) {
-    if (isLoggedIn && !pathname.startsWith("/verify-email")) {
+    if (isLoggedIn && !isDemo && !pathname.startsWith("/verify-email")) {
       // Check email verification from DB (not in JWT to keep cookie small)
       let isVerified = false;
       if (emailVerificationEnabled && req.auth?.user?.id) {

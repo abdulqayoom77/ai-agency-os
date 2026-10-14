@@ -368,11 +368,11 @@ function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="gap-2 px-6 backdrop-blur-sm"
-                render={<a href="#features" />}
+                render={<a href="/demo" />}
                 nativeButton={false}
               >
                 <PlayIcon className="size-4" />
-                View Demo
+                View Live Demo
               </Button>
             </Magnetic>
           </motion.div>
