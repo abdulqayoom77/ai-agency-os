@@ -11,6 +11,7 @@ import {
   ExternalLinkIcon,
   GlobeIcon,
   MailIcon,
+  PlayIcon,
   SparklesIcon,
   StarIcon,
   ZapIcon,
@@ -202,10 +203,11 @@ function CtaCard() {
                   size="lg"
                   variant="ghost"
                   className="gap-2 border border-white/30 bg-white/5 px-8 text-white backdrop-blur-md hover:bg-white/15 hover:text-white"
-                  render={<Link href="/login" />}
+                  render={<a href="/demo" />}
                   nativeButton={false}
                 >
-                  Sign in
+                  <PlayIcon className="size-4" />
+                  Explore live demo
                 </Button>
               </Magnetic>
             </div>

@@ -4,6 +4,7 @@ import { modelRouter, WorkflowType } from "@/lib/ai/router"
 import { assembleContext, WorkspaceContext } from "@/lib/ai/context-engine"
 import { buildMessages } from "@/lib/ai/prompts"
 import { prisma } from "@/lib/db/prisma"
+import { isDemoRequest } from "@/lib/demo/guard"
 
 export const runtime = "nodejs"
 export const maxDuration = 30
@@ -20,6 +21,14 @@ export async function POST(request: Request) {
     organizationId = await getOrganizationId()
   } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  // AI calls cost money: the shared demo account can't trigger them.
+  if (await isDemoRequest()) {
+    return NextResponse.json(
+      { error: "AI features are turned off in the demo. Create a free account to use them." },
+      { status: 403 }
+    )
   }
 
   try {

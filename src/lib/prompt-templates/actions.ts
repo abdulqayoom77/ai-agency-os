@@ -16,6 +16,7 @@ import {
 import { executePromptSync } from "@/lib/ai/groq"
 import { DEFAULT_MODEL } from "@/config/prompt-templates"
 import { checkRateLimit } from "@/lib/rate-limit"
+import { assertNotDemo } from "@/lib/demo/guard"
 
 const TEMPLATE_RATE_LIMITS = {
   read: { limit: 60, windowMs: 60 * 1000 },
@@ -257,6 +258,7 @@ export async function togglePin(id: string) {
 export async function executePrompt(input: ExecutePromptInput) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("Unauthorized")
+  await assertNotDemo()
   const organizationId = await getOrganizationIdForUser(session.user.id)
   await checkTemplateRateLimit(session.user.id, "create")
 
