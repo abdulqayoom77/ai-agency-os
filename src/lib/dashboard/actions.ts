@@ -1,6 +1,6 @@
 "use server";
 
-import { getAuthenticatedUserId } from "@/lib/auth/helpers";
+import { getOrganizationId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -39,9 +39,9 @@ export type DashboardData = {
 };
 
 export async function getDashboardData(): Promise<DashboardData> {
-  const userId = await getAuthenticatedUserId();
+  const organizationId = await getOrganizationId();
 
-  const rlKey = `dashboard:${userId}`;
+  const rlKey = `dashboard:${organizationId}`;
   const rl = await checkRateLimit(rlKey, DASHBOARD_RATE_LIMIT);
   if (!rl.allowed) {
     throw new Error("Too many requests. Please try again later.");
@@ -65,7 +65,7 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   const doneTasks = await prisma.task.findMany({
     where: {
-      userId,
+      organizationId,
       deletedAt: null,
       status: "DONE",
       updatedAt: { gte: dayRanges[0].gte, lte: dayRanges[6].lte },
@@ -80,7 +80,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   );
 
   const [
-    user,
+    membership,
     clientCount,
     projectCount,
     taskCount,
@@ -94,47 +94,47 @@ export async function getDashboardData(): Promise<DashboardData> {
     projectsWithActiveTasks,
     oldClients,
   ] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true },
+    prisma.membership.findFirst({
+      where: { organizationId },
+      select: { user: { select: { name: true } } },
     }),
-    prisma.client.count({ where: { userId, deletedAt: null } }),
-    prisma.project.count({ where: { userId, deletedAt: null } }),
-    prisma.task.count({ where: { userId, deletedAt: null } }),
-    prisma.task.count({ where: { userId, deletedAt: null, status: "DONE" } }),
+    prisma.client.count({ where: { organizationId, deletedAt: null } }),
+    prisma.project.count({ where: { organizationId, deletedAt: null } }),
+    prisma.task.count({ where: { organizationId, deletedAt: null } }),
+    prisma.task.count({ where: { organizationId, deletedAt: null, status: "DONE" } }),
     prisma.task.findMany({
-      where: { userId, deletedAt: null, status: { not: "DONE" } },
+      where: { organizationId, deletedAt: null, status: { not: "DONE" } },
       select: { id: true },
     }),
     prisma.task.count({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
         status: "DONE",
         updatedAt: { gte: oneWeekAgo },
       },
     }),
     prisma.client.findMany({
-      where: { userId, deletedAt: null },
+      where: { organizationId, deletedAt: null },
       select: { id: true, name: true, createdAt: true },
       orderBy: { createdAt: "desc" },
       take: 3,
     }),
     prisma.project.findMany({
-      where: { userId, deletedAt: null },
+      where: { organizationId, deletedAt: null },
       select: { id: true, name: true, createdAt: true },
       orderBy: { createdAt: "desc" },
       take: 3,
     }),
     prisma.task.findMany({
-      where: { userId, deletedAt: null },
+      where: { organizationId, deletedAt: null },
       select: { id: true, title: true, createdAt: true },
       orderBy: { createdAt: "desc" },
       take: 3,
     }),
     prisma.task.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
         dueDate: { gte: now },
         status: { not: "DONE" },
@@ -149,7 +149,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     }),
     prisma.project.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
         status: "ACTIVE",
         tasks: { none: { deletedAt: null, status: { not: "DONE" } } },
@@ -158,7 +158,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     }),
     prisma.client.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
         status: "ACTIVE",
         createdAt: { lte: oneMonthAgo },
@@ -212,7 +212,7 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   const overdueCount = await prisma.task.count({
     where: {
-      userId,
+      organizationId,
       deletedAt: null,
       status: { not: "DONE" },
       dueDate: { lt: now },
@@ -243,7 +243,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   }
 
   return {
-    user: { name: user?.name ?? null },
+    user: { name: membership?.user?.name ?? null },
     kpis: {
       clientCount,
       projectCount,

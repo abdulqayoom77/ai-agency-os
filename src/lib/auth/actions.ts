@@ -80,6 +80,26 @@ export async function register(
     select: { id: true },
   });
 
+  // Create default organization for the user
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const uniqueSlug = `${slug}-${user.id.slice(0, 8)}`;
+
+  await prisma.organization.create({
+    data: {
+      name: `${name}'s Workspace`,
+      slug: uniqueSlug,
+      memberships: {
+        create: {
+          userId: user.id,
+          role: "OWNER",
+        },
+      },
+    },
+  });
+
   const token = await createEmailVerificationToken(user.id);
   const emailContent = emailVerificationEmail(token);
   await sendEmail({ to: email, ...emailContent });

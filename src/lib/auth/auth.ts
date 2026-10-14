@@ -26,12 +26,60 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async authorized({ auth }) {
       return !!auth;
     },
+    async signIn({ user, account }) {
+      // For OAuth providers (GitHub), create default organization if user doesn't have one
+      if (account?.provider === "github" && user?.id) {
+        const existingMembership = await prisma.membership.findFirst({
+          where: { userId: user.id },
+        });
+
+        if (!existingMembership) {
+          const name = user.name || "User";
+          const slug = name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+          const uniqueSlug = `${slug}-${user.id.slice(0, 8)}`;
+
+          await prisma.organization.create({
+            data: {
+              name: `${name}'s Workspace`,
+              slug: uniqueSlug,
+              memberships: {
+                create: {
+                  userId: user.id,
+                  role: "OWNER",
+                },
+              },
+            },
+          });
+        }
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.name = user.name ?? token.name;
         token.email = user.email ?? token.email;
         token.fetchedAt = Date.now();
+
+        // Fetch organization ID for new sign-ins
+        try {
+          const membership = await withTimeout(
+            prisma.membership.findFirst({
+              where: { userId: user.id },
+              select: { organizationId: true },
+              orderBy: { createdAt: "asc" },
+            }),
+            DB_TIMEOUT,
+          );
+          if (membership) {
+            token.organizationId = membership.organizationId;
+          }
+        } catch {
+          // Keep token without organizationId if query fails
+        }
       } else if (token.id) {
         const lastFetched = typeof token.fetchedAt === "number" ? token.fetchedAt : 0;
         if (Date.now() - lastFetched > 5 * 60 * 1000) {
@@ -61,6 +109,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.user.email = String(token.email ?? "");
       session.user.image = null;
       session.user.emailVerified = null;
+      session.user.organizationId = String(token.organizationId ?? "");
       return session;
     },
   },

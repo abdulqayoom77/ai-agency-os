@@ -4,6 +4,9 @@ import { getProject } from "@/lib/projects/actions"
 import { getClientOptions } from "@/lib/clients/actions"
 import { getTasksByProject } from "@/lib/tasks/actions"
 import { ProjectDetail } from "@/components/projects/project-detail"
+import { AITaskBreakdown } from "@/components/ai/ai-task-breakdown"
+import { AISummarize } from "@/components/ai/ai-summarize"
+import { AIDrafting } from "@/components/ai/ai-drafting"
 import type { TaskData } from "@/lib/validations/task"
 
 export default async function ProjectDetailPage({
@@ -27,7 +30,27 @@ export default async function ProjectDetailPage({
 
   return (
     <PageContainer>
-      <ProjectDetail project={result.data} clients={clients} tasks={tasks} />
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <ProjectDetail project={result.data} clients={clients} tasks={tasks} />
+        </div>
+        <div className="space-y-4">
+          <AITaskBreakdown
+            projectId={projectId}
+            projectName={result.data.name}
+          />
+          <AISummarize
+            target="project"
+            targetId={projectId}
+            targetName={result.data.name}
+          />
+          <AIDrafting
+            target="project"
+            targetId={projectId}
+            targetName={result.data.name}
+          />
+        </div>
+      </div>
     </PageContainer>
   )
 }

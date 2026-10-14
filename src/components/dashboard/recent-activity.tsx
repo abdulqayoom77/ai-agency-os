@@ -37,7 +37,7 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
   return (
     <motion.div
       variants={pageItemVariants}
-      className="flex flex-col rounded-2xl border border-border/50 bg-card p-5 shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/8 lg:col-span-3"
+      className="flex flex-col h-full rounded-2xl border border-border/50 bg-card p-5 shadow-sm shadow-black/20 dark:shadow-black/40 dark:ring-1 dark:ring-white/8 lg:col-span-3"
     >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold tracking-tight">Recent Activity</h3>

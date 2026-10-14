@@ -1,6 +1,6 @@
 "use server";
 
-import { getAuthenticatedUserId } from "@/lib/auth/helpers";
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { createTaskSchema, updateTaskSchema, updateTaskStatusSchema, type TaskData } from "@/lib/validations/task";
 import { withRateLimit } from "@/lib/rate-limit/actions";
@@ -19,11 +19,11 @@ export type TaskActionResult<T = unknown> = TaskActionSuccess<T> | TaskActionErr
 
 export async function getTasks(): Promise<TaskActionResult<TaskData[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const tasks = await prisma.task.findMany({
       where: {
-        userId,
+        organizationId,
         deletedAt: null,
       },
       include: {
@@ -43,12 +43,12 @@ export async function getTasks(): Promise<TaskActionResult<TaskData[]>> {
 
 export async function getTask(id: string): Promise<TaskActionResult<TaskData>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const task = await prisma.task.findFirst({
       where: {
         id,
-        userId,
+        organizationId,
         deletedAt: null,
       },
       include: {
@@ -75,6 +75,7 @@ export async function createTask(
 ): Promise<TaskActionResult<TaskData>> {
   return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const parsed = createTaskSchema.safeParse({
       title: formData.get("title"),
@@ -100,6 +101,7 @@ export async function createTask(
         dueDate: data.dueDate ? new Date(data.dueDate) : null,
         projectId: data.projectId,
         userId,
+        organizationId,
       },
       include: {
         project: {
@@ -118,10 +120,10 @@ export async function updateTask(
   formData: FormData,
 ): Promise<TaskActionResult<TaskData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.task.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -169,7 +171,7 @@ export async function updateTaskStatus(
   status: string,
 ): Promise<TaskActionResult<TaskData>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const parsed = updateTaskStatusSchema.safeParse({ status });
     if (!parsed.success) {
@@ -177,7 +179,7 @@ export async function updateTaskStatus(
     }
 
     const existing = await prisma.task.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {
@@ -200,11 +202,11 @@ export async function updateTaskStatus(
 
 export async function getTasksByProject(projectId: string): Promise<TaskActionResult<TaskData[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const tasks = await prisma.task.findMany({
       where: {
-        userId,
+        organizationId,
         projectId,
         deletedAt: null,
       },
@@ -225,10 +227,10 @@ export async function getTasksByProject(projectId: string): Promise<TaskActionRe
 
 export async function deleteTask(id: string): Promise<TaskActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.task.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!existing) {

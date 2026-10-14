@@ -2,17 +2,38 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Card Component — Design System Standard
+ *
+ * Variants (mapped to design system hierarchy):
+ * - primary: Default content containers (dashboard widgets, forms, analytics, AI panels)
+ * - elevated: Higher emphasis (featured cards, stats, highlights)
+ * - glass: Frosted glass effect (hero sections, AI insights, onboarding, overlays)
+ * - gradient: Hero/brand moments (dashboard hero, success states)
+ * - bordered: Minimal/lists/tables (settings, secondary info, data-dense)
+ *
+ * Sizes:
+ * - default: Standard spacing (16px)
+ * - sm: Compact spacing (12px)
+ *
+ * All variants share: border-radius (rounded-xl), transition (duration-200), text color (text-card-foreground)
+ */
+
 const cardVariants = {
-  default:
-    "bg-card shadow-sm shadow-black/20 ring-1 ring-border/40 hover:shadow-md hover:shadow-black/25 hover:ring-border/60 dark:shadow-black/40 dark:ring-white/8 dark:hover:shadow-black/50 dark:hover:ring-white/12",
+  primary:
+    "bg-card shadow-[var(--shadow-subtle)] ring-1 ring-border/40 hover:shadow-[var(--shadow-default)] hover:ring-border/60 dark:ring-white/8 dark:hover:ring-white/12",
   elevated:
-    "bg-surface-elevated shadow-lg shadow-black/25 ring-1 ring-border/30 hover:shadow-xl dark:shadow-black/50 dark:ring-white/8 dark:hover:shadow-black/60",
+    "bg-surface-elevated shadow-[var(--shadow-elevated)] ring-1 ring-border/30 hover:shadow-[var(--shadow-overlay)] dark:ring-white/8 dark:hover:ring-black/60",
   gradient:
     "bg-gradient-to-br from-primary/[0.07] to-primary/[0.02] ring-1 ring-primary/[0.12] border border-primary/[0.08] hover:from-primary/[0.10] hover:to-primary/[0.04] dark:from-primary/[0.10] dark:to-primary/[0.04] dark:ring-primary/[0.18] dark:border-primary/[0.12]",
   glass:
-    "bg-background/60 backdrop-blur-xl border border-white/20 shadow-md hover:bg-background/80 dark:bg-background/40 dark:border-white/10",
+    "bg-background/60 backdrop-blur-xl border border-white/20 shadow-[var(--shadow-elevated)] hover:bg-background/80 dark:bg-background/40 dark:border-white/10",
   bordered:
     "bg-card border-2 border-border/70 ring-0 shadow-none hover:border-primary/30 dark:border-white/10 dark:hover:border-primary/30",
+
+  // Semantic aliases
+  default: "bg-card shadow-[var(--shadow-subtle)] ring-1 ring-border/40 hover:shadow-[var(--shadow-default)] hover:ring-border/60 dark:ring-white/8 dark:hover:ring-white/12",
+  minimal: "bg-card border-2 border-border/70 ring-0 shadow-none hover:border-primary/30 dark:border-white/10 dark:hover:border-primary/30",
 } as const
 
 type CardVariant = keyof typeof cardVariants
@@ -20,7 +41,7 @@ type CardVariant = keyof typeof cardVariants
 function Card({
   className,
   size = "default",
-  variant = "default",
+  variant = "primary",
   ...props
 }: React.ComponentProps<"div"> & {
   size?: "default" | "sm"
@@ -71,7 +92,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground/70", className)}
+      className={cn("text-sm text-text-secondary", className)}
       {...props}
     />
   )

@@ -1,111 +1,74 @@
 "use client"
 
-import * as React from "react"
-import { motion, useInView } from "framer-motion"
-import { Card } from "@/components/ui/card"
+import { motion } from "framer-motion"
+import {
+  BuildingIcon,
+  CheckCircle2Icon,
+  DollarSignIcon,
+  ActivityIcon,
+} from "lucide-react"
+import {
+  CountUp,
+  EASE_OUT_EXPO,
+  Reveal,
+  SectionHeader,
+  SpotlightCard,
+} from "./motion-primitives"
 
 const metrics = [
-  { value: 10000, suffix: "+", label: "Agencies", prefix: "" },
-  { value: 500, suffix: "K+", label: "Tasks Completed", prefix: "" },
-  { value: 2, suffix: "M+", label: "Revenue Tracked", prefix: "$" },
-  { value: 99.9, suffix: "%", label: "Uptime", prefix: "" },
+  { value: 10000, suffix: "+", label: "Agencies", prefix: "", icon: BuildingIcon, accent: "#3b82f6", fill: 0.9 },
+  { value: 500, suffix: "K+", label: "Tasks Completed", prefix: "", icon: CheckCircle2Icon, accent: "#10b981", fill: 0.75 },
+  { value: 2, suffix: "M+", label: "Revenue Tracked", prefix: "$", icon: DollarSignIcon, accent: "#f59e0b", fill: 0.6 },
+  { value: 99.9, suffix: "%", label: "Uptime", prefix: "", icon: ActivityIcon, accent: "#8b5cf6", fill: 0.999 },
 ]
-
-function AnimatedNumber({
-  value,
-  suffix,
-  prefix,
-}: {
-  value: number
-  suffix: string
-  prefix: string
-}) {
-  const [displayValue, setDisplayValue] = React.useState(0)
-  const ref = React.useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-
-  React.useEffect(() => {
-    if (!isInView) return
-
-    const duration = 2000
-    const steps = 60
-    const increment = value / steps
-    let current = 0
-
-    const timer = setInterval(() => {
-      current += increment
-      if (current >= value) {
-        setDisplayValue(value)
-        clearInterval(timer)
-      } else {
-        setDisplayValue(current)
-      }
-    }, duration / steps)
-
-    return () => clearInterval(timer)
-  }, [isInView, value])
-
-  const formatted =
-    value >= 1000
-      ? Math.floor(displayValue).toLocaleString()
-      : value % 1 !== 0
-        ? displayValue.toFixed(1)
-        : Math.floor(displayValue).toString()
-
-  return (
-    <div ref={ref} className="text-4xl font-bold tracking-tight text-foreground font-mono sm:text-5xl lg:text-6xl">
-      {prefix}
-      {formatted}
-      {suffix}
-    </div>
-  )
-}
 
 function MetricsSection() {
   return (
-    <section className="py-24 md:py-32 bg-muted/20">
-      <div className="mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center mb-16"
-        >
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            Trusted by{" "}
-            <span className="bg-gradient-to-r from-primary to-[#7c3aed] bg-clip-text text-transparent">
-              thousands
-            </span>
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Join the growing community of agencies using AI Agency OS.
-          </p>
-        </motion.div>
+    <section className="relative overflow-hidden bg-muted/20 py-24 md:py-32">
+      <div aria-hidden className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,#000_20%,transparent_75%)]" />
+      <div className="relative mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
+        <SectionHeader
+          before="Trusted by"
+          highlight="thousands"
+          description="Join the growing community of agencies using AI Agency OS."
+        />
 
-        <div className="grid grid-cols-2 gap-4 md:gap-8 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
           {metrics.map((metric, i) => (
-            <motion.div
-              key={metric.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-            >
-              <Card
-                variant="glass"
-                className="p-6 text-center transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
-              >
-                <AnimatedNumber
-                  value={metric.value}
-                  suffix={metric.suffix}
-                  prefix={metric.prefix}
-                />
-                <div className="mt-2 text-sm text-muted-foreground">
-                  {metric.label}
+            <Reveal key={metric.label} delay={i * 0.1} className="h-full">
+              <SpotlightCard accent={metric.accent} className="group gap-4 p-6 text-center hover:shadow-2xl md:p-8">
+                <div
+                  className="mx-auto flex size-11 items-center justify-center rounded-xl ring-1 transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110"
+                  style={{
+                    background: `linear-gradient(135deg, ${metric.accent}33, ${metric.accent}0d)`,
+                    color: metric.accent,
+                    boxShadow: `inset 0 0 0 1px ${metric.accent}40`,
+                  }}
+                >
+                  <metric.icon className="size-5" />
                 </div>
-              </Card>
-            </motion.div>
+                <div className="bg-gradient-to-b from-foreground to-foreground/60 bg-clip-text font-mono text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+                  <CountUp
+                    value={metric.value}
+                    decimals={metric.value % 1 !== 0 ? 1 : 0}
+                    prefix={metric.prefix}
+                    suffix={metric.suffix}
+                    delay={i * 0.12}
+                  />
+                </div>
+                <div className="text-sm text-muted-foreground">{metric.label}</div>
+                <div className="mx-auto h-1 w-16 overflow-hidden rounded-full bg-foreground/10">
+                  <motion.div
+                    className="h-full origin-left rounded-full"
+                    style={{ background: metric.accent }}
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: metric.fill }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 1.4, delay: 0.3 + i * 0.12, ease: EASE_OUT_EXPO }}
+                  />
+                </div>
+              </SpotlightCard>
+            </Reveal>
           ))}
         </div>
       </div>

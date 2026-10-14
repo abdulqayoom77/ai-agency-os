@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { motion, useScroll, useSpring } from "framer-motion"
 import { Button } from "@/components/ui/button"
+import { Magnetic } from "./motion-primitives"
 import {
   Sheet,
   SheetContent,
@@ -30,35 +32,14 @@ const navLinks = [
 ]
 
 function ScrollProgress() {
-  const [progress, setProgress] = React.useState(0)
-  const rafRef = React.useRef<number | null>(null)
-
-  React.useEffect(() => {
-    const handleScroll = () => {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current)
-      }
-      rafRef.current = requestAnimationFrame(() => {
-        const totalHeight = document.documentElement.scrollHeight - window.innerHeight
-        const scrollPosition = window.scrollY
-        setProgress(totalHeight > 0 ? (scrollPosition / totalHeight) * 100 : 0)
-      })
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current)
-      }
-    }
-  }, [])
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 })
 
   return (
     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent">
-      <div
-        className="h-full origin-left bg-gradient-to-r from-primary via-primary/80 to-[#7c3aed] will-change-transform"
-        style={{ transform: `scaleX(${progress / 100})`, transition: "transform 100ms ease-out" }}
+      <motion.div
+        className="h-full origin-left bg-gradient-to-r from-primary via-[#7c3aed] to-primary"
+        style={{ scaleX }}
       />
     </div>
   )
@@ -98,10 +79,10 @@ function LandingNavbar() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 md:px-6 lg:px-8">
+      <div className={`mx-auto flex max-w-[1400px] items-center justify-between px-4 transition-[height] duration-300 md:px-6 lg:px-8 ${scrolled ? "h-14" : "h-16"}`}>
         <Link href="/" className="group flex items-center gap-2.5">
           <div className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 ring-1 ring-primary/20 transition-all duration-200 group-hover:scale-105 group-hover:ring-primary/30">
-            <SparklesIcon className="size-4 text-primary" />
+            <SparklesIcon className="size-4 text-primary transition-transform duration-500 group-hover:rotate-[72deg]" />
             <div className="absolute inset-0 rounded-xl bg-primary/10 opacity-0 blur-xl transition-opacity group-hover:opacity-100" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
@@ -116,7 +97,7 @@ function LandingNavbar() {
               <a
                 key={link.href}
                 href={link.href}
-                className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 hover:scale-[1.02] ${
+                className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -124,7 +105,11 @@ function LandingNavbar() {
               >
                 {link.label}
                 {isActive && (
-                  <div className="absolute inset-x-1 -bottom-[1px] h-[2px] rounded-full bg-primary" />
+                  <motion.div
+                    layoutId="nav-active"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-x-1 -bottom-[1px] h-[2px] rounded-full bg-primary"
+                  />
                 )}
               </a>
             )
@@ -141,15 +126,17 @@ function LandingNavbar() {
           >
             Login
           </Button>
-          <Button
-            size="sm"
-            render={<Link href="/register" />}
-            nativeButton={false}
-            className="gap-1.5 hover:scale-[1.02] transition-all shadow-sm shadow-primary/25"
-          >
-            Get Started
-            <ArrowRightIcon className="size-3.5" />
-          </Button>
+          <Magnetic strength={0.25}>
+            <Button
+              size="sm"
+              render={<Link href="/register" />}
+              nativeButton={false}
+              className="group gap-1.5 shadow-sm shadow-primary/25 transition-shadow hover:shadow-md hover:shadow-primary/40"
+            >
+              Get Started
+              <ArrowRightIcon className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Button>
+          </Magnetic>
         </div>
 
         <Sheet>

@@ -131,12 +131,32 @@ export const proxy = auth(async (req) => {
     pathname.startsWith("/projects") ||
     pathname.startsWith("/tasks") ||
     pathname.startsWith("/files") ||
-    pathname.startsWith("/knowledge-base");
+    pathname.startsWith("/knowledge-base") ||
+    pathname.startsWith("/prompt-templates");
 
   if (isProtected && !isLoggedIn) {
     const signInUrl = new URL("/login", req.nextUrl.origin);
     signInUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(signInUrl);
+  }
+
+  if (isProtected && isLoggedIn && req.auth?.user?.id) {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: req.auth.user.id },
+        select: { id: true },
+      });
+      if (!user) {
+        const signInUrl = new URL("/login", req.nextUrl.origin);
+        signInUrl.searchParams.set("callbackUrl", pathname);
+        const response = NextResponse.redirect(signInUrl);
+        response.cookies.delete("authjs.session-token");
+        response.cookies.delete("__Secure-authjs.session-token");
+        return response;
+      }
+    } catch {
+      // If DB fails, allow through (don't block on infra issues)
+    }
   }
 
   if (emailVerificationEnabled && isProtected && isLoggedIn && req.auth?.user?.id) {

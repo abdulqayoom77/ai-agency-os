@@ -14,7 +14,7 @@ function SelectTrigger({ className, ...props }: Select.Trigger.Props) {
     <Select.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 w-full min-w-0 items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-sm outline-none transition-all duration-150 focus-visible:border-primary/50 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-primary/10 md:text-sm",
+        "flex h-9 w-full min-w-0 items-center justify-between border border-border/50 bg-muted/20 px-3 py-2 text-sm outline-none transition-all duration-[var(--duration-fast)] ease-[var(--ease-out)] focus-visible:border-primary/50 focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-primary/10 rounded-[var(--radius-md)] md:text-sm",
         className
       )}
       {...props}
@@ -43,7 +43,7 @@ function SelectContent({
         <Select.Popup
           data-slot="select-content"
           className={cn(
-            "max-h-60 overflow-auto rounded-xl border border-border/50 bg-popover p-1 text-popover-foreground shadow-lg",
+            "max-h-60 overflow-auto border border-border/50 bg-popover p-1 text-popover-foreground shadow-[var(--shadow-elevated)] rounded-[var(--radius-xl)]",
             className
           )}
           {...props}
@@ -60,7 +60,7 @@ function SelectItem({ className, children, ...props }: Select.Item.Props) {
     <Select.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-lg py-2 pl-3 pr-8 text-sm outline-none transition-colors duration-150 focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex w-full cursor-default select-none items-center rounded-[var(--radius-md)] py-2 pl-3 pr-8 text-sm outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       {...props}

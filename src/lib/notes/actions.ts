@@ -1,7 +1,7 @@
 "use server";
 
 import { type Prisma } from "@/generated/prisma/client";
-import { getAuthenticatedUserId } from "@/lib/auth/helpers";
+import { getAuthenticatedUserId, getOrganizationId } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import {
   CreateNoteSchema,
@@ -30,10 +30,10 @@ export async function getNotes(
   search?: string
 ): Promise<NoteActionResult<NoteData[]>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const project = await prisma.project.findFirst({
-      where: { id: projectId, userId, deletedAt: null },
+      where: { id: projectId, organizationId, deletedAt: null },
       select: { id: true },
     });
 
@@ -43,7 +43,7 @@ export async function getNotes(
 
     const where: Prisma.NoteWhereInput = {
       projectId,
-      userId,
+      organizationId,
       deletedAt: null,
     };
 
@@ -83,10 +83,10 @@ export async function getNotes(
 
 export async function getNote(id: string): Promise<NoteActionResult<NoteData>> {
   try {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const note = await prisma.note.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
     });
 
     if (!note) {
@@ -112,6 +112,7 @@ export async function createNote(
 ): Promise<NoteActionResult<{ id: string }>> {
   return withRateLimit("create", async () => {
     const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const parsed = CreateNoteSchema.safeParse(input);
     if (!parsed.success) {
@@ -119,7 +120,7 @@ export async function createNote(
     }
 
     const project = await prisma.project.findFirst({
-      where: { id: parsed.data.projectId, userId, deletedAt: null },
+      where: { id: parsed.data.projectId, organizationId, deletedAt: null },
       select: { id: true },
     });
 
@@ -134,6 +135,7 @@ export async function createNote(
         template: parsed.data.template ?? null,
         projectId: parsed.data.projectId,
         userId,
+        organizationId,
       },
       select: { id: true },
     });
@@ -147,10 +149,10 @@ export async function updateNote(
   input: UpdateNoteInput
 ): Promise<NoteActionResult<{ id: string }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.note.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true },
     });
 
@@ -177,10 +179,10 @@ export async function deleteNote(
   id: string
 ): Promise<NoteActionResult<{ id: string }>> {
   return withRateLimit("delete", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.note.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true },
     });
 
@@ -202,10 +204,10 @@ export async function togglePin(
   id: string
 ): Promise<NoteActionResult<{ id: string; isPinned: boolean }>> {
   return withRateLimit("update", async () => {
-    const userId = await getAuthenticatedUserId();
+    const organizationId = await getOrganizationId();
 
     const existing = await prisma.note.findFirst({
-      where: { id, userId, deletedAt: null },
+      where: { id, organizationId, deletedAt: null },
       select: { id: true, isPinned: true },
     });
 

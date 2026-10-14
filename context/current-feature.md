@@ -1,5 +1,5 @@
-Feature: client-detail-ui
-Phase: Complete
-Status: Complete — ready for /feature git
-Tasks: 5/5 complete
-Spec: context/features/client-detail-ui/client-detail-ui.md
+Feature: AI Foundation + Core AI Workflows
+Phase: Planning
+Status: Spec complete — ready for implementation
+Spec: docs/specs/ai-foundation-core-workflows.md
+Feature Context: context/features/ai/ai-foundation.md

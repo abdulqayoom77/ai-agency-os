@@ -6,6 +6,8 @@ import { MiniKpiCards } from "@/components/dashboard/mini-kpi-cards"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { UpcomingDeadlines } from "@/components/dashboard/upcoming-deadlines"
 import { CmdKTip } from "@/components/dashboard/cmd-k-tip"
+import { AIInsights } from "@/components/ai/ai-insights"
+import { AISearch } from "@/components/ai/ai-search"
 import { getDashboardData } from "@/lib/dashboard/actions"
 
 export default async function DashboardPage() {
@@ -14,6 +16,8 @@ export default async function DashboardPage() {
   return (
     <PageContainer>
       <GreetingSection userName={data.user.name} />
+
+      <AISearch />
 
       <div className="grid gap-4 lg:grid-cols-5">
         <TaskStatsCard taskStats={data.taskStats} completionRate={data.kpis.taskCompletionRate} />
@@ -26,6 +30,7 @@ export default async function DashboardPage() {
         <RecentActivity activities={data.recentActivity} />
         <div className="flex flex-col gap-4 lg:col-span-2">
           <UpcomingDeadlines deadlines={data.upcomingDeadlines} />
+          <AIInsights />
           <CmdKTip />
         </div>
       </div>

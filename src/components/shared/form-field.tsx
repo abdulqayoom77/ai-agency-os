@@ -10,7 +10,7 @@ function FormField({
   return (
     <div
       data-slot="form-field"
-      className={cn("space-y-2", className)}
+      className={cn("space-y-1.5", className)}
       {...props}
     />
   )
@@ -19,14 +19,23 @@ function FormField({
 function FormFieldLabel({
   className,
   error,
+  required,
+  children,
   ...props
-}: React.ComponentProps<typeof Label> & { error?: boolean }) {
+}: React.ComponentProps<typeof Label> & { error?: boolean; required?: boolean }) {
   return (
     <Label
       data-slot="form-field-label"
-      className={cn(error && "text-destructive", className)}
+      className={cn(
+        "text-sm font-medium",
+        error && "text-destructive",
+        required && "after:content-['*'] after:ml-1 after:text-destructive",
+        className
+      )}
       {...props}
-    />
+    >
+      {children}
+    </Label>
   )
 }
 
@@ -43,4 +52,17 @@ function FormFieldError({
   )
 }
 
-export { FormField, FormFieldLabel, FormFieldError }
+function FormFieldHint({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p
+      data-slot="form-field-hint"
+      className={cn("text-xs text-text-tertiary", className)}
+      {...props}
+    />
+  )
+}
+
+export { FormField, FormFieldLabel, FormFieldError, FormFieldHint }
