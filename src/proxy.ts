@@ -9,7 +9,9 @@ let lastCleanup = 0;
 const CLEANUP_INTERVAL = 5 * 60 * 1000;
 
 export const proxy = auth(async (req) => {
-  const isLoggedIn = !!req.auth;
+  // A session without a user id is invalid (stale/foreign cookie); treat it as logged out
+  // so /login and /dashboard can't redirect to each other forever.
+  const isLoggedIn = !!req.auth?.user?.id;
   const { pathname } = req.nextUrl;
 
   const isApiAuth = pathname.startsWith("/api/auth");
@@ -150,8 +152,10 @@ export const proxy = auth(async (req) => {
         const signInUrl = new URL("/login", req.nextUrl.origin);
         signInUrl.searchParams.set("callbackUrl", pathname);
         const response = NextResponse.redirect(signInUrl);
-        response.cookies.delete("authjs.session-token");
-        response.cookies.delete("__Secure-authjs.session-token");
+        // Also clears chunked cookies (e.g. authjs.session-token.0)
+        for (const { name } of req.cookies.getAll()) {
+          if (name.includes("authjs.session-token")) response.cookies.delete(name);
+        }
         return response;
       }
     } catch {
