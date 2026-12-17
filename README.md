@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Agency OS
 
-## Getting Started
+> Portfolio project. **[Live demo](https://ai-agency-os-ochre.vercel.app)**: open it and click the demo button to explore a read-only workspace with sample data.
 
-First, run the development server:
+One workspace for a digital agency: clients, projects, tasks, notes, files and a knowledge base. AI is built into the workflows rather than added as a separate chatbot.
+
+## What it does
+
+- **Clients and projects:** track clients and their projects, and see every task, note and file for each project in one place.
+- **Tasks:** a drag-and-drop board (To do, In progress, Review, Done) with priorities and due dates.
+- **AI task breakdown:** turn a project description into milestones and tasks, then review and edit them before saving.
+- **AI summaries and drafts:** summarise notes and project status, and draft client emails and updates from reusable prompt templates.
+- **Workspace insights:** flags overdue tasks, stalled projects and inactive clients.
+- **Files and knowledge base:** upload documents (stored on Cloudinary) and keep reusable snippets and guides that the AI can use as context.
+- **Teams:** organisations with Owner, Admin, Member and Viewer roles, email verification and rate limiting.
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui · PostgreSQL with Prisma · Auth.js · Vercel AI SDK with Groq · Cloudinary · Nodemailer · Vitest and Playwright
+
+The AI layer has a provider interface and a router (`src/lib/ai/`), so models can be swapped without touching feature code. A context engine assembles the relevant client, project, task and note data into each prompt.
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install            # create a .env file with the variables below first
+npx prisma migrate dev
+npx tsx seed.ts        # optional sample data
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Used for |
+|----------|----------|
+| `DATABASE_URL` | PostgreSQL connection |
+| `GROQ_API_KEY` | AI features |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | File uploads |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Verification and notification emails |
+| `NEXT_PUBLIC_SITE_URL` | Links in emails |
+| `DEMO_MODE` | Set to `off` to turn off the public demo |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+```bash
+npm run test:run       # unit and component tests (Vitest)
+npx playwright test    # end-to-end tests
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Project notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Product docs, decisions and feature specs are in `docs/` and `context/`.
